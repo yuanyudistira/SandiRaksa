@@ -32,22 +32,44 @@ from sandiraksa.protection.rescan import (
     create_rescan_engine,
     create_validator,
 )
-from sandiraksa.protection.excel_protector import (
-    ColumnConfig,
-    ExcelProtector,
-    ProtectionProgress as ExcelProtectionProgress,
-    ProtectionResult as ExcelProtectionResult,
-    generate_output_path,
-    parse_selected_columns,
-)
-from sandiraksa.protection.csv_protector import (
-    CSVColumnConfig,
-    CSVProtectionProgress,
-    CSVProtectionResult,
-    CSVProtector,
-    get_csv_columns,
-    parse_csv_columns,
-)
+
+
+def __getattr__(name: str):
+    """Lazy import for document protector classes requiring optional dependencies."""
+    # Excel protector classes (require openpyxl)
+    excel_exports = {
+        "ColumnConfig",
+        "ExcelProtector",
+        "ExcelProtectionProgress",
+        "ExcelProtectionResult",
+        "generate_output_path",
+        "parse_selected_columns",
+    }
+    if name in excel_exports:
+        from sandiraksa.protection import excel_protector
+
+        if name == "ExcelProtectionProgress":
+            return excel_protector.ProtectionProgress
+        if name == "ExcelProtectionResult":
+            return excel_protector.ProtectionResult
+        return getattr(excel_protector, name)
+
+    # CSV protector classes (require openpyxl for some functionality)
+    csv_exports = {
+        "CSVColumnConfig",
+        "CSVProtectionProgress",
+        "CSVProtectionResult",
+        "CSVProtector",
+        "get_csv_columns",
+        "parse_csv_columns",
+    }
+    if name in csv_exports:
+        from sandiraksa.protection import csv_protector
+
+        return getattr(csv_protector, name)
+
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
 
 __all__ = [
     # Tokenizer
@@ -78,14 +100,14 @@ __all__ = [
     "LeakageSeverity",
     "create_rescan_engine",
     "create_validator",
-    # Excel Protector
+    # Excel Protector (lazy loaded)
     "ColumnConfig",
     "ExcelProtector",
     "ExcelProtectionProgress",
     "ExcelProtectionResult",
     "generate_output_path",
     "parse_selected_columns",
-    # CSV Protector
+    # CSV Protector (lazy loaded)
     "CSVColumnConfig",
     "CSVProtectionProgress",
     "CSVProtectionResult",
