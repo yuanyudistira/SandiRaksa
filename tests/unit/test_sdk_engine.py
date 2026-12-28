@@ -40,14 +40,15 @@ class TestTextPrivacyEngineDetection:
         policy = TextPrivacyPolicy.default()
         engine = TextPrivacyEngine(policy)
 
-        # Valid NIK format: 16 digits, starts with valid province code
-        # Using a synthetic test NIK
-        result = engine.protect("NIK saya: 3171234567890123")
+        # Valid NIK format: 16 digits with valid province code and birthdate
+        # Province 31 (DKI Jakarta), City 71, District 23
+        # Birthdate: 15 May 1995 (150595), Sequence: 0001
+        result = engine.protect("NIK saya: 3171231505950001")
 
         assert isinstance(result, ProtectionResult)
         assert result.status == ProtectionStatus.PROTECTED
         assert "[NIK_REDACTED]" in result.protected_text
-        assert "3171234567890123" not in result.protected_text
+        assert "3171231505950001" not in result.protected_text
         assert result.entity_counts.get("ID_NIK", 0) >= 1
 
     def test_multiple_entity_types_detected(self):
@@ -146,7 +147,8 @@ class TestTextPrivacyEngineEntityCounts:
         policy = TextPrivacyPolicy.default()
         engine = TextPrivacyEngine(policy)
 
-        text = "Email: foo@bar.com, NIK: 3171234567890123"
+        # Using valid NIK: 3171231505950001
+        text = "Email: foo@bar.com, NIK: 3171231505950001"
         result = engine.protect(text)
 
         assert isinstance(result, ProtectionResult)

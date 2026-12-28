@@ -14,6 +14,7 @@ from enum import Enum
 from typing import TYPE_CHECKING
 
 from sandiraksa.clipboard.models import Finding
+from sandiraksa.clipboard.normalize import normalize_findings
 from sandiraksa.clipboard.treatment import protect_text
 from sandiraksa.detection.shared_scan import build_context, build_engine, detect
 
@@ -247,8 +248,9 @@ class TextPrivacyEngine:
                         reason_code="invalid_spans", policy_id=policy_id
                     )
 
-                # 5. Convert to Findings and apply treatment
+                # 5. Convert to Findings, normalize overlaps, and apply treatment
                 findings = self._matches_to_findings(matches)
+                findings = normalize_findings(findings)
                 protected_text = protect_text(text, findings)
 
                 # Check timeout after treatment
