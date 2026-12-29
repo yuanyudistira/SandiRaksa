@@ -39,6 +39,7 @@ def _normalize(text: str) -> str:
 # Free-text parsing (one term per line)
 # ----------------------------------------------------------------------------
 
+
 def parse_deny_text(text: str) -> list[str]:
     """
     Parse free-text input into a de-duplicated, normalized list of terms.
@@ -73,6 +74,7 @@ def deny_terms_to_text(terms: list[str]) -> str:
 # ----------------------------------------------------------------------------
 # Global storage
 # ----------------------------------------------------------------------------
+
 
 class DenyListStore:
     """Loads and saves the global deny-list from the user config directory."""
@@ -160,6 +162,7 @@ def save_global_deny_list_from_text(text: str) -> frozenset[str]:
 # ----------------------------------------------------------------------------
 # Matching
 # ----------------------------------------------------------------------------
+
 
 def is_denied(text: str, terms: frozenset[str] | None = None) -> bool:
     """

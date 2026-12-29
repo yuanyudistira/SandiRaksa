@@ -28,24 +28,24 @@ class DocumentType(str, Enum):
     """Classification of document types."""
 
     # High sensitivity
-    HR = "hr"                    # Human Resources documents
-    MEDICAL = "medical"          # Medical/healthcare records
-    FINANCIAL = "financial"      # Banking, financial records
-    LEGAL = "legal"              # Legal documents, contracts
+    HR = "hr"  # Human Resources documents
+    MEDICAL = "medical"  # Medical/healthcare records
+    FINANCIAL = "financial"  # Banking, financial records
+    LEGAL = "legal"  # Legal documents, contracts
 
     # Medium sensitivity
-    CUSTOMER = "customer"        # Customer data, CRM
-    EMPLOYEE = "employee"        # Employee lists (non-HR)
-    PAYROLL = "payroll"          # Salary, compensation
-    INSURANCE = "insurance"      # Insurance documents
+    CUSTOMER = "customer"  # Customer data, CRM
+    EMPLOYEE = "employee"  # Employee lists (non-HR)
+    PAYROLL = "payroll"  # Salary, compensation
+    INSURANCE = "insurance"  # Insurance documents
 
     # Lower sensitivity
-    INVOICE = "invoice"          # Invoices, billing
-    CORPORATE = "corporate"      # Corporate presentations
-    MARKETING = "marketing"      # Marketing materials
+    INVOICE = "invoice"  # Invoices, billing
+    CORPORATE = "corporate"  # Corporate presentations
+    MARKETING = "marketing"  # Marketing materials
 
     # Default
-    GENERAL = "general"          # Unknown or general content
+    GENERAL = "general"  # Unknown or general content
 
 
 # =============================================================================
@@ -291,32 +291,66 @@ DOCUMENT_SENSITIVITY: dict[DocumentType, str] = {
 # Expected entity types by document type
 EXPECTED_ENTITIES: dict[DocumentType, set[str]] = {
     DocumentType.HR: {
-        "PERSON", "ID_NIK", "ID_NPWP", "ID_KK", "EMAIL_ADDRESS",
-        "ID_PHONE", "LOCATION", "DATE_TIME",
+        "PERSON",
+        "ID_NIK",
+        "ID_NPWP",
+        "ID_KK",
+        "EMAIL_ADDRESS",
+        "ID_PHONE",
+        "LOCATION",
+        "DATE_TIME",
     },
     DocumentType.MEDICAL: {
-        "PERSON", "ID_NIK", "ID_BPJS", "ID_PHONE", "DATE_TIME",
-        "LOCATION", "EMAIL_ADDRESS",
+        "PERSON",
+        "ID_NIK",
+        "ID_BPJS",
+        "ID_PHONE",
+        "DATE_TIME",
+        "LOCATION",
+        "EMAIL_ADDRESS",
     },
     DocumentType.FINANCIAL: {
-        "PERSON", "ID_NIK", "ID_NPWP", "CREDIT_CARD", "IBAN_CODE",
-        "ID_PHONE", "EMAIL_ADDRESS",
+        "PERSON",
+        "ID_NIK",
+        "ID_NPWP",
+        "CREDIT_CARD",
+        "IBAN_CODE",
+        "ID_PHONE",
+        "EMAIL_ADDRESS",
     },
     DocumentType.LEGAL: {
-        "PERSON", "ID_NIK", "ID_NPWP", "LOCATION", "DATE_TIME",
-        "EMAIL_ADDRESS", "ID_PHONE",
+        "PERSON",
+        "ID_NIK",
+        "ID_NPWP",
+        "LOCATION",
+        "DATE_TIME",
+        "EMAIL_ADDRESS",
+        "ID_PHONE",
     },
     DocumentType.CUSTOMER: {
-        "PERSON", "EMAIL_ADDRESS", "ID_PHONE", "LOCATION",
-        "ID_NIK", "DATE_TIME",
+        "PERSON",
+        "EMAIL_ADDRESS",
+        "ID_PHONE",
+        "LOCATION",
+        "ID_NIK",
+        "DATE_TIME",
     },
     DocumentType.PAYROLL: {
-        "PERSON", "ID_NIK", "ID_NPWP", "ID_BPJS", "IBAN_CODE",
+        "PERSON",
+        "ID_NIK",
+        "ID_NPWP",
+        "ID_BPJS",
+        "IBAN_CODE",
         "EMAIL_ADDRESS",
     },
     DocumentType.INSURANCE: {
-        "PERSON", "ID_NIK", "ID_KK", "ID_BPJS", "DATE_TIME",
-        "ID_PHONE", "EMAIL_ADDRESS",
+        "PERSON",
+        "ID_NIK",
+        "ID_KK",
+        "ID_BPJS",
+        "DATE_TIME",
+        "ID_PHONE",
+        "EMAIL_ADDRESS",
     },
     DocumentType.GENERAL: set(),  # No specific expectation
 }
@@ -425,10 +459,7 @@ class DocumentContextDetector:
             if matches:
                 matched_keywords = [m.group(1).lower() for m in matches]
                 # Calculate score (sum of keyword weights, capped)
-                score = sum(
-                    self.keywords[doc_type].get(kw, 0.0)
-                    for kw in matched_keywords
-                )
+                score = sum(self.keywords[doc_type].get(kw, 0.0) for kw in matched_keywords)
                 score = min(score, 1.0)
 
                 result.type_scores.append(
@@ -456,12 +487,8 @@ class DocumentContextDetector:
             result.confidence = 0.0
 
         # Set sensitivity and expected entities
-        result.sensitivity = DOCUMENT_SENSITIVITY.get(
-            result.detected_type, "medium"
-        )
-        result.expected_entities = EXPECTED_ENTITIES.get(
-            result.detected_type, set()
-        )
+        result.sensitivity = DOCUMENT_SENSITIVITY.get(result.detected_type, "medium")
+        result.expected_entities = EXPECTED_ENTITIES.get(result.detected_type, set())
 
         # Add hints from file name
         if file_name:

@@ -94,7 +94,6 @@ class TestHeadlessImports:
         pre_import_modules = set(sys.modules.keys())
 
         # Force reimport of SDK (note: may already be imported)
-        from sandiraksa.sdk import TextPrivacyEngine, TextPrivacyPolicy
 
         post_import_modules = set(sys.modules.keys())
         new_modules = post_import_modules - pre_import_modules

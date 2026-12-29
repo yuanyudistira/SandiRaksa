@@ -150,10 +150,7 @@ class PendingOwnWrite:
 
     def matches(self, fingerprint: str, now_monotonic: float) -> bool:
         """True if this pending self-write matches and has not expired."""
-        return (
-            self.fingerprint == fingerprint
-            and now_monotonic <= self.expires_at_monotonic
-        )
+        return self.fingerprint == fingerprint and now_monotonic <= self.expires_at_monotonic
 
 
 # --------------------------------------------------------------------------

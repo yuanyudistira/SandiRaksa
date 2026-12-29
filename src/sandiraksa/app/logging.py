@@ -55,8 +55,7 @@ class PIIRedactionFilter(logging.Filter):
     def __init__(self, name: str = "") -> None:
         super().__init__(name)
         self._compiled_patterns = [
-            (re.compile(pattern), replacement)
-            for pattern, replacement in self.PATTERNS
+            (re.compile(pattern), replacement) for pattern, replacement in self.PATTERNS
         ]
 
     def filter(self, record: logging.LogRecord) -> bool:
@@ -74,8 +73,7 @@ class PIIRedactionFilter(logging.Filter):
                 }
             elif isinstance(record.args, tuple):
                 record.args = tuple(
-                    self._redact(str(arg)) if isinstance(arg, str) else arg
-                    for arg in record.args
+                    self._redact(str(arg)) if isinstance(arg, str) else arg for arg in record.args
                 )
 
         return True

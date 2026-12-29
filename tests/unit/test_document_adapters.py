@@ -68,17 +68,13 @@ Diagnosa: Demam tinggi
         txt_file.write_text("test")
         assert adapter.can_handle(txt_file)
 
-    def test_cannot_handle_other_formats(
-        self, adapter: TxtDocumentAdapter, tmp_path: Path
-    ) -> None:
+    def test_cannot_handle_other_formats(self, adapter: TxtDocumentAdapter, tmp_path: Path) -> None:
         """Test can_handle returns False for non-TXT files."""
         docx_file = tmp_path / "test.docx"
         docx_file.write_text("test")
         assert not adapter.can_handle(docx_file)
 
-    def test_extract_basic(
-        self, adapter: TxtDocumentAdapter, sample_txt_file: Path
-    ) -> None:
+    def test_extract_basic(self, adapter: TxtDocumentAdapter, sample_txt_file: Path) -> None:
         """Test basic extraction."""
         result = adapter.extract(sample_txt_file)
 
@@ -94,10 +90,7 @@ Diagnosa: Demam tinggi
         result = adapter.extract(sample_txt_file)
 
         # Find segment containing NIK value
-        nik_segments = [
-            s for s in result.segments
-            if "3271051708990001" in s.text
-        ]
+        nik_segments = [s for s in result.segments if "3271051708990001" in s.text]
 
         assert len(nik_segments) >= 1
         nik_segment = nik_segments[0]
@@ -111,16 +104,11 @@ Diagnosa: Demam tinggi
         result = adapter.extract(sample_txt_file)
 
         # Find a segment that should have context
-        segments_with_context = [
-            s for s in result.segments
-            if s.previous_text or s.next_text
-        ]
+        segments_with_context = [s for s in result.segments if s.previous_text or s.next_text]
 
         assert len(segments_with_context) > 0
 
-    def test_extract_heading_detection(
-        self, adapter: TxtDocumentAdapter, tmp_path: Path
-    ) -> None:
+    def test_extract_heading_detection(self, adapter: TxtDocumentAdapter, tmp_path: Path) -> None:
         """Test heading detection."""
         content = """DATA KARYAWAN
 
@@ -136,9 +124,7 @@ NIK: 1234567890123456
         heading_segments = [s for s in result.segments if s.is_header]
         assert len(heading_segments) >= 1
 
-    def test_extract_empty_file(
-        self, adapter: TxtDocumentAdapter, tmp_path: Path
-    ) -> None:
+    def test_extract_empty_file(self, adapter: TxtDocumentAdapter, tmp_path: Path) -> None:
         """Test extraction of empty file."""
         file_path = tmp_path / "empty.txt"
         file_path.write_text("", encoding="utf-8")
@@ -155,9 +141,7 @@ NIK: 1234567890123456
         with pytest.raises(DocumentExtractionError):
             adapter.extract(Path("/nonexistent/file.txt"))
 
-    def test_extract_encoding_detection(
-        self, adapter: TxtDocumentAdapter, tmp_path: Path
-    ) -> None:
+    def test_extract_encoding_detection(self, adapter: TxtDocumentAdapter, tmp_path: Path) -> None:
         """Test that various encodings are handled."""
         content = "Nama: José García"
 
@@ -167,9 +151,7 @@ NIK: 1234567890123456
         result = adapter.extract(file_path)
         assert "José" in result.segments[0].text
 
-    def test_validate_valid_file(
-        self, adapter: TxtDocumentAdapter, sample_txt_file: Path
-    ) -> None:
+    def test_validate_valid_file(self, adapter: TxtDocumentAdapter, sample_txt_file: Path) -> None:
         """Test validation of valid file."""
         is_valid, errors = adapter.validate(sample_txt_file)
         assert is_valid
@@ -204,9 +186,7 @@ class TestSpatialContextResolver:
 
     def test_is_potential_label_long_text(self) -> None:
         """Test that long text is not a label."""
-        assert not is_potential_label(
-            "This is a very long text that cannot be a label"
-        )
+        assert not is_potential_label("This is a very long text that cannot be a label")
 
     def test_is_potential_label_empty(self) -> None:
         """Test that empty text is not a label."""
@@ -217,12 +197,10 @@ class TestSpatialContextResolver:
         """Test same baseline detection."""
         # Using EMU-scale values - tolerance is 228600 EMU
         pos1 = ShapePosition(
-            shape_id="1", text="Label",
-            left=100000, top=500000, width=200000, height=100000
+            shape_id="1", text="Label", left=100000, top=500000, width=200000, height=100000
         )
         pos2 = ShapePosition(
-            shape_id="2", text="Value",
-            left=400000, top=510000, width=300000, height=100000
+            shape_id="2", text="Value", left=400000, top=510000, width=300000, height=100000
         )
         # Centers differ by only 10000 which is < tolerance
         assert are_on_same_baseline(pos1, pos2)
@@ -232,12 +210,10 @@ class TestSpatialContextResolver:
         # Using EMU-scale values (914400 EMU = 1 inch)
         # Tolerance is 228600 EMU (~0.25 inch)
         pos1 = ShapePosition(
-            shape_id="1", text="Label",
-            left=100000, top=100000, width=200000, height=100000
+            shape_id="1", text="Label", left=100000, top=100000, width=200000, height=100000
         )
         pos2 = ShapePosition(
-            shape_id="2", text="Value",
-            left=100000, top=1000000, width=200000, height=100000
+            shape_id="2", text="Value", left=100000, top=1000000, width=200000, height=100000
         )
         # Centers are at y=150000 and y=1050000, difference of 900000 > tolerance
         assert not are_on_same_baseline(pos1, pos2)
@@ -246,12 +222,15 @@ class TestSpatialContextResolver:
         """Test left adjacency detection."""
         # Using EMU-scale values
         label = ShapePosition(
-            shape_id="1", text="NIK:",
-            left=100000, top=500000, width=200000, height=100000
+            shape_id="1", text="NIK:", left=100000, top=500000, width=200000, height=100000
         )
         value = ShapePosition(
-            shape_id="2", text="3271051708990001",
-            left=350000, top=510000, width=400000, height=100000
+            shape_id="2",
+            text="3271051708990001",
+            left=350000,
+            top=510000,
+            width=400000,
+            height=100000,
         )
 
         assert is_left_adjacent(label, value)
@@ -260,12 +239,15 @@ class TestSpatialContextResolver:
         """Test that right position is not left adjacent."""
         # Using EMU-scale values
         label = ShapePosition(
-            shape_id="1", text="NIK:",
-            left=500000, top=500000, width=200000, height=100000
+            shape_id="1", text="NIK:", left=500000, top=500000, width=200000, height=100000
         )
         value = ShapePosition(
-            shape_id="2", text="3271051708990001",
-            left=100000, top=510000, width=300000, height=100000
+            shape_id="2",
+            text="3271051708990001",
+            left=100000,
+            top=510000,
+            width=300000,
+            height=100000,
         )
 
         assert not is_left_adjacent(label, value)
@@ -274,12 +256,15 @@ class TestSpatialContextResolver:
         """Test above detection."""
         # Using EMU-scale values - vertical threshold is 457200 EMU
         label = ShapePosition(
-            shape_id="1", text="NIK",
-            left=100000, top=100000, width=200000, height=80000
+            shape_id="1", text="NIK", left=100000, top=100000, width=200000, height=80000
         )
         value = ShapePosition(
-            shape_id="2", text="3271051708990001",
-            left=100000, top=200000, width=300000, height=80000
+            shape_id="2",
+            text="3271051708990001",
+            left=100000,
+            top=200000,
+            width=300000,
+            height=80000,
         )
 
         assert is_above(label, value)
@@ -288,43 +273,43 @@ class TestSpatialContextResolver:
         """Test that below position is not above."""
         # Using EMU-scale values
         label = ShapePosition(
-            shape_id="1", text="NIK",
-            left=100000, top=300000, width=200000, height=80000
+            shape_id="1", text="NIK", left=100000, top=300000, width=200000, height=80000
         )
         value = ShapePosition(
-            shape_id="2", text="3271051708990001",
-            left=100000, top=100000, width=300000, height=80000
+            shape_id="2",
+            text="3271051708990001",
+            left=100000,
+            top=100000,
+            width=300000,
+            height=80000,
         )
 
         assert not is_above(label, value)
 
     def test_distance_between(self) -> None:
         """Test distance calculation."""
-        pos1 = ShapePosition(
-            shape_id="1", text="A", left=0, top=0, width=100, height=100
-        )
-        pos2 = ShapePosition(
-            shape_id="2", text="B", left=200, top=0, width=100, height=100
-        )
+        pos1 = ShapePosition(shape_id="1", text="A", left=0, top=0, width=100, height=100)
+        pos2 = ShapePosition(shape_id="2", text="B", left=200, top=0, width=100, height=100)
 
         # Centers are at (50, 50) and (250, 50)
         # Distance should be 200
         dist = distance_between(pos1, pos2)
         assert dist == 200.0
 
-    def test_get_nearby_labels_left_adjacent(
-        self, resolver: SpatialContextResolver
-    ) -> None:
+    def test_get_nearby_labels_left_adjacent(self, resolver: SpatialContextResolver) -> None:
         """Test finding left-adjacent labels."""
         target = ShapePosition(
-            shape_id="value", text="3271051708990001",
-            left=500000, top=500000, width=300000, height=100000
+            shape_id="value",
+            text="3271051708990001",
+            left=500000,
+            top=500000,
+            width=300000,
+            height=100000,
         )
         all_shapes = [
             target,
             ShapePosition(
-                shape_id="label", text="NIK:",
-                left=200000, top=510000, width=200000, height=100000
+                shape_id="label", text="NIK:", left=200000, top=510000, width=200000, height=100000
             ),
         ]
 
@@ -332,19 +317,20 @@ class TestSpatialContextResolver:
 
         assert "NIK" in labels
 
-    def test_get_nearby_labels_above(
-        self, resolver: SpatialContextResolver
-    ) -> None:
+    def test_get_nearby_labels_above(self, resolver: SpatialContextResolver) -> None:
         """Test finding labels above."""
         target = ShapePosition(
-            shape_id="value", text="3271051708990001",
-            left=100000, top=500000, width=300000, height=100000
+            shape_id="value",
+            text="3271051708990001",
+            left=100000,
+            top=500000,
+            width=300000,
+            height=100000,
         )
         all_shapes = [
             target,
             ShapePosition(
-                shape_id="label", text="NIK",
-                left=100000, top=300000, width=200000, height=80000
+                shape_id="label", text="NIK", left=100000, top=300000, width=200000, height=80000
             ),
         ]
 
@@ -352,13 +338,15 @@ class TestSpatialContextResolver:
 
         assert "NIK" in labels
 
-    def test_get_nearby_labels_skips_self(
-        self, resolver: SpatialContextResolver
-    ) -> None:
+    def test_get_nearby_labels_skips_self(self, resolver: SpatialContextResolver) -> None:
         """Test that target shape is not included as its own label."""
         target = ShapePosition(
-            shape_id="value", text="3271051708990001",
-            left=100000, top=500000, width=300000, height=100000
+            shape_id="value",
+            text="3271051708990001",
+            left=100000,
+            top=500000,
+            width=300000,
+            height=100000,
         )
         all_shapes = [target]
 
@@ -366,20 +354,25 @@ class TestSpatialContextResolver:
 
         assert len(labels) == 0
 
-    def test_get_nearby_labels_skips_non_labels(
-        self, resolver: SpatialContextResolver
-    ) -> None:
+    def test_get_nearby_labels_skips_non_labels(self, resolver: SpatialContextResolver) -> None:
         """Test that long text is not considered a label."""
         target = ShapePosition(
-            shape_id="value", text="3271051708990001",
-            left=500000, top=500000, width=300000, height=100000
+            shape_id="value",
+            text="3271051708990001",
+            left=500000,
+            top=500000,
+            width=300000,
+            height=100000,
         )
         all_shapes = [
             target,
             ShapePosition(
                 shape_id="notlabel",
                 text="This is a very long text that cannot possibly be a label",
-                left=100000, top=510000, width=300000, height=100000
+                left=100000,
+                top=510000,
+                width=300000,
+                height=100000,
             ),
         ]
 
@@ -391,12 +384,20 @@ class TestSpatialContextResolver:
         """Test finding slide title."""
         shapes = [
             ShapePosition(
-                shape_id="title", text="Data Pasien",
-                left=100000, top=50000, width=600000, height=100000
+                shape_id="title",
+                text="Data Pasien",
+                left=100000,
+                top=50000,
+                width=600000,
+                height=100000,
             ),
             ShapePosition(
-                shape_id="body", text="NIK: 3271051708990001",
-                left=100000, top=300000, width=600000, height=300000
+                shape_id="body",
+                text="NIK: 3271051708990001",
+                left=100000,
+                top=300000,
+                width=600000,
+                height=300000,
             ),
         ]
 
@@ -436,9 +437,9 @@ class TestCharMapIntegration:
         mappings = char_map.get_source_mappings_for_range(0, 12)
 
         assert len(mappings) == 3
-        assert mappings[0] == ("run_1", 0, 3)   # "Sat"
-        assert mappings[1] == ("run_2", 0, 7)   # "ria Put"
-        assert mappings[2] == ("run_3", 0, 2)   # "ra"
+        assert mappings[0] == ("run_1", 0, 3)  # "Sat"
+        assert mappings[1] == ("run_2", 0, 7)  # "ria Put"
+        assert mappings[2] == ("run_3", 0, 2)  # "ra"
 
     def test_charmap_single_entity_in_middle(self) -> None:
         """Test finding an entity in the middle of text."""
@@ -461,7 +462,7 @@ class TestCharMapIntegration:
         # Simulates: "Email: satria@example.com" where domain is bold
         runs = [
             ("r1", "Email: "),
-            ("r2", "satria"),        # Normal
+            ("r2", "satria"),  # Normal
             ("r3", "@example.com"),  # Bold
         ]
 
@@ -473,7 +474,7 @@ class TestCharMapIntegration:
         mappings = char_map.get_source_mappings_for_range(7, 25)
 
         assert len(mappings) == 2
-        assert mappings[0] == ("r2", 0, 6)   # "satria"
+        assert mappings[0] == ("r2", 0, 6)  # "satria"
         assert mappings[1] == ("r3", 0, 12)  # "@example.com"
 
 
@@ -598,9 +599,7 @@ class TestDocxAdapterWithRealFiles:
             result = adapter.extract(file_path)
 
             # Should have table headers attached
-            segments_with_headers = [
-                s for s in result.segments if s.table_headers
-            ]
+            segments_with_headers = [s for s in result.segments if s.table_headers]
             assert len(segments_with_headers) > 0
 
         except ImportError:
@@ -623,15 +622,11 @@ class TestPptxAdapterWithRealFiles:
             slide = prs.slides.add_slide(slide_layout)
 
             # Add title
-            title_box = slide.shapes.add_textbox(
-                Inches(1), Inches(0.5), Inches(8), Inches(1)
-            )
+            title_box = slide.shapes.add_textbox(Inches(1), Inches(0.5), Inches(8), Inches(1))
             title_box.text_frame.text = "Data Pasien"
 
             # Add content
-            content_box = slide.shapes.add_textbox(
-                Inches(1), Inches(2), Inches(8), Inches(3)
-            )
+            content_box = slide.shapes.add_textbox(Inches(1), Inches(2), Inches(8), Inches(3))
             content_box.text_frame.text = "NIK: 3271051708990001"
 
             file_path = tmp_path / "sample.pptx"

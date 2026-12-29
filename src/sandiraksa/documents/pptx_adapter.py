@@ -284,9 +284,7 @@ class PptxDocumentAdapter(BaseDocumentAdapter):
             width=shape.width or 0,
             height=shape.height or 0,
         )
-        nearby_labels = self._spatial_resolver.get_nearby_labels(
-            current_pos, shape_positions
-        )
+        nearby_labels = self._spatial_resolver.get_nearby_labels(current_pos, shape_positions)
 
         # Determine shape type
         shape_type = "text_box"
@@ -445,18 +443,22 @@ class PptxDocumentAdapter(BaseDocumentAdapter):
 
                 # Simple char_map for cell (not split across runs typically)
                 cell_id = f"slide_{slide_num}_shape_{shape_id}_row_{row_idx}_col_{col_idx}"
-                char_map = CharMap(
-                    entries=[
-                        CharMapEntry(
-                            logical_start=0,
-                            logical_end=len(cell_text),
-                            source_component_id=cell_id,
-                            source_start=0,
-                            source_end=len(cell_text),
-                            source_type="table_cell",
-                        )
-                    ]
-                ) if cell_text else CharMap()
+                char_map = (
+                    CharMap(
+                        entries=[
+                            CharMapEntry(
+                                logical_start=0,
+                                logical_end=len(cell_text),
+                                source_component_id=cell_id,
+                                source_start=0,
+                                source_end=len(cell_text),
+                                source_type="table_cell",
+                            )
+                        ]
+                    )
+                    if cell_text
+                    else CharMap()
+                )
 
                 location = DocumentLocation(
                     component=DocumentComponent.PPTX_TABLE_CELL,
@@ -553,9 +555,7 @@ class PptxDocumentAdapter(BaseDocumentAdapter):
         segments.append(segment)
         return segments
 
-    def _extract_metadata(
-        self, prs: "Presentation", file_path: Path
-    ) -> dict[str, Any]:
+    def _extract_metadata(self, prs: "Presentation", file_path: Path) -> dict[str, Any]:
         """
         Extract presentation metadata.
 
@@ -615,9 +615,7 @@ class PptxDocumentAdapter(BaseDocumentAdapter):
                     continue
 
                 try:
-                    success = self._apply_replacement(
-                        prs, replacement, segment
-                    )
+                    success = self._apply_replacement(prs, replacement, segment)
                     if success:
                         applied += 1
                     else:
@@ -700,15 +698,11 @@ class PptxDocumentAdapter(BaseDocumentAdapter):
 
         # Handle table cell
         if loc.component == DocumentComponent.PPTX_TABLE_CELL:
-            return self._replace_in_table_cell(
-                target_shape, loc, replacement
-            )
+            return self._replace_in_table_cell(target_shape, loc, replacement)
 
         # Handle text frame
         if target_shape.has_text_frame:
-            return self._replace_in_text_frame(
-                target_shape, loc, replacement, segment
-            )
+            return self._replace_in_text_frame(target_shape, loc, replacement, segment)
 
         return False
 
@@ -872,7 +866,7 @@ class PptxDocumentAdapter(BaseDocumentAdapter):
         """Parse run index from component ID."""
         import re
 
-        match = re.search(r'run_(\d+)', component_id)
+        match = re.search(r"run_(\d+)", component_id)
         if match:
             return int(match.group(1))
         return None

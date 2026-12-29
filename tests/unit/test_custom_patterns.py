@@ -67,9 +67,7 @@ class TestCustomPatternCompile:
 
 class TestFindCustomMatches:
     def test_finds_matches(self):
-        patterns = parse_patterns_text(
-            "MEDICAL_RECORD: MR-\\d{6}\nROOM: (?:Kamar|Room)\\s?\\d+"
-        )
+        patterns = parse_patterns_text("MEDICAL_RECORD: MR-\\d{6}\nROOM: (?:Kamar|Room)\\s?\\d+")
         text = "Pasien MR-004521 di Kamar 12"
         matches = find_custom_matches(text, patterns)
         labels = {m.label for m in matches}

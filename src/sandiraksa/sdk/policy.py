@@ -7,10 +7,13 @@ Frozen, immutable policy objects that configure TextPrivacyEngine behavior.
 from __future__ import annotations
 
 import re
-from collections.abc import Callable
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 from sandiraksa.detection.shared_scan import FULL_CONTENT_ENTITIES
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 # Valid locales supported by the SDK
 SUPPORTED_LOCALES = frozenset({"id_ID", "en_US"})
@@ -82,18 +85,14 @@ class TextPrivacyPolicy:
     def _validate_locale(self) -> None:
         """Validate locale is supported."""
         if self.locale not in SUPPORTED_LOCALES:
-            raise PolicyValidationError(
-                f"locale must be one of: {sorted(SUPPORTED_LOCALES)}"
-            )
+            raise PolicyValidationError(f"locale must be one of: {sorted(SUPPORTED_LOCALES)}")
 
     def _validate_confidence(self) -> None:
         """Validate min_confidence is in valid range."""
         if not isinstance(self.min_confidence, (int, float)):
             raise PolicyValidationError("min_confidence must be a number")
         if not 0.0 <= self.min_confidence <= 1.0:
-            raise PolicyValidationError(
-                "min_confidence must be between 0.0 and 1.0"
-            )
+            raise PolicyValidationError("min_confidence must be between 0.0 and 1.0")
 
     def _validate_entity_types(self) -> None:
         """Validate enabled_entity_types against supported types."""

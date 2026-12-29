@@ -6,8 +6,6 @@ Verifies SDK can be imported without desktop dependencies (PySide6, openpyxl).
 
 from __future__ import annotations
 
-import sys
-
 import pytest
 
 
@@ -17,12 +15,10 @@ class TestSDKImportsWithoutDesktopDependencies:
     def test_sdk_imports_without_pyside6(self):
         """SDK imports succeed even if PySide6 is not installed."""
         # Verify PySide6 is NOT in this environment (headless SDK setup)
-        try:
-            import PySide6
+        import importlib.util
 
+        if importlib.util.find_spec("PySide6") is not None:
             pytest.skip("PySide6 is installed, cannot test headless scenario")
-        except ImportError:
-            pass
 
         # SDK imports should work without PySide6
         from sandiraksa.sdk import (
@@ -43,12 +39,10 @@ class TestSDKImportsWithoutDesktopDependencies:
     def test_sdk_imports_without_openpyxl(self):
         """SDK imports succeed even if openpyxl is not installed."""
         # Verify openpyxl is NOT in this environment (headless SDK setup)
-        try:
-            import openpyxl
+        import importlib.util
 
+        if importlib.util.find_spec("openpyxl") is not None:
             pytest.skip("openpyxl is installed, cannot test headless scenario")
-        except ImportError:
-            pass
 
         # SDK imports should work without openpyxl
         from sandiraksa.sdk import (
@@ -71,7 +65,6 @@ class TestSDKImportsWithoutDesktopDependencies:
         from sandiraksa.sdk import (
             BlockedResult,
             ProtectionResult,
-            ProtectionStatus,
             TextPrivacyEngine,
             TextPrivacyPolicy,
         )

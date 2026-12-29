@@ -42,21 +42,33 @@ class TestRescanResult:
         """Should count leakages by severity."""
         result = RescanResult(success=True)
 
-        result.add_leakage(LeakageFinding(
-            id="1", leakage_type=LeakageType.RESIDUAL_PII,
-            severity=LeakageSeverity.CRITICAL,
-            text="test", location=DocumentLocation(element_type="text", element_id=""),
-        ))
-        result.add_leakage(LeakageFinding(
-            id="2", leakage_type=LeakageType.PARTIAL_TOKEN,
-            severity=LeakageSeverity.WARNING,
-            text="[[TEST", location=DocumentLocation(element_type="text", element_id=""),
-        ))
-        result.add_leakage(LeakageFinding(
-            id="3", leakage_type=LeakageType.CONTEXT_LEAK,
-            severity=LeakageSeverity.INFO,
-            text="context", location=DocumentLocation(element_type="text", element_id=""),
-        ))
+        result.add_leakage(
+            LeakageFinding(
+                id="1",
+                leakage_type=LeakageType.RESIDUAL_PII,
+                severity=LeakageSeverity.CRITICAL,
+                text="test",
+                location=DocumentLocation(element_type="text", element_id=""),
+            )
+        )
+        result.add_leakage(
+            LeakageFinding(
+                id="2",
+                leakage_type=LeakageType.PARTIAL_TOKEN,
+                severity=LeakageSeverity.WARNING,
+                text="[[TEST",
+                location=DocumentLocation(element_type="text", element_id=""),
+            )
+        )
+        result.add_leakage(
+            LeakageFinding(
+                id="3",
+                leakage_type=LeakageType.CONTEXT_LEAK,
+                severity=LeakageSeverity.INFO,
+                text="context",
+                location=DocumentLocation(element_type="text", element_id=""),
+            )
+        )
 
         assert result.critical_count == 1
         assert result.warning_count == 1
@@ -71,11 +83,15 @@ class TestRescanResult:
         assert result.is_clean
 
         # Add critical leakage
-        result.add_leakage(LeakageFinding(
-            id="1", leakage_type=LeakageType.RESIDUAL_PII,
-            severity=LeakageSeverity.CRITICAL,
-            text="test", location=DocumentLocation(element_type="text", element_id=""),
-        ))
+        result.add_leakage(
+            LeakageFinding(
+                id="1",
+                leakage_type=LeakageType.RESIDUAL_PII,
+                severity=LeakageSeverity.CRITICAL,
+                text="test",
+                location=DocumentLocation(element_type="text", element_id=""),
+            )
+        )
         result.is_clean = result.critical_count == 0
 
         assert not result.is_clean
@@ -114,10 +130,7 @@ class TestRescanEngine:
         text = "Contact [[PERSON_ABC123]] but John Doe is also mentioned"
         leakages = engine.rescan_text(text)
 
-        assert any(
-            l.leakage_type == LeakageType.UNTOKENIZED_VALUE
-            for l in leakages
-        )
+        assert any(l.leakage_type == LeakageType.UNTOKENIZED_VALUE for l in leakages)
 
     def test_detect_partial_token(self, engine):
         """Should detect malformed tokens."""

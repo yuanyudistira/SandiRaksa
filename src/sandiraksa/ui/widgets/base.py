@@ -129,9 +129,7 @@ class EmptyState(QWidget):
         # Title
         title_label = QLabel(title)
         title_label.setStyleSheet(
-            f"font-size: {FONT_SIZE.XL}px; "
-            f"font-weight: 600; "
-            f"color: {ColorPalette.GRAY_700.value};"
+            f"font-size: {FONT_SIZE.XL}px; font-weight: 600; color: {ColorPalette.GRAY_700.value};"
         )
         title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(title_label)

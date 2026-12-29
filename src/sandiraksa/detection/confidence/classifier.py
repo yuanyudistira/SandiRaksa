@@ -25,9 +25,9 @@ logger = logging.getLogger(__name__)
 class ConfidenceBand(str, Enum):
     """Confidence bands for PII findings."""
 
-    HIGH = "HIGH"       # >= high threshold (e.g., 0.8)
-    MEDIUM = "MEDIUM"   # >= medium threshold (e.g., 0.5)
-    LOW = "LOW"         # < medium threshold
+    HIGH = "HIGH"  # >= high threshold (e.g., 0.8)
+    MEDIUM = "MEDIUM"  # >= medium threshold (e.g., 0.5)
+    LOW = "LOW"  # < medium threshold
 
     @property
     def display_name(self) -> str:
@@ -42,9 +42,9 @@ class ConfidenceBand(str, Enum):
     def color_code(self) -> str:
         """Color code for UI display."""
         return {
-            ConfidenceBand.HIGH: "#28a745",     # Green
-            ConfidenceBand.MEDIUM: "#ffc107",   # Yellow/Amber
-            ConfidenceBand.LOW: "#dc3545",      # Red
+            ConfidenceBand.HIGH: "#28a745",  # Green
+            ConfidenceBand.MEDIUM: "#ffc107",  # Yellow/Amber
+            ConfidenceBand.LOW: "#dc3545",  # Red
         }[self]
 
     @property
@@ -241,23 +241,18 @@ class ConfidenceClassifier:
         classified = []
 
         for finding in findings:
-            entity_thresholds = self._thresholds.get_thresholds(
-                finding.entity_type
-            )
+            entity_thresholds = self._thresholds.get_thresholds(finding.entity_type)
             band = entity_thresholds.get_band(finding.score)
 
             if band is None:
                 # Below minimum threshold
                 logger.debug(
-                    f"Filtered out {finding.entity_type} "
-                    f"(score={finding.score:.2f} below min)"
+                    f"Filtered out {finding.entity_type} (score={finding.score:.2f} below min)"
                 )
                 continue
 
             if band == ConfidenceBand.LOW and not self._include_low:
-                logger.debug(
-                    f"Filtered out LOW confidence {finding.entity_type}"
-                )
+                logger.debug(f"Filtered out LOW confidence {finding.entity_type}")
                 continue
 
             # Set confidence band on finding
@@ -333,6 +328,7 @@ class ConfidenceClassifier:
 
 
 # Convenience functions
+
 
 def classify_confidence(
     findings: list["Finding"],

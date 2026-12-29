@@ -109,9 +109,7 @@ class CircuitBreaker:
         self._open = False
 
     def _prune(self, now: float) -> None:
-        self._scan_failures = [
-            t for t in self._scan_failures if now - t <= SCAN_FAILURE_WINDOW_S
-        ]
+        self._scan_failures = [t for t in self._scan_failures if now - t <= SCAN_FAILURE_WINDOW_S]
         self._crashes = [t for t in self._crashes if now - t <= CRASH_WINDOW_S]
 
 

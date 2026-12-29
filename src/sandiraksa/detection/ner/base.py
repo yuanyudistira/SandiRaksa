@@ -20,15 +20,15 @@ from typing import Protocol, runtime_checkable
 class NEREntityType(str, Enum):
     """Entity types detected by NER models."""
 
-    PERSON = "PERSON"       # Person names
-    ORG = "ORG"             # Organizations
-    LOC = "LOC"             # Locations
-    MISC = "MISC"           # Miscellaneous entities
+    PERSON = "PERSON"  # Person names
+    ORG = "ORG"  # Organizations
+    LOC = "LOC"  # Locations
+    MISC = "MISC"  # Miscellaneous entities
 
     # Additional types for compatibility
-    PER = "PER"             # Alias for PERSON (some models)
-    GPE = "GPE"             # Geo-Political Entity (alias for LOC)
-    NORP = "NORP"           # Nationalities, religions, political groups
+    PER = "PER"  # Alias for PERSON (some models)
+    GPE = "GPE"  # Geo-Political Entity (alias for LOC)
+    NORP = "NORP"  # Nationalities, religions, political groups
 
     @classmethod
     def normalize(cls, entity_type: str) -> str:
@@ -273,9 +273,7 @@ class BaseNERProvider:
             supported_entities: List of supported entity types
         """
         self._name = name
-        self._supported_entities = supported_entities or [
-            "PERSON", "ORG", "LOC", "MISC"
-        ]
+        self._supported_entities = supported_entities or ["PERSON", "ORG", "LOC", "MISC"]
         self._loaded = False
 
     @property

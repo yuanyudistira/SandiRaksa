@@ -27,7 +27,7 @@ class TestProject:
     def test_create_project(self):
         """Should create project with defaults."""
         project = Project(name="Test Project")
-        
+
         assert project.id is not None
         assert project.name == "Test Project"
         assert project.reversible_default is True
@@ -38,11 +38,12 @@ class TestProject:
         """touch() should update updated_at."""
         project = Project(name="Test")
         original = project.updated_at
-        
+
         # Need small delay to ensure timestamp changes
         import time
+
         time.sleep(0.01)
-        
+
         project.touch()
         assert project.updated_at > original
 
@@ -74,10 +75,10 @@ class TestFileRecord:
             format=FileFormat.XLSX,
             status=FileStatus.SCANNING,
         )
-        
+
         assert file.is_processing is True
         assert file.is_processed is False
-        
+
         file.status = FileStatus.READY
         assert file.is_processing is False
         assert file.is_processed is True
@@ -94,7 +95,7 @@ class TestOperation:
             reversible=True,
             app_version="0.1.0",
         )
-        
+
         assert op.id is not None
         assert op.status == OperationStatus.PENDING
         assert op.findings_total == 0
@@ -107,14 +108,14 @@ class TestOperation:
             reversible=True,
             app_version="0.1.0",
         )
-        
+
         op.complete(
             findings_total=100,
             treated_total=95,
             ignored_total=5,
             residual_total=0,
         )
-        
+
         assert op.status == OperationStatus.COMPLETED
         assert op.findings_total == 100
         assert op.completed_at is not None
@@ -127,13 +128,13 @@ class TestOperation:
             reversible=True,
             app_version="0.1.0",
         )
-        
+
         op.complete(
             findings_total=100,
             treated_total=90,
             residual_total=5,
         )
-        
+
         assert op.status == OperationStatus.COMPLETED_WITH_WARNINGS
 
     def test_fail_operation(self):
@@ -144,9 +145,9 @@ class TestOperation:
             reversible=True,
             app_version="0.1.0",
         )
-        
+
         op.fail("File not found")
-        
+
         assert op.status == OperationStatus.FAILED
         assert "File not found" in op.warnings[0]
 
@@ -177,7 +178,7 @@ class TestToken:
         """Should find all tokens in text."""
         text = "Hello [[PERSON_ABC123]], your email is [[EMAIL_DEF456]]."
         results = Token.find_all(text)
-        
+
         assert len(results) == 2
         assert results[0][0].entity_type == "PERSON"
         assert results[1][0].entity_type == "EMAIL"
@@ -200,7 +201,7 @@ class TestFinding:
             file_id="file-1",
             location={"component_type": "cell"},
         )
-        
+
         assert finding.id is not None
         assert finding.review_action == ReviewAction.PENDING
         assert finding.is_pending is True
@@ -213,9 +214,9 @@ class TestFinding:
             file_id="file-1",
             location={},
         )
-        
+
         finding.apply_decision(ReviewAction.PROTECT)
-        
+
         assert finding.review_action == ReviewAction.PROTECT
         assert finding.should_protect is True
 
@@ -227,14 +228,14 @@ class TestFinding:
             file_id="file-1",
             location={},
         )
-        
+
         assert finding.effective_entity_type == "PERSON"
-        
+
         finding.apply_decision(
             ReviewAction.PROTECT,
             entity_type_override="ORGANIZATION",
         )
-        
+
         assert finding.effective_entity_type == "ORGANIZATION"
 
 
@@ -249,7 +250,7 @@ class TestDocumentLocation:
             sheet_name="Sheet1",
             cell_address="A1",
         )
-        
+
         assert "Sheet1" in loc.display_location
         assert "A1" in loc.display_location
 
@@ -260,7 +261,7 @@ class TestDocumentLocation:
             component_type="text_box",
             slide_number=3,
         )
-        
+
         assert "Slide: 3" in loc.display_location
 
     def test_to_dict(self):
@@ -270,7 +271,7 @@ class TestDocumentLocation:
             component_type="cell",
             sheet_name="Sheet1",
         )
-        
+
         d = loc.to_dict()
         assert "file_id" in d
         assert "component_type" in d

@@ -54,7 +54,7 @@ HELP_TEXT = (
 EXAMPLE_HTML = (
     "<b>Format:</b> satu istilah per baris.<br>"
     "<b>Contoh:</b><br>"
-    "&nbsp;&nbsp;<code>server</code> → \"server\" tidak lagi dianggap nama<br>"
+    '&nbsp;&nbsp;<code>server</code> → "server" tidak lagi dianggap nama<br>'
     "&nbsp;&nbsp;<code>backup</code>, <code>host</code>, <code>cluster</code><br>"
     "&nbsp;&nbsp;<code>INC</code> → awalan nomor tiket<br>"
     "<span style='color:#64748b'>Pencocokan tidak membedakan huruf besar/kecil. "
@@ -109,9 +109,7 @@ class DenyListDialog(QDialog):
 
         # Editor label
         editor_lbl = QLabel("Istilah Anda (opsional — boleh dikosongkan):")
-        editor_lbl.setStyleSheet(
-            f"color: {ColorPalette.GRAY_700.value}; font-weight: bold;"
-        )
+        editor_lbl.setStyleSheet(f"color: {ColorPalette.GRAY_700.value}; font-weight: bold;")
         layout.addWidget(editor_lbl)
 
         # Text area
@@ -157,19 +155,11 @@ class DenyListDialog(QDialog):
     def _on_fill_example(self) -> None:
         """Fill the editor with example terms to help the user start."""
         example = (
-            "# Contoh — ubah atau hapus sesuai kebutuhan Anda\n"
-            "server\n"
-            "log\n"
-            "host\n"
-            "backup\n"
-            "INC\n"
-            "TKT"
+            "# Contoh — ubah atau hapus sesuai kebutuhan Anda\nserver\nlog\nhost\nbackup\nINC\nTKT"
         )
         self._text_edit.setPlainText(example)
         self._status_lbl.setStyleSheet(f"color: {ColorPalette.GRAY_600.value};")
-        self._status_lbl.setText(
-            "Contoh diisi. Ubah sesuai kebutuhan, lalu klik Simpan."
-        )
+        self._status_lbl.setText("Contoh diisi. Ubah sesuai kebutuhan, lalu klik Simpan.")
 
     def _load_existing(self) -> None:
         """Load existing terms into the text area."""

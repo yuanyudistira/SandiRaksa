@@ -223,7 +223,9 @@ class TestBaseNERProvider:
         provider = BaseNERProvider()
         preds = [
             NERPrediction(start=0, end=4, text="Budi", entity_type="PERSON", score=0.9),
-            NERPrediction(start=10, end=17, text="Jakarta", entity_type="LOC", score=0.3),  # Low score
+            NERPrediction(
+                start=10, end=17, text="Jakarta", entity_type="LOC", score=0.3
+            ),  # Low score
             NERPrediction(start=20, end=27, text="PT Maju", entity_type="ORG", score=0.8),
         ]
         config = NERConfig(min_score=0.5, enabled_entities={"PERSON", "ORG"})
@@ -238,7 +240,9 @@ class TestBaseNERProvider:
         provider = BaseNERProvider()
         preds = [
             NERPrediction(start=0, end=10, text="Budi Santo", entity_type="PERSON", score=0.9),
-            NERPrediction(start=5, end=12, text="Santoso", entity_type="PERSON", score=0.7),  # Overlap
+            NERPrediction(
+                start=5, end=12, text="Santoso", entity_type="PERSON", score=0.7
+            ),  # Overlap
         ]
 
         resolved = provider._resolve_overlaps(preds)

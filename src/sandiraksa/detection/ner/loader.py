@@ -127,9 +127,7 @@ class NERModelLoader:
             path = Path(env_path)
             if self._is_valid_model_dir(path):
                 return path
-            logger.warning(
-                f"Model path from {MODEL_PATH_ENV} is invalid: {env_path}"
-            )
+            logger.warning(f"Model path from {MODEL_PATH_ENV} is invalid: {env_path}")
 
         # Search default paths
         for search_path in DEFAULT_MODEL_PATHS:
@@ -250,6 +248,7 @@ class NERModelLoader:
 
 
 # Module-level convenience functions
+
 
 def get_ner_model() -> "NERProvider":
     """

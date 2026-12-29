@@ -21,13 +21,12 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from sandiraksa.sdk import (
-    BlockedResult,
     ERROR_CANCELLED,
     ERROR_CUSTOM_PATTERN_FAILED,
     ERROR_INVALID_SPANS,
     ERROR_RECOGNIZER_FAILED,
-    ERROR_RECOGNIZER_MISSING,
     ERROR_TIMEOUT_EXCEEDED,
+    BlockedResult,
     PolicyValidationError,
     ProtectionResult,
     TextPrivacyEngine,
@@ -138,9 +137,7 @@ class TestScenario3CustomPatternFailure:
             # Get the mocked module and make find_custom_matches raise
             import sys
 
-            sys.modules[
-                "sandiraksa.detection.custom_patterns"
-            ].find_custom_matches = MagicMock(
+            sys.modules["sandiraksa.detection.custom_patterns"].find_custom_matches = MagicMock(
                 side_effect=RuntimeError("Pattern error")
             )
 
@@ -169,9 +166,7 @@ class TestScenario4NLPArtifactMissing:
         mock_recognizer.supported_entities = ["PERSON"]
         mock_recognizer._nlp = None  # NLP model is missing
 
-        with patch(
-            "sandiraksa.sdk.engine.build_engine"
-        ) as mock_build:
+        with patch("sandiraksa.sdk.engine.build_engine") as mock_build:
             mock_engine = MagicMock()
             mock_engine.registry.all.return_value = [mock_recognizer]
             mock_engine.registry.get.return_value = mock_recognizer
@@ -532,7 +527,6 @@ class TestScenario12Cancellation:
         engine = TextPrivacyEngine(policy)
 
         # Create a mock recognizer that sets cancelled flag during analyze
-        from sandiraksa.detection.context import DetectionResult
 
         def analyze_and_cancel(text, entities):
             cancelled.set()

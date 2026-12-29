@@ -46,7 +46,7 @@ class ProjectCard(QWidget):
         super().__init__(parent)
         self._project_id = project_id
         self.setCursor(Qt.CursorShape.PointingHandCursor)
-        
+
         # Simple row style
         self.setStyleSheet("""
             QWidget {
@@ -110,7 +110,7 @@ class ProjectCard(QWidget):
         delete_layout = QHBoxLayout(delete_container)
         delete_layout.setContentsMargins(0, 0, 0, 0)
         delete_layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        
+
         delete_btn = QPushButton("Hapus")
         delete_btn.setFixedHeight(26)
         delete_btn.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -173,7 +173,7 @@ class ProjectListScreen(QWidget):
 
         # Header with title and new project button
         header = QHBoxLayout()
-        
+
         title_label = QLabel(tr("project_list.title"))
         title_label.setStyleSheet("""
             font-size: 24px;
@@ -181,9 +181,9 @@ class ProjectListScreen(QWidget):
             color: #1f2937;
         """)
         header.addWidget(title_label)
-        
+
         header.addStretch()
-        
+
         new_btn = QPushButton(f"+ {tr('project_list.new_project')}")
         new_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         new_btn.setStyleSheet("""
@@ -202,7 +202,7 @@ class ProjectListScreen(QWidget):
         """)
         new_btn.clicked.connect(self._on_new_project)
         header.addWidget(new_btn)
-        
+
         layout.addLayout(header)
 
         # Search and sort bar
@@ -269,7 +269,7 @@ class ProjectListScreen(QWidget):
         list_layout = QVBoxLayout(list_container)
         list_layout.setContentsMargins(0, 0, 0, 0)
         list_layout.setSpacing(0)
-        
+
         # Column header
         header_row = QWidget()
         header_row.setFixedHeight(40)
@@ -282,30 +282,38 @@ class ProjectListScreen(QWidget):
         header_layout = QHBoxLayout(header_row)
         header_layout.setContentsMargins(16, 0, 16, 0)
         header_layout.setSpacing(16)
-        
+
         name_header = QLabel("Nama Proyek")
-        name_header.setStyleSheet("font-size: 12px; font-weight: 600; color: #6b7280; background: transparent; border: none;")
+        name_header.setStyleSheet(
+            "font-size: 12px; font-weight: 600; color: #6b7280; background: transparent; border: none;"
+        )
         name_header.setMinimumWidth(200)
         header_layout.addWidget(name_header)
-        
+
         files_header = QLabel("File")
-        files_header.setStyleSheet("font-size: 12px; font-weight: 600; color: #6b7280; background: transparent; border: none;")
+        files_header.setStyleSheet(
+            "font-size: 12px; font-weight: 600; color: #6b7280; background: transparent; border: none;"
+        )
         files_header.setFixedWidth(60)
         header_layout.addWidget(files_header)
-        
+
         header_layout.addStretch()
-        
+
         date_header = QLabel("Terakhir Diubah")
-        date_header.setStyleSheet("font-size: 12px; font-weight: 600; color: #6b7280; background: transparent; border: none;")
+        date_header.setStyleSheet(
+            "font-size: 12px; font-weight: 600; color: #6b7280; background: transparent; border: none;"
+        )
         header_layout.addWidget(date_header)
-        
+
         # Header for action column
         action_header = QLabel("Aksi")
-        action_header.setStyleSheet("font-size: 12px; font-weight: 600; color: #6b7280; background: transparent; border: none;")
+        action_header.setStyleSheet(
+            "font-size: 12px; font-weight: 600; color: #6b7280; background: transparent; border: none;"
+        )
         action_header.setFixedWidth(60)
         action_header.setAlignment(Qt.AlignmentFlag.AlignCenter)
         header_layout.addWidget(action_header)
-        
+
         list_layout.addWidget(header_row)
 
         # Scroll area for project rows
@@ -323,7 +331,7 @@ class ProjectListScreen(QWidget):
 
         scroll.setWidget(self._scroll_content)
         list_layout.addWidget(scroll, stretch=1)
-        
+
         layout.addWidget(list_container, stretch=1)
 
         # Empty state (shown when no projects)
@@ -335,7 +343,7 @@ class ProjectListScreen(QWidget):
             icon="📁",
         )
         layout.addWidget(self._empty_state, alignment=Qt.AlignmentFlag.AlignCenter)
-        
+
         # Store reference to list container
         self._list_container = list_container
 
@@ -357,7 +365,7 @@ class ProjectListScreen(QWidget):
             item = self._projects_layout.takeAt(0)
             if item.widget():
                 widgets_to_remove.append(item.widget())
-        
+
         # Schedule deletion after current event processing
         for widget in widgets_to_remove:
             widget.setParent(None)
@@ -373,10 +381,7 @@ class ProjectListScreen(QWidget):
 
         # Filter by search
         search_text = self._search.text().lower()
-        filtered = [
-            p for p in self._projects
-            if search_text in p.get("name", "").lower()
-        ]
+        filtered = [p for p in self._projects if search_text in p.get("name", "").lower()]
 
         # Sort
         sort_key = self._sort_combo.currentData()
@@ -404,9 +409,7 @@ class ProjectListScreen(QWidget):
             )
             row.clicked.connect(lambda pid=project["id"]: self._on_project_selected(pid))
             row.delete_requested.connect(self._on_delete_requested)
-            self._projects_layout.insertWidget(
-                self._projects_layout.count() - 1, row
-            )
+            self._projects_layout.insertWidget(self._projects_layout.count() - 1, row)
 
     def _filter_projects(self) -> None:
         """Filter projects by search text."""

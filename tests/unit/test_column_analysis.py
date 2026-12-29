@@ -10,13 +10,16 @@ from sandiraksa.ui.dialogs.column_selection import (
 
 
 class TestHeaderBased:
-    @pytest.mark.parametrize("header,expected", [
-        ("Nama Pasien", "PERSON"),
-        ("Email", "EMAIL_ADDRESS"),
-        ("NIK", "ID_NIK"),
-        ("Tanggal Lahir", "DATE_OF_BIRTH"),
-        ("Alamat", "ADDRESS"),
-    ])
+    @pytest.mark.parametrize(
+        "header,expected",
+        [
+            ("Nama Pasien", "PERSON"),
+            ("Email", "EMAIL_ADDRESS"),
+            ("NIK", "ID_NIK"),
+            ("Tanggal Lahir", "DATE_OF_BIRTH"),
+            ("Alamat", "ADDRESS"),
+        ],
+    )
     def test_known_headers(self, header, expected):
         assert analyze_column_header(header) == expected
 

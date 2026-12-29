@@ -42,14 +42,14 @@ _RISK_COLOR = {
 
 # Monitor state -> indicator color (design 57).
 STATE_COLOR = {
-    ClipboardMonitorState.OFF: "#9ca3af",            # gray
-    ClipboardMonitorState.ACTIVE: "#2563eb",         # blue
-    ClipboardMonitorState.PAUSED: "#eab308",         # yellow
+    ClipboardMonitorState.OFF: "#9ca3af",  # gray
+    ClipboardMonitorState.ACTIVE: "#2563eb",  # blue
+    ClipboardMonitorState.PAUSED: "#eab308",  # yellow
     ClipboardMonitorState.USER_INITIATED_ONLY: "#ea580c",  # orange (restricted)
-    ClipboardMonitorState.DEGRADED: "#ea580c",       # orange
-    ClipboardMonitorState.ERROR: "#dc2626",          # red
+    ClipboardMonitorState.DEGRADED: "#ea580c",  # orange
+    ClipboardMonitorState.ERROR: "#dc2626",  # red
     ClipboardMonitorState.PERMISSION_REQUIRED: "#dc2626",  # red
-    ClipboardMonitorState.UNSUPPORTED: "#9ca3af",    # gray
+    ClipboardMonitorState.UNSUPPORTED: "#9ca3af",  # gray
 }
 
 

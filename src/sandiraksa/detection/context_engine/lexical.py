@@ -24,7 +24,7 @@ class ContextPolarity(str, Enum):
 
     POSITIVE = "positive"  # Suggests PII
     NEGATIVE = "negative"  # Suggests non-PII
-    NEUTRAL = "neutral"    # No strong signal
+    NEUTRAL = "neutral"  # No strong signal
 
 
 # =============================================================================

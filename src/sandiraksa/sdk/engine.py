@@ -12,14 +12,13 @@ import threading
 import time
 from contextlib import contextmanager
 from dataclasses import dataclass
-from enum import Enum
+from enum import StrEnum
 from typing import TYPE_CHECKING
 
 from sandiraksa.clipboard.models import Finding
 from sandiraksa.clipboard.normalize import normalize_findings
 from sandiraksa.clipboard.treatment import protect_text
 from sandiraksa.detection.shared_scan import build_context, build_engine, detect
-from sandiraksa.sdk.policy import TextPrivacyPolicy
 from sandiraksa.sdk.result import (
     ERROR_CANCELLED,
     ERROR_CUSTOM_PATTERN_FAILED,
@@ -41,12 +40,13 @@ from sandiraksa.sdk.strict import StrictDetectorValidator, verify_all_recognizer
 if TYPE_CHECKING:
     from sandiraksa.detection.engine import DetectionEngine
     from sandiraksa.detection.shared_scan import DetectionMatch
+    from sandiraksa.sdk.policy import TextPrivacyPolicy
 
 
 logger = logging.getLogger(__name__)
 
 
-class _LeakageSeverity(str, Enum):
+class _LeakageSeverity(StrEnum):
     """Severity of detected leakage (SDK-internal)."""
 
     CRITICAL = "critical"
@@ -248,9 +248,7 @@ class TextPrivacyEngine:
                 policy.required_recognizers,
             )
             if blocked:
-                raise ValueError(
-                    f"Required recognizer not available: {blocked.reason_code}"
-                )
+                raise ValueError(f"Required recognizer not available: {blocked.reason_code}")
 
             # Validate NLP artifacts
             blocked = validator.validate_nlp_artifacts(
@@ -258,9 +256,7 @@ class TextPrivacyEngine:
                 policy.required_recognizers,
             )
             if blocked:
-                raise ValueError(
-                    f"Required NLP artifact not available: {blocked.reason_code}"
-                )
+                raise ValueError(f"Required NLP artifact not available: {blocked.reason_code}")
 
     def protect(self, text: str) -> ProtectionResult | BlockedResult:
         """
@@ -319,21 +315,15 @@ class TextPrivacyEngine:
                         reason_code=ERROR_CUSTOM_PATTERN_FAILED, policy_id=policy_id
                     )
                 except _RecognizerError:
-                    return BlockedResult(
-                        reason_code=ERROR_RECOGNIZER_FAILED, policy_id=policy_id
-                    )
+                    return BlockedResult(reason_code=ERROR_RECOGNIZER_FAILED, policy_id=policy_id)
                 except Exception:
                     # Log error code only, no raw exception
                     logger.debug("Detection failed")
-                    return BlockedResult(
-                        reason_code=ERROR_DETECTOR_FAILURE, policy_id=policy_id
-                    )
+                    return BlockedResult(reason_code=ERROR_DETECTOR_FAILURE, policy_id=policy_id)
 
                 # Check timeout after detection
                 if timeout_flag.is_set():
-                    return BlockedResult(
-                        reason_code=ERROR_TIMEOUT_EXCEEDED, policy_id=policy_id
-                    )
+                    return BlockedResult(reason_code=ERROR_TIMEOUT_EXCEEDED, policy_id=policy_id)
 
                 # Check cancellation
                 if self._policy.is_cancelled():
@@ -348,16 +338,12 @@ class TextPrivacyEngine:
                         self._policy.required_recognizers,
                     )
                 ):
-                    return BlockedResult(
-                        reason_code=ERROR_RECOGNIZER_FAILED, policy_id=policy_id
-                    )
+                    return BlockedResult(reason_code=ERROR_RECOGNIZER_FAILED, policy_id=policy_id)
 
                 # 4. Validate spans
                 validation_result = self._validate_spans(matches, len(text))
                 if validation_result is not None:
-                    return BlockedResult(
-                        reason_code=validation_result, policy_id=policy_id
-                    )
+                    return BlockedResult(reason_code=validation_result, policy_id=policy_id)
 
                 # 5. Convert to Findings, normalize overlaps, and apply treatment
                 findings = self._matches_to_findings(matches)
@@ -366,9 +352,7 @@ class TextPrivacyEngine:
 
                 # Check timeout after treatment
                 if timeout_flag.is_set():
-                    return BlockedResult(
-                        reason_code=ERROR_TIMEOUT_EXCEEDED, policy_id=policy_id
-                    )
+                    return BlockedResult(reason_code=ERROR_TIMEOUT_EXCEEDED, policy_id=policy_id)
 
                 # Check cancellation
                 if self._policy.is_cancelled():
@@ -377,9 +361,7 @@ class TextPrivacyEngine:
                 # 6. Check output size
                 output_bytes = len(protected_text.encode("utf-8"))
                 if output_bytes > self._policy.max_output_bytes:
-                    return BlockedResult(
-                        reason_code=ERROR_OUTPUT_OVERSIZED, policy_id=policy_id
-                    )
+                    return BlockedResult(reason_code=ERROR_OUTPUT_OVERSIZED, policy_id=policy_id)
 
                 # 7. Rescan for residual leakage (strict mode)
                 # Pass values per-call, don't store in engine state
@@ -400,21 +382,15 @@ class TextPrivacyEngine:
 
                 # Check timeout after rescan
                 if timeout_flag.is_set():
-                    return BlockedResult(
-                        reason_code=ERROR_TIMEOUT_EXCEEDED, policy_id=policy_id
-                    )
+                    return BlockedResult(reason_code=ERROR_TIMEOUT_EXCEEDED, policy_id=policy_id)
 
                 if has_residual:
-                    return BlockedResult(
-                        reason_code=ERROR_RESIDUAL_FINDINGS, policy_id=policy_id
-                    )
+                    return BlockedResult(reason_code=ERROR_RESIDUAL_FINDINGS, policy_id=policy_id)
 
                 # 8. Build entity counts
                 entity_counts: dict[str, int] = {}
                 for m in matches:
-                    entity_counts[m.entity_type] = (
-                        entity_counts.get(m.entity_type, 0) + 1
-                    )
+                    entity_counts[m.entity_type] = entity_counts.get(m.entity_type, 0) + 1
 
                 # 9. Create protection evidence
                 evidence = ProtectionEvidence.create(
@@ -438,9 +414,7 @@ class TextPrivacyEngine:
                 # Fail-closed on any unexpected error
                 # Log error code only, no raw exception string
                 logger.debug("Protection failed with internal error")
-                return BlockedResult(
-                    reason_code=ERROR_INTERNAL, policy_id=policy_id
-                )
+                return BlockedResult(reason_code=ERROR_INTERNAL, policy_id=policy_id)
 
     def _detect_with_tracking(
         self,
@@ -477,9 +451,7 @@ class TextPrivacyEngine:
 
         for recognizer in recognizers:
             try:
-                recognizer_entities = [
-                    e for e in entities if e in recognizer.supported_entities
-                ]
+                recognizer_entities = [e for e in entities if e in recognizer.supported_entities]
                 if not recognizer_entities:
                     continue
 
@@ -543,12 +515,10 @@ class TextPrivacyEngine:
                 try:
                     if is_denied(cm.value):
                         continue
-                except Exception:
+                except Exception:  # noqa: S110
                     pass  # Deny-list failure is non-fatal
 
-                matches.append(
-                    DetectionMatch(cm.label, cm.value, cm.start, cm.end, 0.95)
-                )
+                matches.append(DetectionMatch(cm.label, cm.value, cm.start, cm.end, 0.95))
 
         except ImportError:
             # Custom patterns module not available - OK in minimal install
@@ -563,9 +533,7 @@ class TextPrivacyEngine:
 
         return matches
 
-    def _validate_spans(
-        self, matches: list[DetectionMatch], text_len: int
-    ) -> str | None:
+    def _validate_spans(self, matches: list[DetectionMatch], text_len: int) -> str | None:
         """
         Validate that all detection spans are valid.
 

@@ -44,16 +44,33 @@ class TestEmrPatternNames:
 
 
 class TestFalsePositiveFilter:
-    @pytest.mark.parametrize("word", [
-        "Perempuan", "Laki-laki", "Penjamin", "Kunjungan", "Keluhan",
-        "Terapi", "Diagnosis", "Demam", "Tanda", "NIK Mock",
-    ])
+    @pytest.mark.parametrize(
+        "word",
+        [
+            "Perempuan",
+            "Laki-laki",
+            "Penjamin",
+            "Kunjungan",
+            "Keluhan",
+            "Terapi",
+            "Diagnosis",
+            "Demam",
+            "Tanda",
+            "NIK Mock",
+        ],
+    )
     def test_common_terms_rejected(self, word):
         assert is_false_positive_person(word) is True
 
-    @pytest.mark.parametrize("name", [
-        "Budi Santoso", "Aisyah Pratama", "Fajar Nugraha", "Siti Aminah",
-    ])
+    @pytest.mark.parametrize(
+        "name",
+        [
+            "Budi Santoso",
+            "Aisyah Pratama",
+            "Fajar Nugraha",
+            "Siti Aminah",
+        ],
+    )
     def test_real_names_kept(self, name):
         assert is_false_positive_person(name) is False
 
@@ -73,8 +90,12 @@ class TestAddressLabelContext:
         # NLP-detected PERSON right after "Alamat Mock:" should be dropped
         full_text = "Alamat Mock: Kebon Jeruk"
         det = DetectionResult(
-            entity_type="PERSON", start=13, end=24, text="Kebon Jeruk",
-            score=0.85, recognizer_name="presidio",
+            entity_type="PERSON",
+            start=13,
+            end=24,
+            text="Kebon Jeruk",
+            score=0.85,
+            recognizer_name="presidio",
         )
         filtered = filter_person_detections([det], full_text)
         assert filtered == []
@@ -83,8 +104,12 @@ class TestAddressLabelContext:
         # Context recognizer (id_person) results are trusted even near labels
         full_text = "Alamat Mock: Kebon Jeruk"
         det = DetectionResult(
-            entity_type="PERSON", start=13, end=24, text="Kebon Jeruk",
-            score=0.85, recognizer_name="id_person",
+            entity_type="PERSON",
+            start=13,
+            end=24,
+            text="Kebon Jeruk",
+            score=0.85,
+            recognizer_name="id_person",
         )
         filtered = filter_person_detections([det], full_text)
         assert len(filtered) == 1
@@ -94,6 +119,7 @@ class TestAddressLabelContext:
 # Hybrid name detection: JSON key-aware + free-text cue (no colon)
 # =============================================================================
 
+
 def _names(recognizer, text):
     return [r.text for r in recognizer.analyze(text, ["PERSON"])]
 
@@ -102,6 +128,7 @@ def _names(recognizer, text):
 def _empty_deny_list(monkeypatch):
     """Neutralize any on-disk deny-list so name tests are deterministic."""
     import sandiraksa.detection.deny_list as dl
+
     monkeypatch.setattr(dl, "_cached_terms", frozenset())
 
 

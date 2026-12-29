@@ -12,8 +12,9 @@ from sandiraksa.detection.recognizers.context_classifier import (
 class _FakeSegment:
     """Minimal stand-in for a LogicalSegment."""
 
-    def __init__(self, text="", key_label=None, table_headers=None,
-                 column_index=None, nearby_labels=None):
+    def __init__(
+        self, text="", key_label=None, table_headers=None, column_index=None, nearby_labels=None
+    ):
         self.text = text
         self.key_label = key_label
         self.table_headers = table_headers or []
@@ -22,23 +23,33 @@ class _FakeSegment:
 
 
 class TestClassifyLabel:
-    @pytest.mark.parametrize("label,expected", [
-        ("Nama", "PERSON"),
-        ("Nama Mock", "PERSON"),
-        ("Nama Pasien", "PERSON"),
-        ("Tanggal Lahir", "DATE_OF_BIRTH"),
-        ("TTL", "DATE_OF_BIRTH"),
-        ("NIK", "ID_NIK"),
-        ("NPWP", "ID_NPWP"),
-        ("Email", "EMAIL_ADDRESS"),
-        ("Alamat", "LOCATION"),
-    ])
+    @pytest.mark.parametrize(
+        "label,expected",
+        [
+            ("Nama", "PERSON"),
+            ("Nama Mock", "PERSON"),
+            ("Nama Pasien", "PERSON"),
+            ("Tanggal Lahir", "DATE_OF_BIRTH"),
+            ("TTL", "DATE_OF_BIRTH"),
+            ("NIK", "ID_NIK"),
+            ("NPWP", "ID_NPWP"),
+            ("Email", "EMAIL_ADDRESS"),
+            ("Alamat", "LOCATION"),
+        ],
+    )
     def test_maps_known_labels(self, label, expected):
         assert classify_label(label) == expected
 
-    @pytest.mark.parametrize("label", [
-        "Jenis Kelamin", "Penjamin", "Diagnosis", "EMR ID", "SpO2",
-    ])
+    @pytest.mark.parametrize(
+        "label",
+        [
+            "Jenis Kelamin",
+            "Penjamin",
+            "Diagnosis",
+            "EMR ID",
+            "SpO2",
+        ],
+    )
     def test_non_sensitive_labels_return_none(self, label):
         assert classify_label(label) is None
 

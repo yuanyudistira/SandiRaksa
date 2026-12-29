@@ -384,9 +384,7 @@ class RescanValidator:
 
         return is_valid, result
 
-    def get_remediation_suggestions(
-        self, leakages: list[LeakageFinding]
-    ) -> list[str]:
+    def get_remediation_suggestions(self, leakages: list[LeakageFinding]) -> list[str]:
         """
         Get suggestions for fixing leakages.
 

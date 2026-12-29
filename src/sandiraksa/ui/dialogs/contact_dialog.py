@@ -47,10 +47,7 @@ class ContactDialog(QDialog):
         layout.addWidget(title)
 
         # Description
-        desc = QLabel(
-            "Punya pertanyaan, saran, atau menemukan bug?\n"
-            "Hubungi kami melalui GitHub."
-        )
+        desc = QLabel("Punya pertanyaan, saran, atau menemukan bug?\nHubungi kami melalui GitHub.")
         desc.setWordWrap(True)
         desc.setStyleSheet(f"color: {ColorPalette.GRAY_600.value};")
         desc.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -61,9 +58,7 @@ class ContactDialog(QDialog):
         # GitHub button
         github_btn = QPushButton("🐙 GitHub: github.com/yuanyudistira/sandiraksa")
         github_btn.setStyleSheet(
-            f"padding: {SPACING.MD}px; "
-            f"font-size: {FONT_SIZE.MD}px; "
-            f"text-align: left;"
+            f"padding: {SPACING.MD}px; font-size: {FONT_SIZE.MD}px; text-align: left;"
         )
         github_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         github_btn.clicked.connect(

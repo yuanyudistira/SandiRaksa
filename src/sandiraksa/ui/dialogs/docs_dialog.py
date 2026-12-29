@@ -59,8 +59,16 @@ class DocsDialog(QDialog):
 
         # Documentation links (hosted on GitHub)
         links = [
-            ("🌐", "Dokumentasi Online", "https://github.com/yuanyudistira/sandiraksa/tree/main/docs"),
-            ("📖", "README & Panduan Memulai", "https://github.com/yuanyudistira/sandiraksa#readme"),
+            (
+                "🌐",
+                "Dokumentasi Online",
+                "https://github.com/yuanyudistira/sandiraksa/tree/main/docs",
+            ),
+            (
+                "📖",
+                "README & Panduan Memulai",
+                "https://github.com/yuanyudistira/sandiraksa#readme",
+            ),
             ("🐛", "Laporkan Bug / Issue", "https://github.com/yuanyudistira/sandiraksa/issues"),
             ("💡", "Request Fitur Baru", "https://github.com/yuanyudistira/sandiraksa/issues/new"),
         ]
@@ -68,9 +76,7 @@ class DocsDialog(QDialog):
         for icon, label_text, url in links:
             btn = QPushButton(f"{icon} {label_text}")
             btn.setStyleSheet(
-                f"padding: {SPACING.MD}px; "
-                f"font-size: {FONT_SIZE.MD}px; "
-                f"text-align: left;"
+                f"padding: {SPACING.MD}px; font-size: {FONT_SIZE.MD}px; text-align: left;"
             )
             btn.setCursor(Qt.CursorShape.PointingHandCursor)
             btn.clicked.connect(lambda checked, u=url: QDesktopServices.openUrl(QUrl(u)))
@@ -79,13 +85,8 @@ class DocsDialog(QDialog):
         layout.addStretch()
 
         # Note
-        note = QLabel(
-            "💡 Tekan F1 kapan saja untuk membuka Panduan Cepat"
-        )
-        note.setStyleSheet(
-            f"color: {ColorPalette.GRAY_500.value}; "
-            f"font-size: {FONT_SIZE.SM}px;"
-        )
+        note = QLabel("💡 Tekan F1 kapan saja untuk membuka Panduan Cepat")
+        note.setStyleSheet(f"color: {ColorPalette.GRAY_500.value}; font-size: {FONT_SIZE.SM}px;")
         note.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(note)
 

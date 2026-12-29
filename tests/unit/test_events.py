@@ -31,11 +31,7 @@ class TestEvent:
 
     def test_event_with_data(self):
         """Event should accept additional data."""
-        event = Event(
-            type=EventType.PROJECT_CREATED,
-            data={"project_id": "123"},
-            source="test"
-        )
+        event = Event(type=EventType.PROJECT_CREATED, data={"project_id": "123"}, source="test")
         assert event.data["project_id"] == "123"
         assert event.source == "test"
 
@@ -54,17 +50,18 @@ class TestProgressEvent:
     def test_progress_event_with_values(self):
         """ProgressEvent should accept progress values."""
         from uuid import uuid4
+
         file_id = uuid4()
-        
+
         event = ProgressEvent(
             type=EventType.SCAN_PROGRESS,
             current=50,
             total=100,
             message="Processing...",
             file_id=file_id,
-            component="sheet1"
+            component="sheet1",
         )
-        
+
         assert event.current == 50
         assert event.total == 100
         assert event.message == "Processing..."
@@ -96,7 +93,7 @@ class TestEventBus:
             received.append(event)
 
         bus.subscribe(EventType.PROJECT_CREATED, handler)
-        
+
         event = Event(type=EventType.PROJECT_CREATED)
         bus.emit(event)
 
@@ -113,7 +110,7 @@ class TestEventBus:
 
         bus.subscribe(EventType.PROJECT_CREATED, handler)
         bus.unsubscribe(EventType.PROJECT_CREATED, handler)
-        
+
         bus.emit(Event(type=EventType.PROJECT_CREATED))
 
         assert len(received) == 0
@@ -132,7 +129,7 @@ class TestEventBus:
 
         bus.subscribe(EventType.SCAN_STARTED, handler1)
         bus.subscribe(EventType.SCAN_STARTED, handler2)
-        
+
         bus.emit(Event(type=EventType.SCAN_STARTED))
 
         assert len(received1) == 1
@@ -151,7 +148,7 @@ class TestEventBus:
 
         bus.subscribe(EventType.SCAN_STARTED, bad_handler)
         bus.subscribe(EventType.SCAN_STARTED, good_handler)
-        
+
         # Should not raise
         bus.emit(Event(type=EventType.SCAN_STARTED))
 
@@ -168,7 +165,7 @@ class TestEventBus:
 
         bus.subscribe(EventType.PROJECT_CREATED, handler)
         bus.clear()
-        
+
         bus.emit(Event(type=EventType.PROJECT_CREATED))
 
         assert len(received) == 0
@@ -183,7 +180,7 @@ class TestEventBus:
 
         bus.subscribe(EventType.PROJECT_CREATED, handler)
         bus.subscribe(EventType.PROJECT_CREATED, handler)
-        
+
         bus.emit(Event(type=EventType.PROJECT_CREATED))
 
         # Handler should only be called once

@@ -106,6 +106,7 @@ def _normalize_label(label: str) -> str:
 # Free-text parsing ("LABEL: pattern" per line)
 # ----------------------------------------------------------------------------
 
+
 def parse_patterns_text(text: str, match_type: str = "regex") -> list[CustomPattern]:
     """
     Parse free-text input into CustomPattern objects.
@@ -168,6 +169,7 @@ def patterns_to_text(patterns: list[CustomPattern]) -> str:
 # Global storage
 # ----------------------------------------------------------------------------
 
+
 class CustomPatternStore:
     """Loads and saves global custom patterns from the user config directory."""
 
@@ -218,6 +220,7 @@ class CustomPatternStore:
 # Matching against text
 # ----------------------------------------------------------------------------
 
+
 @dataclass
 class CustomMatch:
     """A single custom-pattern match in text."""
@@ -262,12 +265,14 @@ def find_custom_matches(
             if span in seen_spans or m.start() == m.end():
                 continue
             seen_spans.add(span)
-            matches.append(CustomMatch(
-                label=p.label,
-                value=m.group(),
-                start=m.start(),
-                end=m.end(),
-            ))
+            matches.append(
+                CustomMatch(
+                    label=p.label,
+                    value=m.group(),
+                    start=m.start(),
+                    end=m.end(),
+                )
+            )
 
     matches.sort(key=lambda x: x.start)
     return matches

@@ -7,7 +7,7 @@ from sandiraksa.version import __version__, __version_info__
 
 def test_version_format():
     """Version should be a valid PEP 440 version string.
-    
+
     Accepts release versions (1.2.3) and development versions (1.2.3.dev1).
     """
     # PEP 440 dev version pattern: X.Y.Z or X.Y.Z.devN
@@ -24,7 +24,7 @@ def test_version_info_tuple():
 
 def test_version_consistency():
     """Version string and tuple should be consistent.
-    
+
     The tuple should contain the major, minor, patch integers from the version string.
     """
     # Extract only the numeric parts (before any .devN suffix)

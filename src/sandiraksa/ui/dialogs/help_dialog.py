@@ -50,7 +50,7 @@ class HelpDialog(QDialog):
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QScrollArea.Shape.NoFrame)
-        
+
         content_widget = QWidget()
         content_layout = QVBoxLayout(content_widget)
         content_layout.setSpacing(SPACING.MD)
@@ -67,33 +67,46 @@ class HelpDialog(QDialog):
 
         # Steps
         steps = [
-            ("1️⃣", "Buat Proyek Baru", 
-             "Klik tombol <b>+</b> di halaman utama untuk membuat proyek baru. "
-             "Beri nama proyek dan pilih folder output untuk menyimpan file yang sudah diproteksi."),
-            
-            ("2️⃣", "Tambahkan File", 
-             "Seret & lepas file ke area drop zone, atau klik untuk memilih file. "
-             "Format yang didukung: <b>Excel (.xlsx)</b>, <b>CSV</b>, <b>Word (.docx)</b>, "
-             "<b>PowerPoint (.pptx)</b>, dan <b>TXT</b>."),
-            
-            ("3️⃣", "Pilih Data yang Dilindungi", 
-             "Untuk Excel/CSV: pilih kolom yang berisi data sensitif.<br>"
-             "Untuk Word/PPT/TXT: aplikasi akan mendeteksi data sensitif secara otomatis, "
-             "Anda bisa memilih mana yang ingin dilindungi."),
-            
-            ("4️⃣", "Proteksi File", 
-             "Klik tombol <b>Proses</b> pada setiap file untuk memproteksi. "
-             "Data sensitif akan diganti dengan token seperti <code>[[PERSON_A1B2C3]]</code>. "
-             "File hasil akan tersimpan di folder output dengan suffix <code>_protected</code>."),
-            
-            ("5️⃣", "Gunakan File Terproteksi", 
-             "Gunakan file yang sudah diproteksi untuk dibagikan ke AI. "
-             "Data asli Anda aman karena sudah diganti dengan token."),
-            
-            ("6️⃣", "Pulihkan Data (Opsional)", 
-             "Setelah mendapat hasil dari AI, Anda bisa memulihkan token kembali ke data asli "
-             "menggunakan fitur <b>Restore</b>. Copy teks dari AI, paste di SandiRaksa, "
-             "dan token akan dikembalikan ke nilai asli."),
+            (
+                "1️⃣",
+                "Buat Proyek Baru",
+                "Klik tombol <b>+</b> di halaman utama untuk membuat proyek baru. "
+                "Beri nama proyek dan pilih folder output untuk menyimpan file yang sudah diproteksi.",
+            ),
+            (
+                "2️⃣",
+                "Tambahkan File",
+                "Seret & lepas file ke area drop zone, atau klik untuk memilih file. "
+                "Format yang didukung: <b>Excel (.xlsx)</b>, <b>CSV</b>, <b>Word (.docx)</b>, "
+                "<b>PowerPoint (.pptx)</b>, dan <b>TXT</b>.",
+            ),
+            (
+                "3️⃣",
+                "Pilih Data yang Dilindungi",
+                "Untuk Excel/CSV: pilih kolom yang berisi data sensitif.<br>"
+                "Untuk Word/PPT/TXT: aplikasi akan mendeteksi data sensitif secara otomatis, "
+                "Anda bisa memilih mana yang ingin dilindungi.",
+            ),
+            (
+                "4️⃣",
+                "Proteksi File",
+                "Klik tombol <b>Proses</b> pada setiap file untuk memproteksi. "
+                "Data sensitif akan diganti dengan token seperti <code>[[PERSON_A1B2C3]]</code>. "
+                "File hasil akan tersimpan di folder output dengan suffix <code>_protected</code>.",
+            ),
+            (
+                "5️⃣",
+                "Gunakan File Terproteksi",
+                "Gunakan file yang sudah diproteksi untuk dibagikan ke AI. "
+                "Data asli Anda aman karena sudah diganti dengan token.",
+            ),
+            (
+                "6️⃣",
+                "Pulihkan Data (Opsional)",
+                "Setelah mendapat hasil dari AI, Anda bisa memulihkan token kembali ke data asli "
+                "menggunakan fitur <b>Restore</b>. Copy teks dari AI, paste di SandiRaksa, "
+                "dan token akan dikembalikan ke nilai asli.",
+            ),
         ]
 
         for icon, title_text, desc in steps:
@@ -104,7 +117,7 @@ class HelpDialog(QDialog):
                 f"margin-top: {SPACING.MD}px;"
             )
             content_layout.addWidget(step_title)
-            
+
             step_desc = QLabel(desc)
             step_desc.setWordWrap(True)
             step_desc.setStyleSheet(
@@ -130,14 +143,13 @@ class HelpDialog(QDialog):
             "Gunakan proyek terpisah untuk konteks yang berbeda (misal: HR, Keuangan, Medis).",
             "Backup folder database di <code>%LOCALAPPDATA%\\SandiRaksa</code> untuk keamanan.",
         ]
-        
+
         for tip in tips:
             tip_label = QLabel(f"• {tip}")
             tip_label.setWordWrap(True)
             tip_label.setTextFormat(Qt.TextFormat.RichText)
             tip_label.setStyleSheet(
-                f"color: {ColorPalette.GRAY_600.value}; "
-                f"padding-left: {SPACING.MD}px;"
+                f"color: {ColorPalette.GRAY_600.value}; padding-left: {SPACING.MD}px;"
             )
             content_layout.addWidget(tip_label)
 

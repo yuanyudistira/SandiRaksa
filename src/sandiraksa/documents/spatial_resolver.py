@@ -72,8 +72,8 @@ class ShapePosition:
 # Distance thresholds in EMUs
 # 914400 EMU = 1 inch
 HORIZONTAL_PROXIMITY_THRESHOLD = 2743200  # ~3 inches
-VERTICAL_PROXIMITY_THRESHOLD = 457200     # ~0.5 inch
-SAME_BASELINE_TOLERANCE = 228600          # ~0.25 inch
+VERTICAL_PROXIMITY_THRESHOLD = 457200  # ~0.5 inch
+SAME_BASELINE_TOLERANCE = 228600  # ~0.25 inch
 
 
 def is_potential_label(text: str) -> bool:
@@ -98,7 +98,7 @@ def is_potential_label(text: str) -> bool:
         return False
 
     # Remove trailing colon for analysis
-    clean = text.rstrip(':').strip()
+    clean = text.rstrip(":").strip()
 
     # Too long for a label
     if len(clean) > 30:
@@ -205,10 +205,7 @@ def is_above(
         return False
 
     # Should have similar horizontal position (overlapping or close)
-    horizontal_overlap = (
-        label_pos.left < value_pos.right and
-        label_pos.right > value_pos.left
-    )
+    horizontal_overlap = label_pos.left < value_pos.right and label_pos.right > value_pos.left
     if not horizontal_overlap:
         # Check if centers are close horizontally
         if abs(label_pos.center_x - value_pos.center_x) > label_pos.width:
@@ -306,7 +303,7 @@ class SpatialContextResolver:
         labels = []
         for text, score, reason in candidates[:max_labels]:
             # Clean up label text
-            clean_text = text.strip().rstrip(':').strip()
+            clean_text = text.strip().rstrip(":").strip()
             if clean_text and clean_text not in labels:
                 labels.append(clean_text)
                 logger.debug(
@@ -368,12 +365,12 @@ def extract_shape_positions(
     for shape in shapes:
         try:
             pos = ShapePosition(
-                shape_id=str(shape.get('shape_id', '')),
-                text=shape.get('text', ''),
-                left=shape.get('left', 0) or 0,
-                top=shape.get('top', 0) or 0,
-                width=shape.get('width', 0) or 0,
-                height=shape.get('height', 0) or 0,
+                shape_id=str(shape.get("shape_id", "")),
+                text=shape.get("text", ""),
+                left=shape.get("left", 0) or 0,
+                top=shape.get("top", 0) or 0,
+                width=shape.get("width", 0) or 0,
+                height=shape.get("height", 0) or 0,
             )
             positions.append(pos)
         except Exception as e:

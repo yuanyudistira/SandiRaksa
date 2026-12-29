@@ -21,8 +21,7 @@ from sandiraksa.ui.theme import ColorPalette, FONT_SIZE, SPACING
 
 
 SPONSOR_URL = (
-    "https://lakukeras.id/seller/toko-digital-tenda-mina/"
-    "pdf-buku-panduan-cyber-security/pay"
+    "https://lakukeras.id/seller/toko-digital-tenda-mina/pdf-buku-panduan-cyber-security/pay"
 )
 
 
@@ -77,16 +76,12 @@ class DonateDialog(QDialog):
 
         product_title = QLabel("Panduan Cyber Security (PDF)")
         product_title.setStyleSheet(
-            f"font-weight: 600; "
-            f"font-size: {FONT_SIZE.LG}px; "
-            f"color: {ColorPalette.GRAY_800.value};"
+            f"font-weight: 600; font-size: {FONT_SIZE.LG}px; color: {ColorPalette.GRAY_800.value};"
         )
         product_title.setWordWrap(True)
         card_layout.addWidget(product_title)
 
-        product_desc = QLabel(
-            "Buku panduan praktis untuk meningkatkan keamanan digital Anda."
-        )
+        product_desc = QLabel("Buku panduan praktis untuk meningkatkan keamanan digital Anda.")
         product_desc.setWordWrap(True)
         product_desc.setStyleSheet(f"color: {ColorPalette.GRAY_600.value};")
         card_layout.addWidget(product_desc)

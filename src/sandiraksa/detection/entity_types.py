@@ -322,6 +322,7 @@ TEKS_NARASI = EntityType(
 # Entity Type Registry
 # =============================================================================
 
+
 @dataclass
 class EntityTypeRegistry:
     """Registry of all available entity types."""

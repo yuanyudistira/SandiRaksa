@@ -22,13 +22,13 @@ if TYPE_CHECKING:
 class StructuralContextType(str, Enum):
     """Types of structural context."""
 
-    TABLE_HEADER = "table_header"       # Column header in table
-    ROW_HEADER = "row_header"           # Row header (first column)
-    KEY_LABEL = "key_label"             # Key in key:value pattern
+    TABLE_HEADER = "table_header"  # Column header in table
+    ROW_HEADER = "row_header"  # Row header (first column)
+    KEY_LABEL = "key_label"  # Key in key:value pattern
     DOCUMENT_HEADING = "document_heading"  # Word heading, slide title
-    SECTION_TITLE = "section_title"     # Form section title
-    NEARBY_LABEL = "nearby_label"       # Adjacent label text
-    CELL_POSITION = "cell_position"     # Excel cell reference
+    SECTION_TITLE = "section_title"  # Form section title
+    NEARBY_LABEL = "nearby_label"  # Adjacent label text
+    CELL_POSITION = "cell_position"  # Excel cell reference
 
 
 @dataclass
@@ -38,7 +38,7 @@ class StructuralContextItem:
     context_type: StructuralContextType
     text: str
     weight: float = 0.3  # Default structural weight
-    distance: int = 0    # Distance from detected value (0 = direct)
+    distance: int = 0  # Distance from detected value (0 = direct)
 
 
 @dataclass
@@ -60,7 +60,8 @@ class StructuralContext:
     def has_table_context(self) -> bool:
         """Check if table context exists."""
         return any(
-            item.context_type in (
+            item.context_type
+            in (
                 StructuralContextType.TABLE_HEADER,
                 StructuralContextType.ROW_HEADER,
             )
@@ -70,16 +71,14 @@ class StructuralContext:
     @property
     def has_label_context(self) -> bool:
         """Check if key/value label context exists."""
-        return any(
-            item.context_type == StructuralContextType.KEY_LABEL
-            for item in self.items
-        )
+        return any(item.context_type == StructuralContextType.KEY_LABEL for item in self.items)
 
     @property
     def has_heading_context(self) -> bool:
         """Check if heading context exists."""
         return any(
-            item.context_type in (
+            item.context_type
+            in (
                 StructuralContextType.DOCUMENT_HEADING,
                 StructuralContextType.SECTION_TITLE,
             )
@@ -129,13 +128,13 @@ class StructuralContextExtractor:
 
     # Weight assignments for different context types
     WEIGHTS: dict[StructuralContextType, float] = {
-        StructuralContextType.KEY_LABEL: 0.4,        # Direct label is strong
-        StructuralContextType.TABLE_HEADER: 0.35,    # Column header
-        StructuralContextType.ROW_HEADER: 0.3,       # Row header
+        StructuralContextType.KEY_LABEL: 0.4,  # Direct label is strong
+        StructuralContextType.TABLE_HEADER: 0.35,  # Column header
+        StructuralContextType.ROW_HEADER: 0.3,  # Row header
         StructuralContextType.DOCUMENT_HEADING: 0.25,  # Section heading
         StructuralContextType.SECTION_TITLE: 0.25,
-        StructuralContextType.NEARBY_LABEL: 0.2,     # Adjacent label
-        StructuralContextType.CELL_POSITION: 0.1,    # Weakest signal
+        StructuralContextType.NEARBY_LABEL: 0.2,  # Adjacent label
+        StructuralContextType.CELL_POSITION: 0.1,  # Weakest signal
     }
 
     def extract(self, segment: "LogicalSegment") -> StructuralContext:
@@ -247,10 +246,10 @@ class StructuralContextExtractor:
 
 # Common key-value separators
 KEY_VALUE_PATTERNS = [
-    r"^([^:]+):\s*(.+)$",           # Key: Value
-    r"^([^=]+)=\s*(.+)$",           # Key = Value
-    r"^([^\t]+)\t+(.+)$",           # Key<tab>Value
-    r"^([^|]+)\|\s*(.+)$",          # Key | Value
+    r"^([^:]+):\s*(.+)$",  # Key: Value
+    r"^([^=]+)=\s*(.+)$",  # Key = Value
+    r"^([^\t]+)\t+(.+)$",  # Key<tab>Value
+    r"^([^|]+)\|\s*(.+)$",  # Key | Value
 ]
 
 

@@ -7,6 +7,8 @@ and fail-closed behavior on oversized input.
 
 from __future__ import annotations
 
+from datetime import UTC
+
 import pytest
 
 from sandiraksa.sdk import (
@@ -273,7 +275,7 @@ class TestProtectionEvidence:
 
     def test_evidence_timestamp_is_recent(self):
         """Evidence timestamp is recent (within last minute)."""
-        from datetime import datetime, timezone
+        from datetime import datetime
 
         policy = TextPrivacyPolicy.default()
         engine = TextPrivacyEngine(policy)
@@ -284,7 +286,7 @@ class TestProtectionEvidence:
 
         # Parse the timestamp
         protected_at = datetime.fromisoformat(result.evidence.protected_at)
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
 
         # Should be within last minute
         delta = now - protected_at

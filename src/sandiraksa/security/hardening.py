@@ -73,9 +73,17 @@ class SecurityConfig:
     max_xml_depth: int = 100
 
     # Allowed file extensions
-    allowed_extensions: frozenset[str] = frozenset({
-        ".csv", ".xlsx", ".xls", ".docx", ".doc", ".pptx", ".ppt",
-    })
+    allowed_extensions: frozenset[str] = frozenset(
+        {
+            ".csv",
+            ".xlsx",
+            ".xls",
+            ".docx",
+            ".doc",
+            ".pptx",
+            ".ppt",
+        }
+    )
 
 
 # Default configuration
@@ -188,6 +196,7 @@ def create_secure_xml_parser() -> ET.XMLParser:
     # Disable DTD processing if using defusedxml
     try:
         import defusedxml.ElementTree as DefusedET
+
         return DefusedET.DefusedXMLParser()
     except ImportError:
         pass
@@ -218,7 +227,11 @@ def parse_xml_safely(
         raise XMLSecurityError(f"XML content too large: {content_size} bytes")
 
     # Check for suspicious patterns
-    content_str = xml_content if isinstance(xml_content, str) else xml_content.decode("utf-8", errors="ignore")
+    content_str = (
+        xml_content
+        if isinstance(xml_content, str)
+        else xml_content.decode("utf-8", errors="ignore")
+    )
 
     if config.forbid_dtd and "<!DOCTYPE" in content_str:
         raise XMLSecurityError("DOCTYPE declarations not allowed")
@@ -229,6 +242,7 @@ def parse_xml_safely(
     # Try to use defusedxml if available
     try:
         import defusedxml.ElementTree as DefusedET
+
         return DefusedET.fromstring(xml_content)
     except ImportError:
         pass
@@ -312,11 +326,13 @@ def secure_file_operation(func):
 
     Validates file paths before operation.
     """
+
     def wrapper(file_path: Path | str, *args, **kwargs):
         is_valid, error = validate_file_path(file_path)
         if not is_valid:
             raise SecurityError(f"File validation failed: {error}")
         return func(file_path, *args, **kwargs)
+
     return wrapper
 
 

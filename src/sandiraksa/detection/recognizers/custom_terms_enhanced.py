@@ -44,15 +44,15 @@ class TermType(str, Enum):
     """Type of custom term."""
 
     ALWAYS_PROTECT = "always_protect"  # Always flag as PII
-    NEVER_PROTECT = "never_protect"    # Exclude from detection
+    NEVER_PROTECT = "never_protect"  # Exclude from detection
 
 
 class MatchMode(str, Enum):
     """How to match the term."""
 
-    EXACT = "exact"      # Exact match (case-insensitive by default)
-    WORD = "word"        # Word boundary match
-    REGEX = "regex"      # Regular expression
+    EXACT = "exact"  # Exact match (case-insensitive by default)
+    WORD = "word"  # Word boundary match
+    REGEX = "regex"  # Regular expression
     CONTAINS = "contains"  # Substring match
 
 
@@ -118,10 +118,7 @@ class CustomTermEntry:
             List of (start, end, matched_text) tuples
         """
         pattern = self.compile()
-        return [
-            (m.start(), m.end(), m.group())
-            for m in pattern.finditer(text)
-        ]
+        return [(m.start(), m.end(), m.group()) for m in pattern.finditer(text)]
 
     def to_dict(self) -> dict[str, Any]:
         """Convert to dictionary for serialization."""
@@ -506,9 +503,7 @@ class EnhancedCustomTermsManager:
                 # Check if any match covers the finding
                 for start, end, matched in matches:
                     if matched.lower() == text.lower():
-                        logger.debug(
-                            f"Excluding '{text}' due to never-protect: '{entry.term}'"
-                        )
+                        logger.debug(f"Excluding '{text}' due to never-protect: '{entry.term}'")
                         return True
 
         return False
@@ -530,7 +525,7 @@ class EnhancedCustomTermsManager:
         """
         filtered = []
         for finding in findings:
-            text = segment.text[finding.start:finding.end]
+            text = segment.text[finding.start : finding.end]
             if not self.should_exclude(finding, text):
                 filtered.append(finding)
 

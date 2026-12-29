@@ -80,9 +80,7 @@ class FileProgressItem(Card):
         self._status_badge.set_color(color)
 
         if findings > 0:
-            self._findings_label.setText(
-                tr("scan.findings_found", count=findings)
-            )
+            self._findings_label.setText(tr("scan.findings_found", count=findings))
 
 
 class ScanProgressScreen(QWidget):
@@ -143,9 +141,7 @@ class ScanProgressScreen(QWidget):
 
         # Progress text
         self._progress_text = QLabel("")
-        self._progress_text.setStyleSheet(
-            f"color: {ColorPalette.GRAY_500.value};"
-        )
+        self._progress_text.setStyleSheet(f"color: {ColorPalette.GRAY_500.value};")
         self._progress_text.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(self._progress_text)
 
@@ -209,9 +205,7 @@ class ScanProgressScreen(QWidget):
                 file_name=file_info.get("name", "Unknown"),
             )
             self._file_items[file_info["id"]] = item
-            self._files_layout.insertWidget(
-                self._files_layout.count() - 1, item
-            )
+            self._files_layout.insertWidget(self._files_layout.count() - 1, item)
 
         self._update_progress_text()
 

@@ -108,9 +108,7 @@ class StrictDetectorValidator:
                 continue  # Already validated in validate_required_recognizers
 
             # Check for NLP artifact requirement
-            if self._requires_nlp_model(recognizer) and not self._nlp_model_available(
-                recognizer
-            ):
+            if self._requires_nlp_model(recognizer) and not self._nlp_model_available(recognizer):
                 logger.debug("Strict mode: NLP artifact missing for recognizer")
                 return BlockedResult(
                     reason_code=ERROR_NLP_ARTIFACT_MISSING,

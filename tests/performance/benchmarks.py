@@ -200,12 +200,14 @@ class BenchmarkReport:
         else:
             lines.append(f"❌ {self.failed_count} BENCHMARKS FAILED")
 
-        lines.extend([
-            "",
-            "-" * 70,
-            f"{'Benchmark':<30} {'Mean':>10} {'Min':>10} {'Max':>10} {'Status':>8}",
-            "-" * 70,
-        ])
+        lines.extend(
+            [
+                "",
+                "-" * 70,
+                f"{'Benchmark':<30} {'Mean':>10} {'Min':>10} {'Max':>10} {'Status':>8}",
+                "-" * 70,
+            ]
+        )
 
         for r in self.results:
             status = "✅" if r.passed else "❌"
@@ -419,23 +421,25 @@ def get_system_info() -> dict:
 
 # ============== Benchmark Targets ==============
 
+
 class BenchmarkTargets:
     """Default benchmark targets for release."""
 
     # Time targets (milliseconds)
-    COLD_START_MS = 5000          # 5 seconds for first load
-    WARM_INFERENCE_MS = 100       # 100ms per text
-    BATCH_INFERENCE_MS = 50       # 50ms per text in batch
+    COLD_START_MS = 5000  # 5 seconds for first load
+    WARM_INFERENCE_MS = 100  # 100ms per text
+    BATCH_INFERENCE_MS = 50  # 50ms per text in batch
 
     # Throughput targets
-    MIN_TEXTS_PER_SEC = 10        # Minimum texts/second
-    MIN_CHARS_PER_SEC = 10000     # Minimum chars/second
+    MIN_TEXTS_PER_SEC = 10  # Minimum texts/second
+    MIN_CHARS_PER_SEC = 10000  # Minimum chars/second
 
     # Memory targets (megabytes)
-    PEAK_MEMORY_MB = 500          # 500MB max
+    PEAK_MEMORY_MB = 500  # 500MB max
 
 
 # ============== Convenience Functions ==============
+
 
 def run_benchmarks(
     detection_engine=None,

@@ -192,8 +192,7 @@ class RestoreValidator:
         if result.unresolved_tokens > 0:
             result.is_valid = False
             result.can_proceed = (
-                self._allow_partial
-                and result.resolution_rate >= self._min_resolution_rate
+                self._allow_partial and result.resolution_rate >= self._min_resolution_rate
             )
 
         return result

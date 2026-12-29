@@ -27,9 +27,7 @@ def fingerprint_text(text: str) -> str:
     Returns:
         64-char lowercase hex SHA-256 digest.
     """
-    return hashlib.sha256(
-        text.encode("utf-8", errors="surrogatepass")
-    ).hexdigest()
+    return hashlib.sha256(text.encode("utf-8", errors="surrogatepass")).hexdigest()
 
 
 def length_bucket(n: int) -> str:

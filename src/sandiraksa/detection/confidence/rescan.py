@@ -28,10 +28,10 @@ logger = logging.getLogger(__name__)
 class LeakageType(str, Enum):
     """Types of PII leakage detected."""
 
-    MISSED = "missed"               # PII not detected in original scan
-    INCOMPLETE = "incomplete"       # Partially replaced PII
-    INTRODUCED = "introduced"       # New PII from replacement token
-    RESIDUAL = "residual"           # Same PII still present after protection
+    MISSED = "missed"  # PII not detected in original scan
+    INCOMPLETE = "incomplete"  # Partially replaced PII
+    INTRODUCED = "introduced"  # New PII from replacement token
+    RESIDUAL = "residual"  # Same PII still present after protection
 
     @property
     def severity(self) -> str:
@@ -234,6 +234,7 @@ class LeakageScanner:
             LeakageResult with any leakages found
         """
         import time
+
         start_time = time.perf_counter()
 
         protected_path = Path(protected_file)
@@ -261,10 +262,7 @@ class LeakageScanner:
 
         # Log result
         if result.has_leakage:
-            logger.warning(
-                f"Leakage detected in {protected_path.name}: "
-                f"{len(leakages)} finding(s)"
-            )
+            logger.warning(f"Leakage detected in {protected_path.name}: {len(leakages)} finding(s)")
         else:
             logger.info(f"No leakage detected in {protected_path.name}")
 
@@ -288,6 +286,7 @@ class LeakageScanner:
             LeakageResult with any leakages found
         """
         import time
+
         start_time = time.perf_counter()
 
         result = LeakageResult(
@@ -383,16 +382,18 @@ class LeakageScanner:
                 leakage_type = LeakageType.MISSED
                 original = None
 
-            leakages.append(LeakageFinding(
-                leakage_type=leakage_type,
-                entity_type=pf.entity_type,
-                text=pf.text,
-                start=pf.start,
-                end=pf.end,
-                score=pf.score,
-                location=str(protected_path),
-                original_finding=original,
-            ))
+            leakages.append(
+                LeakageFinding(
+                    leakage_type=leakage_type,
+                    entity_type=pf.entity_type,
+                    text=pf.text,
+                    start=pf.start,
+                    end=pf.end,
+                    score=pf.score,
+                    location=str(protected_path),
+                    original_finding=original,
+                )
+            )
 
         return leakages
 
@@ -424,16 +425,18 @@ class LeakageScanner:
                 leakage_type = LeakageType.MISSED
                 original = None
 
-            leakages.append(LeakageFinding(
-                leakage_type=leakage_type,
-                entity_type=pf.entity_type,
-                text=pf.text,
-                start=pf.start,
-                end=pf.end,
-                score=pf.score,
-                location=location,
-                original_finding=original,
-            ))
+            leakages.append(
+                LeakageFinding(
+                    leakage_type=leakage_type,
+                    entity_type=pf.entity_type,
+                    text=pf.text,
+                    start=pf.start,
+                    end=pf.end,
+                    score=pf.score,
+                    location=location,
+                    original_finding=original,
+                )
+            )
 
         return leakages
 
@@ -469,6 +472,7 @@ class LeakageScanner:
 
 
 # Convenience functions
+
 
 def scan_for_leakage(
     protected_file: str | Path,

@@ -94,15 +94,11 @@ class CharMapEntry(BaseModel):
         """Validate that start positions are less than end positions."""
         if self.logical_start > self.logical_end:
             msg = (
-                f"logical_start ({self.logical_start}) must be <= "
-                f"logical_end ({self.logical_end})"
+                f"logical_start ({self.logical_start}) must be <= logical_end ({self.logical_end})"
             )
             raise ValueError(msg)
         if self.source_start > self.source_end:
-            msg = (
-                f"source_start ({self.source_start}) must be <= "
-                f"source_end ({self.source_end})"
-            )
+            msg = f"source_start ({self.source_start}) must be <= source_end ({self.source_end})"
             raise ValueError(msg)
         return self
 

@@ -52,6 +52,7 @@ from sandiraksa.documents.location import DocumentLocation, DocumentComponent
 # UnifiedFinding Tests
 # =============================================================================
 
+
 class TestUnifiedFinding:
     """Tests for UnifiedFinding model."""
 
@@ -182,6 +183,7 @@ class TestClassifyConfidence:
 # DetectionConfig Tests
 # =============================================================================
 
+
 class TestDetectionConfig:
     """Tests for DetectionConfig."""
 
@@ -214,6 +216,7 @@ class TestDetectionConfig:
 # =============================================================================
 # Overlap Resolver Tests
 # =============================================================================
+
 
 class TestOverlapResolver:
     """Tests for OverlapResolver."""
@@ -334,12 +337,10 @@ class TestFindingsOverlap:
     def test_overlapping_findings(self):
         """Test detecting overlapping findings."""
         f1 = UnifiedFinding(
-            segment_id="s1", entity_type="A", start=0, end=10,
-            raw_score=0.8, detector="test"
+            segment_id="s1", entity_type="A", start=0, end=10, raw_score=0.8, detector="test"
         )
         f2 = UnifiedFinding(
-            segment_id="s1", entity_type="B", start=5, end=15,
-            raw_score=0.8, detector="test"
+            segment_id="s1", entity_type="B", start=5, end=15, raw_score=0.8, detector="test"
         )
 
         assert findings_overlap(f1, f2) is True
@@ -347,12 +348,10 @@ class TestFindingsOverlap:
     def test_non_overlapping_findings(self):
         """Test detecting non-overlapping findings."""
         f1 = UnifiedFinding(
-            segment_id="s1", entity_type="A", start=0, end=10,
-            raw_score=0.8, detector="test"
+            segment_id="s1", entity_type="A", start=0, end=10, raw_score=0.8, detector="test"
         )
         f2 = UnifiedFinding(
-            segment_id="s1", entity_type="B", start=10, end=20,
-            raw_score=0.8, detector="test"
+            segment_id="s1", entity_type="B", start=10, end=20, raw_score=0.8, detector="test"
         )
 
         assert findings_overlap(f1, f2) is False
@@ -360,12 +359,10 @@ class TestFindingsOverlap:
     def test_different_segments_not_overlap(self):
         """Test findings in different segments don't overlap."""
         f1 = UnifiedFinding(
-            segment_id="s1", entity_type="A", start=0, end=10,
-            raw_score=0.8, detector="test"
+            segment_id="s1", entity_type="A", start=0, end=10, raw_score=0.8, detector="test"
         )
         f2 = UnifiedFinding(
-            segment_id="s2", entity_type="B", start=0, end=10,
-            raw_score=0.8, detector="test"
+            segment_id="s2", entity_type="B", start=0, end=10, raw_score=0.8, detector="test"
         )
 
         assert findings_overlap(f1, f2) is False
@@ -393,6 +390,7 @@ class TestEntityPriority:
 # Indonesian ID Recognizer Tests
 # =============================================================================
 
+
 class TestIndonesianIdRecognizer:
     """Tests for IndonesianIdRecognizer."""
 
@@ -408,6 +406,7 @@ class TestIndonesianIdRecognizer:
                 file_id=file_id,
                 paragraph_index=0,
             )
+
         return _make
 
     @pytest.fixture
@@ -418,6 +417,7 @@ class TestIndonesianIdRecognizer:
                 config=DetectionConfig(),
                 file_type="txt",
             )
+
         return _make
 
     def test_detect_valid_nik(self, recognizer, make_segment, make_context):
@@ -481,6 +481,7 @@ class TestIndonesianIdRecognizer:
 # Custom Terms Recognizer Tests
 # =============================================================================
 
+
 class TestCustomTermsRecognizer:
     """Tests for CustomTermsRecognizer."""
 
@@ -492,6 +493,7 @@ class TestCustomTermsRecognizer:
                 file_id="test.txt",
                 paragraph_index=0,
             )
+
         return _make
 
     @pytest.fixture
@@ -502,6 +504,7 @@ class TestCustomTermsRecognizer:
                 config=DetectionConfig(),
                 file_type="txt",
             )
+
         return _make
 
     def test_detect_custom_term(self, make_segment, make_context):
@@ -553,6 +556,7 @@ class TestCustomTermsRecognizer:
 # Unified Detection Engine Tests
 # =============================================================================
 
+
 class TestUnifiedDetectionEngine:
     """Tests for UnifiedDetectionEngine."""
 
@@ -577,6 +581,7 @@ class TestUnifiedDetectionEngine:
                 paragraph_index=0,
                 key_label=key_label,
             )
+
         return _make
 
     def test_detect_basic(self, engine, make_segment):
@@ -656,6 +661,7 @@ class TestUnifiedDetectionEngine:
 # Context Boost Tests
 # =============================================================================
 
+
 class TestContextBoosting:
     """Tests for context-based confidence boosting."""
 
@@ -670,6 +676,7 @@ class TestContextBoosting:
 # =============================================================================
 # Integration Tests
 # =============================================================================
+
 
 class TestIntegration:
     """Integration tests for the unified detection pipeline."""
@@ -693,9 +700,7 @@ class TestIntegration:
 
         # Verify
         assert len(findings) >= 1
-        nik_finding = next(
-            (f for f in findings if f.entity_type == "ID_NIK"), None
-        )
+        nik_finding = next((f for f in findings if f.entity_type == "ID_NIK"), None)
         assert nik_finding is not None
         assert nik_finding.segment_id == segment.id
 

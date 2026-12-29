@@ -46,9 +46,7 @@ class ResultsSummaryCard(Card):
         # Title
         title = QLabel(tr("results.title"))
         title.setStyleSheet(
-            f"font-size: {FONT_SIZE.XL}px; "
-            f"font-weight: bold; "
-            f"color: {ColorPalette.GRAY_800.value};"
+            f"font-size: {FONT_SIZE.XL}px; font-weight: bold; color: {ColorPalette.GRAY_800.value};"
         )
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.add_widget(title)
@@ -64,16 +62,12 @@ class ResultsSummaryCard(Card):
 
     def set_stats(self, protected_count: int, tokens_count: int) -> None:
         """Set summary statistics."""
-        self._protected_label.setText(
-            tr("results.protected_count", count=protected_count)
-        )
+        self._protected_label.setText(tr("results.protected_count", count=protected_count))
         self._protected_label.setStyleSheet(
             f"font-size: {FONT_SIZE.LG}px; color: {ColorPalette.SUCCESS.value};"
         )
 
-        self._tokens_label.setText(
-            tr("results.tokens_generated", count=tokens_count)
-        )
+        self._tokens_label.setText(tr("results.tokens_generated", count=tokens_count))
         self._tokens_label.setStyleSheet(
             f"font-size: {FONT_SIZE.MD}px; color: {ColorPalette.GRAY_600.value};"
         )
@@ -212,7 +206,9 @@ class ResultsViewScreen(QWidget):
                 "ready": ColorPalette.SUCCESS.value,
                 "error": ColorPalette.ERROR.value,
             }
-            badge = StatusBadge(status.title(), status_colors.get(status, ColorPalette.GRAY_500.value))
+            badge = StatusBadge(
+                status.title(), status_colors.get(status, ColorPalette.GRAY_500.value)
+            )
             container = QWidget()
             container_layout = QHBoxLayout(container)
             container_layout.setContentsMargins(4, 4, 4, 4)

@@ -121,8 +121,7 @@ class RecognizerRegistry:
                 self._entity_index[entity].append(recognizer.name)
 
         logger.debug(
-            f"Registered recognizer '{recognizer.name}' "
-            f"for {recognizer.supported_entities}"
+            f"Registered recognizer '{recognizer.name}' for {recognizer.supported_entities}"
         )
 
     def unregister(self, name: str) -> None:
@@ -145,9 +144,7 @@ class RecognizerRegistry:
         names = self._entity_index.get(entity_type, [])
         return [self._recognizers[n] for n in names if n in self._recognizers]
 
-    def get_for_entities(
-        self, entity_types: list[str] | None
-    ) -> list[UnifiedRecognizer]:
+    def get_for_entities(self, entity_types: list[str] | None) -> list[UnifiedRecognizer]:
         """Get recognizers for specified entities (or all if None)."""
         if entity_types is None:
             return list(self._recognizers.values())
@@ -307,24 +304,18 @@ class UnifiedDetectionEngine:
                 all_findings.extend(findings)
             except Exception as e:
                 logger.warning(
-                    f"Recognizer '{recognizer.name}' failed on segment "
-                    f"'{segment.id}': {e}"
+                    f"Recognizer '{recognizer.name}' failed on segment '{segment.id}': {e}"
                 )
 
         # Apply context-based confidence adjustment
         all_findings = self._apply_context_boost(all_findings, segment, context)
 
         # Filter by minimum score
-        all_findings = [
-            f for f in all_findings
-            if f.raw_score >= effective_config.min_score
-        ]
+        all_findings = [f for f in all_findings if f.raw_score >= effective_config.min_score]
 
         # Apply allow list filtering
         if effective_config.allow_list:
-            all_findings = self._apply_allow_list(
-                all_findings, effective_config.allow_list
-            )
+            all_findings = self._apply_allow_list(all_findings, effective_config.allow_list)
 
         # Resolve overlaps
         all_findings = self._resolve_overlaps(all_findings)
@@ -333,7 +324,7 @@ class UnifiedDetectionEngine:
         if len(all_findings) > effective_config.max_findings_per_segment:
             # Sort by score descending, take top N
             all_findings.sort(key=lambda f: f.raw_score, reverse=True)
-            all_findings = all_findings[:effective_config.max_findings_per_segment]
+            all_findings = all_findings[: effective_config.max_findings_per_segment]
 
         return all_findings
 
@@ -430,9 +421,7 @@ class UnifiedDetectionEngine:
                     expected = CONTEXT_TO_ENTITY.get(label, [])
                     if expected and finding.entity_type not in expected:
                         # Context suggests different type
-                        finding.raw_score = max(
-                            0.0, finding.raw_score - CONTEXT_MISMATCH_PENALTY
-                        )
+                        finding.raw_score = max(0.0, finding.raw_score - CONTEXT_MISMATCH_PENALTY)
                         finding.confidence_band = classify_confidence(finding.raw_score)
                         finding.add_evidence(
                             ConfidenceEvidence(
@@ -454,10 +443,7 @@ class UnifiedDetectionEngine:
     ) -> list[UnifiedFinding]:
         """Filter out findings that match the allow list."""
         allow_set = {term.lower() for term in allow_list}
-        return [
-            f for f in findings
-            if f.detected_text.lower() not in allow_set
-        ]
+        return [f for f in findings if f.detected_text.lower() not in allow_set]
 
     def _resolve_overlaps(
         self,
@@ -494,9 +480,7 @@ class UnifiedDetectionEngine:
 
         return result
 
-    def _findings_overlap(
-        self, f1: UnifiedFinding, f2: UnifiedFinding
-    ) -> bool:
+    def _findings_overlap(self, f1: UnifiedFinding, f2: UnifiedFinding) -> bool:
         """Check if two findings overlap."""
         # Must be in same segment
         if f1.segment_id != f2.segment_id:

@@ -66,7 +66,7 @@ class ProjectRecord:
             settings_enc = row["settings_enc"]
         except (KeyError, IndexError):
             pass
-        
+
         return cls(
             id=row["id"],
             name_enc=row["name_enc"],
@@ -109,7 +109,7 @@ class FileRecord:
             metadata_enc = row["metadata_enc"]
         except (KeyError, IndexError):
             pass
-        
+
         return cls(
             id=row["id"],
             project_id=row["project_id"],
@@ -303,9 +303,7 @@ class ProjectRepository:
 
     def get_by_id(self, project_id: str) -> ProjectRecord:
         """Get a project by ID."""
-        cursor = self._db.execute(
-            "SELECT * FROM projects WHERE id = ?", (project_id,)
-        )
+        cursor = self._db.execute("SELECT * FROM projects WHERE id = ?", (project_id,))
         row = cursor.fetchone()
         if row is None:
             raise NotFoundError(f"Project not found: {project_id}")
@@ -526,17 +524,13 @@ class OperationRepository:
 
     def get_by_id(self, operation_id: str) -> OperationRecord:
         """Get an operation by ID."""
-        cursor = self._db.execute(
-            "SELECT * FROM operations WHERE id = ?", (operation_id,)
-        )
+        cursor = self._db.execute("SELECT * FROM operations WHERE id = ?", (operation_id,))
         row = cursor.fetchone()
         if row is None:
             raise NotFoundError(f"Operation not found: {operation_id}")
         return OperationRecord.from_row(row)
 
-    def get_by_project(
-        self, project_id: str, limit: int = 100
-    ) -> list[OperationRecord]:
+    def get_by_project(self, project_id: str, limit: int = 100) -> list[OperationRecord]:
         """Get operations for a project."""
         cursor = self._db.execute(
             """
@@ -638,9 +632,7 @@ class CustomRuleRepository:
 
     def get_by_id(self, rule_id: str) -> CustomRuleRecord:
         """Get a rule by ID."""
-        cursor = self._db.execute(
-            "SELECT * FROM custom_rules WHERE id = ?", (rule_id,)
-        )
+        cursor = self._db.execute("SELECT * FROM custom_rules WHERE id = ?", (rule_id,))
         row = cursor.fetchone()
         if row is None:
             raise NotFoundError(f"Rule not found: {rule_id}")
@@ -724,9 +716,7 @@ class TokenMappingRepository:
 
     def get_by_id(self, mapping_id: str) -> TokenMappingRecord:
         """Get a mapping by ID."""
-        cursor = self._db.execute(
-            "SELECT * FROM token_mappings WHERE id = ?", (mapping_id,)
-        )
+        cursor = self._db.execute("SELECT * FROM token_mappings WHERE id = ?", (mapping_id,))
         row = cursor.fetchone()
         if row is None:
             raise NotFoundError(f"Mapping not found: {mapping_id}")
@@ -746,9 +736,7 @@ class TokenMappingRepository:
         row = cursor.fetchone()
         return TokenMappingRecord.from_row(row) if row else None
 
-    def find_by_token(
-        self, project_id: str, token: str
-    ) -> TokenMappingRecord | None:
+    def find_by_token(self, project_id: str, token: str) -> TokenMappingRecord | None:
         """Find mapping by token (for restoration)."""
         cursor = self._db.execute(
             "SELECT * FROM token_mappings WHERE project_id = ? AND token = ?",

@@ -29,6 +29,7 @@ class _StubTokenizer:
 def _empty_deny_list(monkeypatch):
     """Neutralize any on-disk deny-list so tests are deterministic."""
     import sandiraksa.detection.deny_list as dl
+
     monkeypatch.setattr(dl, "_cached_terms", frozenset())
 
 
@@ -78,10 +79,13 @@ class TestCustomPatternChaining:
         from sandiraksa.detection.custom_patterns import CustomPattern
 
         # Inject a custom Medical Record pattern matching the real data format.
-        monkeypatch.setattr(cp, "_cached_patterns", [
-            CustomPattern(label="REKAM_MEDIS", pattern=r"MR-\d{4}-\d{3,}",
-                          match_type="regex"),
-        ])
+        monkeypatch.setattr(
+            cp,
+            "_cached_patterns",
+            [
+                CustomPattern(label="REKAM_MEDIS", pattern=r"MR-\d{4}-\d{3,}", match_type="regex"),
+            ],
+        )
 
         text = '{"patient_id": "MR-2026-888", "room": "Melati 5"}'
         new, hits = protector._tokenize_pii_in_text(engine, text)

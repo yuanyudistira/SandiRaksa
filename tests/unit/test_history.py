@@ -163,19 +163,23 @@ class TestOperationHistory:
         mock_db.fetch_all.return_value = [
             {
                 "event_type": "scan_completed",
-                "data_json": json.dumps({
-                    "findings_count": 10,
-                    "entity_types_found": ["PERSON"],
-                    "duration_ms": 1000,
-                }),
+                "data_json": json.dumps(
+                    {
+                        "findings_count": 10,
+                        "entity_types_found": ["PERSON"],
+                        "duration_ms": 1000,
+                    }
+                ),
                 "timestamp": "2024-01-15T10:00:00",
             },
             {
                 "event_type": "protection_completed",
-                "data_json": json.dumps({
-                    "tokens_generated": 8,
-                    "duration_ms": 500,
-                }),
+                "data_json": json.dumps(
+                    {
+                        "tokens_generated": 8,
+                        "duration_ms": 500,
+                    }
+                ),
                 "timestamp": "2024-01-15T10:05:00",
             },
         ]
@@ -237,10 +241,7 @@ class TestOperationHistory:
 
         assert count == 10
         # Verify DELETE was called with timestamp condition
-        delete_calls = [
-            c for c in mock_db.execute.call_args_list 
-            if "DELETE" in str(c)
-        ]
+        delete_calls = [c for c in mock_db.execute.call_args_list if "DELETE" in str(c)]
         assert len(delete_calls) > 0
 
 

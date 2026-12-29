@@ -47,7 +47,16 @@ PASSPORT_CONTEXT_KEYWORDS: set[str] = {
 
 # Common passport series letters for Indonesia
 VALID_PASSPORT_LETTERS: set[str] = {
-    "A", "B", "C", "M", "N", "P", "R", "S", "T", "X",
+    "A",
+    "B",
+    "C",
+    "M",
+    "N",
+    "P",
+    "R",
+    "S",
+    "T",
+    "X",
 }
 
 
@@ -207,9 +216,7 @@ class PassportRecognizer(BaseUnifiedRecognizer):
             return None
 
         # Get context window
-        context_before, context_after = segment.get_context_window(
-            start, end, window_size=30
-        )
+        context_before, context_after = segment.get_context_window(start, end, window_size=30)
 
         finding = UnifiedFinding(
             segment_id=segment.id,

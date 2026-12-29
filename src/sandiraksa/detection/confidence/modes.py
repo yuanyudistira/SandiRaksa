@@ -130,6 +130,7 @@ class ScanModeConfig:
 
 # Pre-defined mode configurations
 
+
 def _create_strict_thresholds() -> EntityThresholds:
     """Create thresholds for STRICT mode (lower thresholds)."""
     return EntityThresholds(
@@ -280,11 +281,24 @@ def recommend_mode(document_type: str | None = None) -> ScanMode:
 
     # Check for strict mode indicators
     strict_indicators = [
-        "hr", "human resource", "payroll", "salary",
-        "medical", "patient", "health", "hospital",
-        "financial", "bank", "account", "credit",
-        "legal", "contract", "compliance",
-        "customer", "client", "personal data",
+        "hr",
+        "human resource",
+        "payroll",
+        "salary",
+        "medical",
+        "patient",
+        "health",
+        "hospital",
+        "financial",
+        "bank",
+        "account",
+        "credit",
+        "legal",
+        "contract",
+        "compliance",
+        "customer",
+        "client",
+        "personal data",
     ]
 
     for indicator in strict_indicators:
@@ -293,9 +307,15 @@ def recommend_mode(document_type: str | None = None) -> ScanMode:
 
     # Check for minimal mode indicators
     minimal_indicators = [
-        "technical", "log", "system",
-        "invoice", "reference", "order",
-        "code", "programming", "config",
+        "technical",
+        "log",
+        "system",
+        "invoice",
+        "reference",
+        "order",
+        "code",
+        "programming",
+        "config",
     ]
 
     for indicator in minimal_indicators:

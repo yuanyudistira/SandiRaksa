@@ -124,9 +124,7 @@ class PresidioUnifiedRecognizer(BaseUnifiedRecognizer):
             self._presidio_entities = DEFAULT_PRESIDIO_ENTITIES.copy()
 
         # Map to our entity types for the interface
-        mapped_entities = [
-            PRESIDIO_ENTITY_MAP.get(e, e) for e in self._presidio_entities
-        ]
+        mapped_entities = [PRESIDIO_ENTITY_MAP.get(e, e) for e in self._presidio_entities]
 
         super().__init__(
             name="presidio",
@@ -151,9 +149,7 @@ class PresidioUnifiedRecognizer(BaseUnifiedRecognizer):
             # Configure NLP engine
             nlp_config = {
                 "nlp_engine_name": self._nlp_engine,
-                "models": [
-                    {"lang_code": self._language, "model_name": "en_core_web_sm"}
-                ],
+                "models": [{"lang_code": self._language, "model_name": "en_core_web_sm"}],
             }
 
             # Create analyzer
@@ -163,9 +159,7 @@ class PresidioUnifiedRecognizer(BaseUnifiedRecognizer):
             self._analyzer = AnalyzerEngine(nlp_engine=nlp_engine)
             self._initialized = True
 
-            logger.info(
-                f"Presidio analyzer initialized with {self._nlp_engine} engine"
-            )
+            logger.info(f"Presidio analyzer initialized with {self._nlp_engine} engine")
             return True
 
         except ImportError as e:
@@ -246,9 +240,7 @@ class PresidioUnifiedRecognizer(BaseUnifiedRecognizer):
 
         for result in results:
             # Map entity type
-            entity_type = PRESIDIO_ENTITY_MAP.get(
-                result.entity_type, result.entity_type
-            )
+            entity_type = PRESIDIO_ENTITY_MAP.get(result.entity_type, result.entity_type)
 
             # Extract detected text
             detected_text = segment.text[result.start : result.end]
@@ -261,9 +253,7 @@ class PresidioUnifiedRecognizer(BaseUnifiedRecognizer):
             # Get recognizer name from metadata
             recognizer_name = "presidio"
             if hasattr(result, "recognition_metadata") and result.recognition_metadata:
-                recognizer_name = result.recognition_metadata.get(
-                    "recognizer_name", "presidio"
-                )
+                recognizer_name = result.recognition_metadata.get("recognizer_name", "presidio")
 
             # Create finding
             finding = UnifiedFinding(
@@ -346,25 +336,17 @@ class IndonesianIdRecognizer(BaseUnifiedRecognizer):
 
         # NIK: 16 digits, starts with province code (11-94)
         # Format: PPKKCC DDMMYY XXXX
-        self._nik_pattern = re.compile(
-            r"\b(?:[1-9][1-9])\d{14}\b"
-        )
+        self._nik_pattern = re.compile(r"\b(?:[1-9][1-9])\d{14}\b")
 
         # NPWP: 15 digits, can have separators
         # Format: XX.XXX.XXX.X-XXX.XXX or 15 consecutive digits
-        self._npwp_pattern = re.compile(
-            r"\b\d{2}\.?\d{3}\.?\d{3}\.?\d[-.]?\d{3}\.?\d{3}\b"
-        )
+        self._npwp_pattern = re.compile(r"\b\d{2}\.?\d{3}\.?\d{3}\.?\d[-.]?\d{3}\.?\d{3}\b")
 
         # KK: 16 digits (same structure as NIK but different purpose)
-        self._kk_pattern = re.compile(
-            r"\b(?:[1-9][1-9])\d{14}\b"
-        )
+        self._kk_pattern = re.compile(r"\b(?:[1-9][1-9])\d{14}\b")
 
         # Indonesian phone: +62 or 08XX
-        self._phone_pattern = re.compile(
-            r"(?:\+62|62|0)8[1-9][0-9]{7,10}\b"
-        )
+        self._phone_pattern = re.compile(r"(?:\+62|62|0)8[1-9][0-9]{7,10}\b")
 
         self._patterns_compiled = True
 

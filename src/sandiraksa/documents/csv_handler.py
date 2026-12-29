@@ -312,9 +312,7 @@ class CSVReader:
         metadata = self.detect_metadata()
         self._headers = metadata.headers
 
-        with open(
-            self.file_path, "r", encoding=metadata.encoding, errors="replace"
-        ) as f:
+        with open(self.file_path, "r", encoding=metadata.encoding, errors="replace") as f:
             reader = csv.reader(f, delimiter=metadata.delimiter)
 
             for row_idx, row in enumerate(reader):
@@ -323,7 +321,9 @@ class CSVReader:
                     continue
 
                 # Adjust row index if we skipped header
-                effective_row = row_idx if not (skip_header and metadata.has_header) else row_idx - 1
+                effective_row = (
+                    row_idx if not (skip_header and metadata.has_header) else row_idx - 1
+                )
 
                 for col_idx, value in enumerate(row):
                     # Filter columns if specified
@@ -358,16 +358,16 @@ class CSVReader:
         """
         metadata = self.detect_metadata()
 
-        with open(
-            self.file_path, "r", encoding=metadata.encoding, errors="replace"
-        ) as f:
+        with open(self.file_path, "r", encoding=metadata.encoding, errors="replace") as f:
             reader = csv.reader(f, delimiter=metadata.delimiter)
 
             for row_idx, row in enumerate(reader):
                 if row_idx == 0 and skip_header and metadata.has_header:
                     continue
 
-                effective_row = row_idx if not (skip_header and metadata.has_header) else row_idx - 1
+                effective_row = (
+                    row_idx if not (skip_header and metadata.has_header) else row_idx - 1
+                )
                 yield effective_row, row
 
 
@@ -438,9 +438,7 @@ class CSVWriter:
                 rows_written += 1
 
             # Write data rows
-            with open(
-                reader.file_path, "r", encoding=metadata.encoding, errors="replace"
-            ) as src:
+            with open(reader.file_path, "r", encoding=metadata.encoding, errors="replace") as src:
                 src_reader = csv.reader(src, delimiter=metadata.delimiter)
 
                 for row_idx, row in enumerate(src_reader):
@@ -450,10 +448,7 @@ class CSVWriter:
 
                     # Transform values if function provided
                     if transform:
-                        row = [
-                            transform(row_idx, col_idx, val)
-                            for col_idx, val in enumerate(row)
-                        ]
+                        row = [transform(row_idx, col_idx, val) for col_idx, val in enumerate(row)]
 
                     writer.writerow(row)
                     rows_written += 1

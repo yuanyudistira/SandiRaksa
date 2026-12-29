@@ -317,9 +317,7 @@ class RestorePipeline:
                     loc = segment.location
                     if loc and loc.row_number is not None:
                         # Restore the text
-                        restored_text = self._parser.replace_tokens(
-                            segment.text, resolution_map
-                        )
+                        restored_text = self._parser.replace_tokens(segment.text, resolution_map)
                         if restored_text != segment.text:
                             key = (loc.row_number, loc.column_number or 0)
                             replacements[key] = restored_text

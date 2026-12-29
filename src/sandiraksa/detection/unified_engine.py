@@ -30,9 +30,9 @@ if TYPE_CHECKING:
 class DetectionMode(str, Enum):
     """Detection mode affecting sensitivity and performance."""
 
-    STRICT = "strict"      # Highest sensitivity, may have false positives
+    STRICT = "strict"  # Highest sensitivity, may have false positives
     BALANCED = "balanced"  # Default, balanced precision/recall
-    FAST = "fast"          # Lower sensitivity for large documents
+    FAST = "fast"  # Lower sensitivity for large documents
 
 
 @dataclass
@@ -231,10 +231,7 @@ class BaseUnifiedRecognizer(ABC):
         """Filter entities based on context configuration."""
         if context.config.entities is None:
             return self._supported_entities
-        return [
-            e for e in self._supported_entities
-            if e in context.config.entities
-        ]
+        return [e for e in self._supported_entities if e in context.config.entities]
 
 
 @runtime_checkable

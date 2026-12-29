@@ -26,14 +26,14 @@ if TYPE_CHECKING:
 class SpatialRelation(str, Enum):
     """Spatial relationship between elements."""
 
-    LEFT_OF = "left_of"       # Label is to the left of value
-    RIGHT_OF = "right_of"     # Label is to the right of value
-    ABOVE = "above"           # Label is above value
-    BELOW = "below"           # Label is below value
-    SAME_LINE = "same_line"   # On same horizontal baseline
+    LEFT_OF = "left_of"  # Label is to the left of value
+    RIGHT_OF = "right_of"  # Label is to the right of value
+    ABOVE = "above"  # Label is above value
+    BELOW = "below"  # Label is below value
+    SAME_LINE = "same_line"  # On same horizontal baseline
     SAME_COLUMN = "same_column"  # In same vertical alignment
-    ADJACENT = "adjacent"     # Close but not aligned
-    DISTANT = "distant"       # Too far for relationship
+    ADJACENT = "adjacent"  # Close but not aligned
+    DISTANT = "distant"  # Too far for relationship
 
 
 @dataclass
@@ -171,9 +171,7 @@ class SpatialContext:
                     return rel.target
 
         # Fall back to closest label-like element
-        label_rels = [
-            r for r in self.relationships if r.target.is_label_like
-        ]
+        label_rels = [r for r in self.relationships if r.target.is_label_like]
         if label_rels:
             return min(label_rels, key=lambda r: r.distance).target
 
@@ -240,9 +238,7 @@ class SpatialContextAnalyzer:
 
         # Sort by distance
         result.relationships.sort(key=lambda r: r.distance)
-        result.nearby_labels.sort(
-            key=lambda e: target.bounds.distance_to(e.bounds)
-        )
+        result.nearby_labels.sort(key=lambda e: target.bounds.distance_to(e.bounds))
 
         return result
 
@@ -361,8 +357,18 @@ def is_label_like(text: str) -> bool:
     if len(text) <= 20:
         # Contains keyword
         label_keywords = [
-            "nama", "nik", "npwp", "telepon", "alamat", "email",
-            "name", "phone", "address", "id", "no.", "nomor",
+            "nama",
+            "nik",
+            "npwp",
+            "telepon",
+            "alamat",
+            "email",
+            "name",
+            "phone",
+            "address",
+            "id",
+            "no.",
+            "nomor",
         ]
         text_lower = text.lower()
         if any(kw in text_lower for kw in label_keywords):

@@ -250,9 +250,7 @@ class LogicalSegment(BaseModel):
         """Check if this segment comes from a plain text file."""
         return self.file_type == "txt"
 
-    def get_source_mappings_for_span(
-        self, start: int, end: int
-    ) -> list[tuple[str, int, int]]:
+    def get_source_mappings_for_span(self, start: int, end: int) -> list[tuple[str, int, int]]:
         """
         Get source component mappings for a detected span.
 
@@ -282,9 +280,7 @@ class LogicalSegment(BaseModel):
         """
         return self.text[start:end]
 
-    def get_context_window(
-        self, start: int, end: int, window_size: int = 20
-    ) -> tuple[str, str]:
+    def get_context_window(self, start: int, end: int, window_size: int = 20) -> tuple[str, str]:
         """
         Get context before and after a span.
 
@@ -376,18 +372,22 @@ class LogicalSegment(BaseModel):
             Configured LogicalSegment
         """
         # For TXT, char_map is simple 1:1 mapping
-        char_map = CharMap(
-            entries=[
-                CharMapEntry(
-                    logical_start=0,
-                    logical_end=len(text),
-                    source_component_id=f"para_{paragraph_index}",
-                    source_start=0,
-                    source_end=len(text),
-                    source_type="paragraph",
-                )
-            ]
-        ) if text else CharMap()
+        char_map = (
+            CharMap(
+                entries=[
+                    CharMapEntry(
+                        logical_start=0,
+                        logical_end=len(text),
+                        source_component_id=f"para_{paragraph_index}",
+                        source_start=0,
+                        source_end=len(text),
+                        source_type="paragraph",
+                    )
+                ]
+            )
+            if text
+            else CharMap()
+        )
 
         return cls(
             text=text,
@@ -522,18 +522,22 @@ class LogicalSegment(BaseModel):
             Configured LogicalSegment
         """
         # For XLSX cells, char_map is simple 1:1
-        char_map = CharMap(
-            entries=[
-                CharMapEntry(
-                    logical_start=0,
-                    logical_end=len(text),
-                    source_component_id=f"{sheet}!{cell}",
-                    source_start=0,
-                    source_end=len(text),
-                    source_type="cell",
-                )
-            ]
-        ) if text else CharMap()
+        char_map = (
+            CharMap(
+                entries=[
+                    CharMapEntry(
+                        logical_start=0,
+                        logical_end=len(text),
+                        source_component_id=f"{sheet}!{cell}",
+                        source_start=0,
+                        source_end=len(text),
+                        source_type="cell",
+                    )
+                ]
+            )
+            if text
+            else CharMap()
+        )
 
         return cls(
             text=text,
@@ -577,18 +581,22 @@ class LogicalSegment(BaseModel):
         """
         # For CSV cells, char_map is simple 1:1
         cell_ref = f"R{row + 1}C{column + 1}"
-        char_map = CharMap(
-            entries=[
-                CharMapEntry(
-                    logical_start=0,
-                    logical_end=len(text),
-                    source_component_id=cell_ref,
-                    source_start=0,
-                    source_end=len(text),
-                    source_type="cell",
-                )
-            ]
-        ) if text else CharMap()
+        char_map = (
+            CharMap(
+                entries=[
+                    CharMapEntry(
+                        logical_start=0,
+                        logical_end=len(text),
+                        source_component_id=cell_ref,
+                        source_start=0,
+                        source_end=len(text),
+                        source_type="cell",
+                    )
+                ]
+            )
+            if text
+            else CharMap()
+        )
 
         return cls(
             text=text,

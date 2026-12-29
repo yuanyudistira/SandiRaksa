@@ -450,10 +450,7 @@ class NERBatchProcessor:
 
     def _calculate_batch_count(self, texts: list[str]) -> int:
         """Calculate expected number of batches."""
-        total_chunks = sum(
-            max(1, len(t) // self._batch_config.max_text_length + 1)
-            for t in texts
-        )
+        total_chunks = sum(max(1, len(t) // self._batch_config.max_text_length + 1) for t in texts)
         return (total_chunks + self._batch_config.batch_size - 1) // self._batch_config.batch_size
 
 

@@ -149,9 +149,7 @@ class TestFileRepository:
         )
         return project.id
 
-    def test_create_file(
-        self, file_repo: FileRepository, project_id: str
-    ):
+    def test_create_file(self, file_repo: FileRepository, project_id: str):
         """Should create a new file record."""
         file = file_repo.create(
             project_id=project_id,
@@ -165,9 +163,7 @@ class TestFileRepository:
         assert file.extension == ".xlsx"
         assert file.status == "pending"
 
-    def test_get_by_project(
-        self, file_repo: FileRepository, project_id: str
-    ):
+    def test_get_by_project(self, file_repo: FileRepository, project_id: str):
         """Should get all files for a project."""
         file_repo.create(
             project_id=project_id,
@@ -218,9 +214,7 @@ class TestOperationRepository:
         )
         return project.id
 
-    def test_create_operation(
-        self, operation_repo: OperationRepository, project_id: str
-    ):
+    def test_create_operation(self, operation_repo: OperationRepository, project_id: str):
         """Should create a new operation."""
         operation = operation_repo.create(
             project_id=project_id,
@@ -233,9 +227,7 @@ class TestOperationRepository:
         assert operation.status == "processing"
         assert operation.reversible is True
 
-    def test_complete_operation(
-        self, operation_repo: OperationRepository, project_id: str
-    ):
+    def test_complete_operation(self, operation_repo: OperationRepository, project_id: str):
         """Should complete an operation with results."""
         operation = operation_repo.create(
             project_id=project_id,
@@ -271,9 +263,7 @@ class TestCustomRuleRepository:
         )
         return project.id
 
-    def test_create_rule(
-        self, rule_repo: CustomRuleRepository, project_id: str
-    ):
+    def test_create_rule(self, rule_repo: CustomRuleRepository, project_id: str):
         """Should create a custom rule."""
         rule = rule_repo.create(
             project_id=project_id,
@@ -286,9 +276,7 @@ class TestCustomRuleRepository:
         assert rule.entity_type == "BUSINESS_CONFIDENTIAL"
         assert rule.enabled is True
 
-    def test_get_enabled_only(
-        self, rule_repo: CustomRuleRepository, project_id: str
-    ):
+    def test_get_enabled_only(self, rule_repo: CustomRuleRepository, project_id: str):
         """Should filter by enabled status."""
         rule1 = rule_repo.create(
             project_id=project_id,
@@ -324,9 +312,7 @@ class TestTokenMappingRepository:
         )
         return project.id
 
-    def test_create_mapping(
-        self, mapping_repo: TokenMappingRepository, project_id: str
-    ):
+    def test_create_mapping(self, mapping_repo: TokenMappingRepository, project_id: str):
         """Should create a token mapping."""
         mapping = mapping_repo.create(
             project_id=project_id,
@@ -340,9 +326,7 @@ class TestTokenMappingRepository:
         assert mapping.token == "[[PERSON_ABC123]]"
         assert mapping.entity_type == "PERSON"
 
-    def test_find_by_hmac(
-        self, mapping_repo: TokenMappingRepository, project_id: str
-    ):
+    def test_find_by_hmac(self, mapping_repo: TokenMappingRepository, project_id: str):
         """Should find mapping by HMAC for token reuse."""
         mapping_repo.create(
             project_id=project_id,
@@ -352,20 +336,14 @@ class TestTokenMappingRepository:
             original_value_enc=b"encrypted",
         )
 
-        found = mapping_repo.find_by_hmac(
-            project_id, "PERSON", "unique_hmac"
-        )
+        found = mapping_repo.find_by_hmac(project_id, "PERSON", "unique_hmac")
         assert found is not None
         assert found.token == "[[PERSON_ABC123]]"
 
-        not_found = mapping_repo.find_by_hmac(
-            project_id, "PERSON", "different_hmac"
-        )
+        not_found = mapping_repo.find_by_hmac(project_id, "PERSON", "different_hmac")
         assert not_found is None
 
-    def test_find_by_token(
-        self, mapping_repo: TokenMappingRepository, project_id: str
-    ):
+    def test_find_by_token(self, mapping_repo: TokenMappingRepository, project_id: str):
         """Should find mapping by token for restoration."""
         mapping_repo.create(
             project_id=project_id,
@@ -379,9 +357,7 @@ class TestTokenMappingRepository:
         assert found is not None
         assert found.entity_type == "EMAIL"
 
-    def test_token_exists(
-        self, mapping_repo: TokenMappingRepository, project_id: str
-    ):
+    def test_token_exists(self, mapping_repo: TokenMappingRepository, project_id: str):
         """Should check token existence for collision detection."""
         mapping_repo.create(
             project_id=project_id,
@@ -394,9 +370,7 @@ class TestTokenMappingRepository:
         assert mapping_repo.token_exists(project_id, "[[UNIQUE_TOKEN]]") is True
         assert mapping_repo.token_exists(project_id, "[[OTHER_TOKEN]]") is False
 
-    def test_count_by_project(
-        self, mapping_repo: TokenMappingRepository, project_id: str
-    ):
+    def test_count_by_project(self, mapping_repo: TokenMappingRepository, project_id: str):
         """Should count mappings for a project."""
         assert mapping_repo.count_by_project(project_id) == 0
 

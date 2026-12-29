@@ -164,15 +164,9 @@ class TestDocumentLocation:
 
     def test_sort_key(self) -> None:
         """Test sort_key for ordering locations."""
-        loc1 = DocumentLocation.for_xlsx_cell(
-            file_id="test", sheet="A", cell="A1", row=0, column=0
-        )
-        loc2 = DocumentLocation.for_xlsx_cell(
-            file_id="test", sheet="A", cell="B1", row=0, column=1
-        )
-        loc3 = DocumentLocation.for_xlsx_cell(
-            file_id="test", sheet="A", cell="A2", row=1, column=0
-        )
+        loc1 = DocumentLocation.for_xlsx_cell(file_id="test", sheet="A", cell="A1", row=0, column=0)
+        loc2 = DocumentLocation.for_xlsx_cell(file_id="test", sheet="A", cell="B1", row=0, column=1)
+        loc3 = DocumentLocation.for_xlsx_cell(file_id="test", sheet="A", cell="A2", row=1, column=0)
 
         locations = [loc3, loc1, loc2]
         sorted_locs = sorted(locations, key=lambda x: x.sort_key)
@@ -243,15 +237,15 @@ class TestCharMapEntry:
             source_end=10,
         )
         # Overlap cases
-        assert entry.overlaps_logical_range(5, 15)   # Partial left
+        assert entry.overlaps_logical_range(5, 15)  # Partial left
         assert entry.overlaps_logical_range(15, 25)  # Partial right
         assert entry.overlaps_logical_range(12, 18)  # Inside
-        assert entry.overlaps_logical_range(5, 25)   # Contains
+        assert entry.overlaps_logical_range(5, 25)  # Contains
 
         # No overlap
-        assert not entry.overlaps_logical_range(0, 10)   # Adjacent left
+        assert not entry.overlaps_logical_range(0, 10)  # Adjacent left
         assert not entry.overlaps_logical_range(20, 30)  # Adjacent right
-        assert not entry.overlaps_logical_range(0, 5)    # Before
+        assert not entry.overlaps_logical_range(0, 5)  # Before
         assert not entry.overlaps_logical_range(25, 30)  # After
 
     def test_logical_to_source(self) -> None:
@@ -333,12 +327,18 @@ class TestCharMap:
         """Test creating CharMap with entries."""
         entries = [
             CharMapEntry(
-                logical_start=0, logical_end=5,
-                source_component_id="r1", source_start=0, source_end=5,
+                logical_start=0,
+                logical_end=5,
+                source_component_id="r1",
+                source_start=0,
+                source_end=5,
             ),
             CharMapEntry(
-                logical_start=5, logical_end=12,
-                source_component_id="r2", source_start=0, source_end=7,
+                logical_start=5,
+                logical_end=12,
+                source_component_id="r2",
+                source_start=0,
+                source_end=7,
             ),
         ]
         cm = CharMap(entries=entries)
@@ -374,10 +374,12 @@ class TestCharMap:
 
     def test_get_entry_at(self) -> None:
         """Test getting entry at a specific position."""
-        char_map, _ = CharMap.from_runs([
-            ("r1", "Hello"),
-            ("r2", " World"),
-        ])
+        char_map, _ = CharMap.from_runs(
+            [
+                ("r1", "Hello"),
+                ("r2", " World"),
+            ]
+        )
 
         entry = char_map.get_entry_at(0)
         assert entry is not None
@@ -392,12 +394,14 @@ class TestCharMap:
 
     def test_get_entries_for_range(self) -> None:
         """Test getting all entries that span a range."""
-        char_map, _ = CharMap.from_runs([
-            ("r1", "Nama: "),     # 0-6
-            ("r2", "Satria "),    # 6-13
-            ("r3", "Putra "),     # 13-19
-            ("r4", "Yudistira"),  # 19-28
-        ])
+        char_map, _ = CharMap.from_runs(
+            [
+                ("r1", "Nama: "),  # 0-6
+                ("r2", "Satria "),  # 6-13
+                ("r3", "Putra "),  # 13-19
+                ("r4", "Yudistira"),  # 19-28
+            ]
+        )
 
         # Range spanning r2 and r3
         entries = char_map.get_entries_for_range(6, 19)
@@ -415,11 +419,13 @@ class TestCharMap:
         # Run 1: "Sat" (logical 0-3)
         # Run 2: "ria Put" (logical 3-10)
         # Run 3: "ra Yudistira" (logical 10-22)
-        char_map, text = CharMap.from_runs([
-            ("run_1", "Sat"),
-            ("run_2", "ria Put"),
-            ("run_3", "ra Yudistira"),
-        ])
+        char_map, text = CharMap.from_runs(
+            [
+                ("run_1", "Sat"),
+                ("run_2", "ria Put"),
+                ("run_3", "ra Yudistira"),
+            ]
+        )
         assert text == "Satria Putra Yudistira"
 
         # Detection found "Satria Putra" at logical 0-12
@@ -427,49 +433,77 @@ class TestCharMap:
         mappings = char_map.get_source_mappings_for_range(0, 12)
 
         assert len(mappings) == 3
-        assert mappings[0] == ("run_1", 0, 3)   # Full run 1
-        assert mappings[1] == ("run_2", 0, 7)   # Full run 2
-        assert mappings[2] == ("run_3", 0, 2)   # "ra" from run 3
+        assert mappings[0] == ("run_1", 0, 3)  # Full run 1
+        assert mappings[1] == ("run_2", 0, 7)  # Full run 2
+        assert mappings[2] == ("run_3", 0, 2)  # "ra" from run 3
 
     def test_append(self) -> None:
         """Test appending entries."""
         cm = CharMap()
-        cm.append(CharMapEntry(
-            logical_start=0, logical_end=5,
-            source_component_id="r1", source_start=0, source_end=5,
-        ))
-        cm.append(CharMapEntry(
-            logical_start=5, logical_end=10,
-            source_component_id="r2", source_start=0, source_end=5,
-        ))
+        cm.append(
+            CharMapEntry(
+                logical_start=0,
+                logical_end=5,
+                source_component_id="r1",
+                source_start=0,
+                source_end=5,
+            )
+        )
+        cm.append(
+            CharMapEntry(
+                logical_start=5,
+                logical_end=10,
+                source_component_id="r2",
+                source_start=0,
+                source_end=5,
+            )
+        )
         assert len(cm.entries) == 2
 
     def test_append_overlap_raises(self) -> None:
         """Test that appending overlapping entry raises error."""
         cm = CharMap()
-        cm.append(CharMapEntry(
-            logical_start=0, logical_end=10,
-            source_component_id="r1", source_start=0, source_end=10,
-        ))
+        cm.append(
+            CharMapEntry(
+                logical_start=0,
+                logical_end=10,
+                source_component_id="r1",
+                source_start=0,
+                source_end=10,
+            )
+        )
         with pytest.raises(ValueError):
-            cm.append(CharMapEntry(
-                logical_start=5, logical_end=15,  # Overlaps!
-                source_component_id="r2", source_start=0, source_end=10,
-            ))
+            cm.append(
+                CharMapEntry(
+                    logical_start=5,
+                    logical_end=15,  # Overlaps!
+                    source_component_id="r2",
+                    source_start=0,
+                    source_end=10,
+                )
+            )
 
     def test_validation_rejects_overlapping_entries(self) -> None:
         """Test that overlapping entries are rejected on creation."""
         with pytest.raises(ValueError, match="Overlapping"):
-            CharMap(entries=[
-                CharMapEntry(
-                    logical_start=0, logical_end=10,
-                    source_component_id="r1", source_start=0, source_end=10,
-                ),
-                CharMapEntry(
-                    logical_start=5, logical_end=15,  # Overlaps!
-                    source_component_id="r2", source_start=0, source_end=10,
-                ),
-            ])
+            CharMap(
+                entries=[
+                    CharMapEntry(
+                        logical_start=0,
+                        logical_end=10,
+                        source_component_id="r1",
+                        source_start=0,
+                        source_end=10,
+                    ),
+                    CharMapEntry(
+                        logical_start=5,
+                        logical_end=15,  # Overlaps!
+                        source_component_id="r2",
+                        source_start=0,
+                        source_end=10,
+                    ),
+                ]
+            )
 
 
 # =============================================================================
@@ -516,10 +550,12 @@ class TestLogicalSegment:
 
     def test_factory_for_docx_paragraph(self) -> None:
         """Test factory for DOCX paragraphs."""
-        char_map, text = CharMap.from_runs([
-            ("r1", "Nama: "),
-            ("r2", "Satria"),
-        ])
+        char_map, text = CharMap.from_runs(
+            [
+                ("r1", "Nama: "),
+                ("r2", "Satria"),
+            ]
+        )
         seg = LogicalSegment.for_docx_paragraph(
             text=text,
             file_id="docx_001",
@@ -535,9 +571,11 @@ class TestLogicalSegment:
 
     def test_factory_for_pptx_shape(self) -> None:
         """Test factory for PPTX shapes."""
-        char_map, text = CharMap.from_runs([
-            ("r1", "3271051708990001"),
-        ])
+        char_map, text = CharMap.from_runs(
+            [
+                ("r1", "3271051708990001"),
+            ]
+        )
         seg = LogicalSegment.for_pptx_shape(
             text=text,
             file_id="pptx_001",
@@ -620,10 +658,12 @@ class TestLogicalSegment:
 
     def test_get_source_mappings_for_span(self) -> None:
         """Test getting source mappings for a detected span."""
-        char_map, text = CharMap.from_runs([
-            ("r1", "Email: "),
-            ("r2", "satria@example.com"),
-        ])
+        char_map, text = CharMap.from_runs(
+            [
+                ("r1", "Email: "),
+                ("r2", "satria@example.com"),
+            ]
+        )
         seg = LogicalSegment.for_docx_paragraph(
             text=text,
             file_id="test",
@@ -654,7 +694,7 @@ class TestLogicalSegment:
         )
         before, after = seg.get_context_window(14, 36, window_size=10)
         assert before == " Lengkap: "  # 10 chars before position 14 (includes space)
-        assert after == " adalah ka"   # 10 chars after position 36
+        assert after == " adalah ka"  # 10 chars after position 36
 
     def test_to_dict(self) -> None:
         """Test serialization to dictionary."""
@@ -759,12 +799,8 @@ class TestExtractionResult:
     def test_create_extraction_result(self) -> None:
         """Test creating an extraction result."""
         segments = [
-            LogicalSegment.for_txt_paragraph(
-                text="Line 1", file_id="test", paragraph_index=0
-            ),
-            LogicalSegment.for_txt_paragraph(
-                text="Line 2", file_id="test", paragraph_index=1
-            ),
+            LogicalSegment.for_txt_paragraph(text="Line 1", file_id="test", paragraph_index=0),
+            LogicalSegment.for_txt_paragraph(text="Line 2", file_id="test", paragraph_index=1),
         ]
         result = ExtractionResult(
             segments=segments,

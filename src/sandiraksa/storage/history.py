@@ -430,8 +430,7 @@ class OperationHistory:
                 "total_findings": summary.total_findings,
                 "total_tokens_generated": summary.total_tokens_generated,
                 "total_tokens_restored": summary.total_tokens_restored,
-                "total_processing_time_seconds": summary.total_processing_time_ms
-                / 1000,
+                "total_processing_time_seconds": summary.total_processing_time_ms / 1000,
                 "operations": {
                     "scans": {
                         "completed": summary.scans_completed,
@@ -449,14 +448,10 @@ class OperationHistory:
                 "entity_type_distribution": summary.entity_type_counts,
                 "date_range": {
                     "first": (
-                        summary.first_operation.isoformat()
-                        if summary.first_operation
-                        else None
+                        summary.first_operation.isoformat() if summary.first_operation else None
                     ),
                     "last": (
-                        summary.last_operation.isoformat()
-                        if summary.last_operation
-                        else None
+                        summary.last_operation.isoformat() if summary.last_operation else None
                     ),
                 },
             },

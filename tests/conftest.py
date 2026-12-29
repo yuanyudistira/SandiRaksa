@@ -1,4 +1,4 @@
-﻿"""
+"""
 Pytest configuration.
 
 Some of our dependencies are native C-extension libraries (spaCy/thinc/blis,

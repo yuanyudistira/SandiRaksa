@@ -76,9 +76,7 @@ class BPJSRecognizer(BaseUnifiedRecognizer):
     """
 
     # Pattern: 13 digits with optional separators
-    PATTERN: ClassVar[re.Pattern[str]] = re.compile(
-        r"\b(\d{13})\b"
-    )
+    PATTERN: ClassVar[re.Pattern[str]] = re.compile(r"\b(\d{13})\b")
 
     # Pattern with possible formatting
     PATTERN_FORMATTED: ClassVar[re.Pattern[str]] = re.compile(
@@ -203,9 +201,7 @@ class BPJSRecognizer(BaseUnifiedRecognizer):
             return None
 
         # Get context window
-        context_before, context_after = segment.get_context_window(
-            start, end, window_size=30
-        )
+        context_before, context_after = segment.get_context_window(start, end, window_size=30)
 
         finding = UnifiedFinding(
             segment_id=segment.id,

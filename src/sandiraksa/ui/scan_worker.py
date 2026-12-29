@@ -111,9 +111,7 @@ class ScanWorker(QObject):
 
                 try:
                     if file_path and Path(file_path).exists():
-                        raw = self._scan_file(
-                            file_path, file_info.get("selected_columns")
-                        )
+                        raw = self._scan_file(file_path, file_info.get("selected_columns"))
                         selected = self._finalize_findings(raw, file_id, name)
                         all_findings.extend(selected)
                         self.file_finished.emit(file_id, len(selected))
@@ -160,9 +158,7 @@ class ScanWorker(QObject):
 
     # --------------------------------------------------------------- scanning
 
-    def _scan_file(
-        self, file_path: str, selected_columns: list | None
-    ) -> list[dict]:
+    def _scan_file(self, file_path: str, selected_columns: list | None) -> list[dict]:
         path = Path(file_path)
         suffix = path.suffix.lower()
 
@@ -220,8 +216,7 @@ class ScanWorker(QObject):
                 col_headers = {c.column_index: c.header for c in cols}
                 col_types = {c.column_index: c.suggested_type for c in cols}
                 col_modes = {
-                    c.column_index: getattr(c, "protection_mode", "full_cell")
-                    for c in cols
+                    c.column_index: getattr(c, "protection_mode", "full_cell") for c in cols
                 }
 
                 for row_num, row in enumerate(
@@ -248,37 +243,50 @@ class ScanWorker(QObject):
                         if suggested_type in _DIRECT_TYPES:
                             findings.append(
                                 self._mk(
-                                    suggested_type, value_str, 0, len(value_str),
-                                    0.95, ctx_label, sheet_name, header, row_num,
+                                    suggested_type,
+                                    value_str,
+                                    0,
+                                    len(value_str),
+                                    0.95,
+                                    ctx_label,
+                                    sheet_name,
+                                    header,
+                                    row_num,
                                 )
                             )
                         else:
-                            ctx = (
-                                self._ctx_pii_only
-                                if mode == "pii_only"
-                                else self._ctx_structured
-                            )
+                            ctx = self._ctx_pii_only if mode == "pii_only" else self._ctx_structured
                             # Shared detection (engine + custom patterns +
                             # deny-list), identical to clipboard + full-content.
-                            results = shared_scan.detect(
-                                self._engine, ctx, value_str
-                            )
+                            results = shared_scan.detect(self._engine, ctx, value_str)
 
                             if results:
                                 for r in results:
                                     findings.append(
                                         self._mk(
-                                            r.entity_type, r.text, r.start, r.end,
-                                            r.score, ctx_label, sheet_name,
-                                            header, row_num,
+                                            r.entity_type,
+                                            r.text,
+                                            r.start,
+                                            r.end,
+                                            r.score,
+                                            ctx_label,
+                                            sheet_name,
+                                            header,
+                                            row_num,
                                         )
                                     )
                             elif suggested_type:
                                 findings.append(
                                     self._mk(
-                                        suggested_type, value_str, 0,
-                                        len(value_str), 0.8, ctx_label,
-                                        sheet_name, header, row_num,
+                                        suggested_type,
+                                        value_str,
+                                        0,
+                                        len(value_str),
+                                        0.8,
+                                        ctx_label,
+                                        sheet_name,
+                                        header,
+                                        row_num,
                                     )
                                 )
 
@@ -292,8 +300,15 @@ class ScanWorker(QObject):
 
     @staticmethod
     def _mk(
-        entity_type, text, start, end, score,
-        context, sheet, column, row,
+        entity_type,
+        text,
+        start,
+        end,
+        score,
+        context,
+        sheet,
+        column,
+        row,
     ) -> dict:
         return {
             "entity_type": entity_type,
@@ -363,9 +378,7 @@ class ScanWorker(QObject):
 
     # ------------------------------------------------------------- finalize
 
-    def _finalize_findings(
-        self, findings: list[dict], file_id: str, file_name: str
-    ) -> list[dict]:
+    def _finalize_findings(self, findings: list[dict], file_id: str, file_name: str) -> list[dict]:
         """Group by type, cap per type / total, and tag with ids/file info."""
         from collections import defaultdict
 

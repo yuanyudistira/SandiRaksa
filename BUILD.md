@@ -193,7 +193,7 @@ build_exe_options = {
     "packages": [
         "PySide6",
         "presidio_analyzer",
-        "presidio_anonymizer", 
+        "presidio_anonymizer",
         "spacy",
         "openpyxl",
         "docx",

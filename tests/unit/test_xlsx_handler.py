@@ -98,7 +98,7 @@ class TestXLSXReaderWithMock:
         """Create mock workbook."""
         wb = MagicMock()
         wb.sheetnames = ["Sheet1", "Sheet2"]
-        
+
         # Mock properties
         props = MagicMock()
         props.created = "2024-01-01"
@@ -106,7 +106,7 @@ class TestXLSXReaderWithMock:
         props.creator = "Test User"
         props.title = "Test Workbook"
         wb.properties = props
-        
+
         return wb
 
     @pytest.fixture
@@ -117,7 +117,7 @@ class TestXLSXReaderWithMock:
         ws.max_row = 10
         ws.min_column = 1
         ws.max_column = 5
-        
+
         # Mock cells
         cell1 = MagicMock()
         cell1.value = "Header"
@@ -126,7 +126,7 @@ class TestXLSXReaderWithMock:
         cell1.data_type = "s"
         cell1.comment = None
         cell1.hyperlink = None
-        
+
         cell2 = MagicMock()
         cell2.value = 123
         cell2.row = 2
@@ -134,9 +134,9 @@ class TestXLSXReaderWithMock:
         cell2.data_type = "n"
         cell2.comment = None
         cell2.hyperlink = None
-        
+
         ws.iter_rows.return_value = [[cell1], [cell2]]
-        
+
         return ws
 
     def test_sheet_names(self, mock_workbook):
@@ -162,13 +162,13 @@ class TestXLSXWriterWithMock:
         """Create mock workbook for writing."""
         wb = MagicMock()
         wb.sheetnames = ["Sheet1"]
-        
+
         ws = MagicMock()
         cell = MagicMock()
         cell.data_type = "s"
         ws.cell.return_value = cell
         wb.__getitem__ = MagicMock(return_value=ws)
-        
+
         return wb
 
     def test_set_cell_value(self, mock_workbook):
@@ -176,9 +176,9 @@ class TestXLSXWriterWithMock:
         with patch("openpyxl.load_workbook", return_value=mock_workbook):
             writer = XLSXWriter(Path("test.xlsx"))
             writer.open()
-            
+
             writer.set_cell_value("Sheet1", 1, 1, "new value")
-            
+
             assert "Sheet1!A1" in writer._modified_cells
 
     def test_set_cell_by_coordinate(self, mock_workbook):
@@ -186,9 +186,9 @@ class TestXLSXWriterWithMock:
         with patch("openpyxl.load_workbook", return_value=mock_workbook):
             writer = XLSXWriter(Path("test.xlsx"))
             writer.open()
-            
+
             writer.set_cell_by_coordinate("Sheet1", "B5", "test")
-            
+
             assert "Sheet1!B5" in writer._modified_cells
 
     def test_apply_treatments(self, mock_workbook):
@@ -196,14 +196,14 @@ class TestXLSXWriterWithMock:
         with patch("openpyxl.load_workbook", return_value=mock_workbook):
             writer = XLSXWriter(Path("test.xlsx"))
             writer.open()
-            
+
             treatments = [
                 {"sheet_name": "Sheet1", "row": 1, "column": 1, "new_value": "a"},
                 {"sheet_name": "Sheet1", "row": 2, "column": 1, "new_value": "b"},
             ]
-            
+
             modified = writer.apply_treatments(treatments)
-            
+
             assert modified == 2
 
 
@@ -213,7 +213,7 @@ class TestXLSXHandler:
     def test_file_format(self):
         """Should return XLSX format."""
         from sandiraksa.domain.file_record import FileFormat
-        
+
         handler = XLSXHandler(Path("test.xlsx"))
         assert handler.file_format == FileFormat.XLSX
 
@@ -237,35 +237,35 @@ class TestIntegration:
 
         with TemporaryDirectory() as tmpdir:
             path = Path(tmpdir) / "sample.xlsx"
-            
+
             wb = Workbook()
             ws = wb.active
             ws.title = "TestSheet"
-            
+
             # Add some data
             ws["A1"] = "Name"
             ws["B1"] = "Email"
             ws["C1"] = "Phone"
-            
+
             ws["A2"] = "John Doe"
             ws["B2"] = "john@example.com"
             ws["C2"] = "+62812345678"
-            
+
             ws["A3"] = "Jane Smith"
             ws["B3"] = "jane@example.com"
             ws["C3"] = "+62887654321"
-            
+
             wb.save(path)
             wb.close()
-            
+
             yield path
 
     def test_read_cells(self, sample_xlsx):
         """Should read cells from file."""
         handler = XLSXHandler(sample_xlsx)
-        
+
         cells = list(handler.iter_cells())
-        
+
         assert len(cells) == 9  # 3 rows x 3 columns
         assert cells[0].value == "Name"
         assert cells[1].value == "Email"
@@ -274,9 +274,9 @@ class TestIntegration:
     def test_get_inventory(self, sample_xlsx):
         """Should get workbook inventory."""
         handler = XLSXHandler(sample_xlsx)
-        
+
         inventory = handler.get_inventory()
-        
+
         assert len(inventory.sheets) == 1
         assert inventory.sheets[0].name == "TestSheet"
         assert inventory.sheets[0].row_count >= 3
@@ -284,21 +284,21 @@ class TestIntegration:
     def test_get_metadata(self, sample_xlsx):
         """Should get workbook metadata."""
         handler = XLSXHandler(sample_xlsx)
-        
+
         metadata = handler.get_metadata()
-        
+
         assert metadata.sheet_count == 1
         assert "TestSheet" in metadata.sheet_names
 
     def test_iter_text_segments(self, sample_xlsx):
         """Should iterate text segments."""
         handler = XLSXHandler(sample_xlsx)
-        
+
         segments = list(handler.iter_text_segments())
-        
+
         # Should have segments for each cell with text
         assert len(segments) >= 9
-        
+
         # Check segment structure
         segment = segments[0]
         assert segment.text == "Name"
@@ -309,28 +309,30 @@ class TestIntegration:
         """Should apply treatments and save."""
         with TemporaryDirectory() as tmpdir:
             output_path = Path(tmpdir) / "output.xlsx"
-            
+
             handler = XLSXHandler(sample_xlsx)
-            
+
             treatments = [
-                {"sheet_name": "TestSheet", "row": 2, "column": 1, "new_value": "[[PERSON_ABC123]]"},
+                {
+                    "sheet_name": "TestSheet",
+                    "row": 2,
+                    "column": 1,
+                    "new_value": "[[PERSON_ABC123]]",
+                },
                 {"sheet_name": "TestSheet", "row": 2, "column": 2, "new_value": "[[EMAIL_DEF456]]"},
             ]
-            
+
             result_path, modified = handler.apply_treatments(
                 treatments,
                 output_path=output_path,
             )
-            
+
             assert result_path == output_path
             assert modified == 2
             assert output_path.exists()
-            
+
             # Verify modifications
             verify_handler = XLSXHandler(output_path)
-            cells = {
-                f"{c.coordinate}": c.value 
-                for c in verify_handler.iter_cells()
-            }
+            cells = {f"{c.coordinate}": c.value for c in verify_handler.iter_cells()}
             assert cells.get("A2") == "[[PERSON_ABC123]]"
             assert cells.get("B2") == "[[EMAIL_DEF456]]"

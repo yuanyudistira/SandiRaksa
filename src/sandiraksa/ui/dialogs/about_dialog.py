@@ -62,9 +62,7 @@ class AboutDialog(QDialog):
 
         # Tagline
         tagline = QLabel(tr("app.tagline"))
-        tagline.setStyleSheet(
-            f"font-size: {FONT_SIZE.LG}px; color: {ColorPalette.GRAY_700.value};"
-        )
+        tagline.setStyleSheet(f"font-size: {FONT_SIZE.LG}px; color: {ColorPalette.GRAY_700.value};")
         tagline.setWordWrap(True)
         tagline.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(tagline)
@@ -82,9 +80,7 @@ class AboutDialog(QDialog):
 
         # Features
         features_title = QLabel(tr("about.features_title"))
-        features_title.setStyleSheet(
-            f"font-weight: 600; color: {ColorPalette.GRAY_800.value};"
-        )
+        features_title.setStyleSheet(f"font-weight: 600; color: {ColorPalette.GRAY_800.value};")
         layout.addWidget(features_title)
 
         features = [
@@ -96,8 +92,7 @@ class AboutDialog(QDialog):
         for icon, text in features:
             feature = QLabel(f"{icon}  {text}")
             feature.setStyleSheet(
-                f"color: {ColorPalette.GRAY_600.value}; "
-                f"padding-left: {SPACING.MD}px;"
+                f"color: {ColorPalette.GRAY_600.value}; padding-left: {SPACING.MD}px;"
             )
             feature.setWordWrap(True)
             layout.addWidget(feature)

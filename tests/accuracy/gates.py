@@ -27,9 +27,9 @@ logger = logging.getLogger(__name__)
 class GateLevel(str, Enum):
     """Importance level of a release gate."""
 
-    CRITICAL = "critical"   # Must pass for release
-    HIGH = "high"           # Should pass, warning if not
-    MEDIUM = "medium"       # Informational
+    CRITICAL = "critical"  # Must pass for release
+    HIGH = "high"  # Should pass, warning if not
+    MEDIUM = "medium"  # Informational
 
 
 class GateStatus(str, Enum):
@@ -133,26 +133,17 @@ class ReleaseGateReport:
     @property
     def overall_passed(self) -> bool:
         """True if all critical gates passed."""
-        return all(
-            r.passed for r in self.results
-            if r.gate.level == GateLevel.CRITICAL
-        )
+        return all(r.passed for r in self.results if r.gate.level == GateLevel.CRITICAL)
 
     @property
     def critical_failed(self) -> int:
         """Count of failed critical gates."""
-        return sum(
-            1 for r in self.results
-            if r.gate.level == GateLevel.CRITICAL and r.failed
-        )
+        return sum(1 for r in self.results if r.gate.level == GateLevel.CRITICAL and r.failed)
 
     @property
     def high_failed(self) -> int:
         """Count of failed high-level gates."""
-        return sum(
-            1 for r in self.results
-            if r.gate.level == GateLevel.HIGH and r.failed
-        )
+        return sum(1 for r in self.results if r.gate.level == GateLevel.HIGH and r.failed)
 
     @property
     def total_passed(self) -> int:
@@ -195,14 +186,16 @@ class ReleaseGateReport:
             lines.append("❌ RELEASE GATES FAILED - Not ready for release")
             lines.append(f"   Critical failures: {self.critical_failed}")
 
-        lines.extend([
-            "",
-            f"Summary: {self.total_passed} passed, {self.total_failed} failed",
-            "",
-            "-" * 70,
-            f"{'Entity':<20} {'Level':<10} {'Status':<10} {'Req F1':>8} {'Act F1':>8} {'Gap':>8}",
-            "-" * 70,
-        ])
+        lines.extend(
+            [
+                "",
+                f"Summary: {self.total_passed} passed, {self.total_failed} failed",
+                "",
+                "-" * 70,
+                f"{'Entity':<20} {'Level':<10} {'Status':<10} {'Req F1':>8} {'Act F1':>8} {'Gap':>8}",
+                "-" * 70,
+            ]
+        )
 
         for r in sorted(self.results, key=lambda x: (x.gate.level.value, x.gate.entity_type)):
             gap = r.actual_f1 - r.gate.min_f1
@@ -431,6 +424,7 @@ class ReleaseGateChecker:
 
 # ============== Convenience Functions ==============
 
+
 def check_release_gates(
     report: "AccuracyReport",
     gates: list[GateDefinition] | None = None,
@@ -476,10 +470,7 @@ def get_blocking_gates(report: "AccuracyReport") -> list[GateResult]:
         List of failed critical gates
     """
     gate_report = check_release_gates(report)
-    return [
-        r for r in gate_report.results
-        if r.failed and r.gate.level == GateLevel.CRITICAL
-    ]
+    return [r for r in gate_report.results if r.failed and r.gate.level == GateLevel.CRITICAL]
 
 
 __all__ = [

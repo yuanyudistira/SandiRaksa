@@ -64,7 +64,7 @@ class ProjectViewScreen(QWidget):
 
         # Header
         header = QHBoxLayout()
-        
+
         back_btn = QPushButton("← Kembali")
         back_btn.setFixedWidth(100)
         back_btn.clicked.connect(self.back_requested.emit)
@@ -88,7 +88,9 @@ class ProjectViewScreen(QWidget):
         # Left: File list
         left_panel = QFrame()
         left_panel.setFrameStyle(QFrame.Shape.StyledPanel)
-        left_panel.setStyleSheet("QFrame { background: white; border: 1px solid #e5e7eb; border-radius: 8px; }")
+        left_panel.setStyleSheet(
+            "QFrame { background: white; border: 1px solid #e5e7eb; border-radius: 8px; }"
+        )
         left_layout = QVBoxLayout(left_panel)
         left_layout.setContentsMargins(12, 12, 12, 12)
 
@@ -189,13 +191,13 @@ class ProjectViewScreen(QWidget):
 
         # Bottom bar
         bottom_bar = QHBoxLayout()
-        
+
         self._summary_label = QLabel("Total: 0 file")
         self._summary_label.setStyleSheet("color: #6b7280;")
         bottom_bar.addWidget(self._summary_label)
-        
+
         bottom_bar.addStretch()
-        
+
         self._protect_all_btn = QPushButton("🔒 Proteksi Semua")
         self._protect_all_btn.setEnabled(False)
         self._protect_all_btn.setStyleSheet("""
@@ -216,7 +218,7 @@ class ProjectViewScreen(QWidget):
         """)
         self._protect_all_btn.clicked.connect(self._on_protect_all)
         bottom_bar.addWidget(self._protect_all_btn)
-        
+
         # Restore button
         self._restore_btn = QPushButton("🔓 Pulihkan File")
         self._restore_btn.setStyleSheet("""
@@ -234,7 +236,7 @@ class ProjectViewScreen(QWidget):
         """)
         self._restore_btn.clicked.connect(self._on_restore_click)
         bottom_bar.addWidget(self._restore_btn)
-        
+
         layout.addLayout(bottom_bar)
 
     def _on_drop_zone_click(self, event) -> None:
@@ -246,7 +248,7 @@ class ProjectViewScreen(QWidget):
         self._project_id = project_id
         self._project_name = name
         self._title.setText(name)
-        
+
         # Clear files when switching project
         self._files = []
         self._refresh_file_list()
@@ -271,7 +273,7 @@ class ProjectViewScreen(QWidget):
             file_id = file_info["id"]
             status = file_info.get("status", "pending")
             file_format = file_info.get("format", "").lower()
-            
+
             if status == "pending":
                 pending_count += 1
             elif status == "protected":
@@ -318,7 +320,7 @@ class ProjectViewScreen(QWidget):
         self._summary_label.setText(
             f"Total: {total} file | Menunggu: {pending_count} | Terproteksi: {protected_count}"
         )
-        
+
         # Enable protect all button
         can_protect = any(
             f.get("selected_columns") or f.get("format", "").lower() not in ("xlsx", "xls", "csv")
@@ -330,10 +332,15 @@ class ProjectViewScreen(QWidget):
     def _get_file_icon(self, file_format: str) -> str:
         """Get icon for file format."""
         icons = {
-            "xlsx": "📊", "xls": "📊", "csv": "📋",
-            "docx": "📄", "doc": "📄",
-            "pptx": "📽", "ppt": "📽",
-            "txt": "📝", "pdf": "📕",
+            "xlsx": "📊",
+            "xls": "📊",
+            "csv": "📋",
+            "docx": "📄",
+            "doc": "📄",
+            "pptx": "📽",
+            "ppt": "📽",
+            "txt": "📝",
+            "pdf": "📕",
         }
         return icons.get(file_format, "📄")
 
@@ -342,11 +349,11 @@ class ProjectViewScreen(QWidget):
         selected_columns = file_info.get("selected_columns")
         if selected_columns:
             return f"{len(selected_columns)} kolom"
-        
+
         output_path = file_info.get("output_path")
         if output_path:
             return Path(output_path).name
-        
+
         return "-"
 
     def _get_status_config(self, status: str) -> tuple[str, str]:
@@ -365,10 +372,10 @@ class ProjectViewScreen(QWidget):
         file_id = file_info["id"]
         status = file_info.get("status", "pending")
         file_format = file_info.get("format", "").lower()
-        
+
         btn = QPushButton()
         btn.setFixedHeight(26)
-        
+
         if status == "protected":
             btn.setText("Unduh")
             btn.setStyleSheet("""
@@ -377,7 +384,7 @@ class ProjectViewScreen(QWidget):
                 QPushButton:hover { background: #059669; }
             """)
             btn.clicked.connect(lambda: self.download_file_requested.emit(file_id))
-            
+
         elif status == "processing":
             btn.setText("⏳")
             btn.setEnabled(False)
@@ -385,7 +392,7 @@ class ProjectViewScreen(QWidget):
                 QPushButton { background: #f59e0b; color: white; padding: 2px 6px;
                 border: none; border-radius: 3px; font-size: 14px; }
             """)
-            
+
         elif status == "pending":
             if file_format in ("xlsx", "xls", "csv"):
                 if file_info.get("selected_columns"):
@@ -412,7 +419,7 @@ class ProjectViewScreen(QWidget):
                     QPushButton:hover { background: #1d4ed8; }
                 """)
                 btn.clicked.connect(lambda: self.protect_file_requested.emit(file_id))
-        
+
         elif status == "error":
             btn.setText("Ulang")
             btn.setStyleSheet("""
@@ -423,7 +430,7 @@ class ProjectViewScreen(QWidget):
             btn.clicked.connect(lambda: self.protect_file_requested.emit(file_id))
         else:
             return None
-            
+
         return btn
 
     def _on_files_dropped(self, files: list[Path]) -> None:
@@ -445,7 +452,11 @@ class ProjectViewScreen(QWidget):
         """Protect all ready files."""
         for file_info in self._files:
             if file_info.get("status") == "pending":
-                if file_info.get("selected_columns") or file_info.get("format", "").lower() not in ("xlsx", "xls", "csv"):
+                if file_info.get("selected_columns") or file_info.get("format", "").lower() not in (
+                    "xlsx",
+                    "xls",
+                    "csv",
+                ):
                     self.protect_file_requested.emit(file_info["id"])
 
     def _on_restore_click(self) -> None:
@@ -455,14 +466,17 @@ class ProjectViewScreen(QWidget):
     def add_files(self, files: list[Path]) -> None:
         """Add files to the project view."""
         import uuid
+
         for file_path in files:
-            self._files.append({
-                "id": str(uuid.uuid4()),
-                "name": file_path.name,
-                "path": str(file_path),
-                "format": file_path.suffix.lstrip(".").lower(),
-                "status": "pending",
-            })
+            self._files.append(
+                {
+                    "id": str(uuid.uuid4()),
+                    "name": file_path.name,
+                    "path": str(file_path),
+                    "format": file_path.suffix.lstrip(".").lower(),
+                    "status": "pending",
+                }
+            )
         self._refresh_file_list()
 
     def remove_file(self, file_id: str) -> None:

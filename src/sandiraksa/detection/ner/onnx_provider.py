@@ -151,17 +151,14 @@ class ONNXNERProvider(BaseNERProvider):
             import onnxruntime as ort
         except ImportError:
             raise ImportError(
-                "onnxruntime is required for ONNX inference. "
-                "Install with: pip install onnxruntime"
+                "onnxruntime is required for ONNX inference. Install with: pip install onnxruntime"
             )
 
         # Session options
         sess_options = ort.SessionOptions()
         sess_options.intra_op_num_threads = self._config.num_threads
         sess_options.inter_op_num_threads = self._config.num_threads
-        sess_options.graph_optimization_level = (
-            ort.GraphOptimizationLevel.ORT_ENABLE_ALL
-        )
+        sess_options.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
 
         # Execution provider
         if self._config.use_gpu:
@@ -183,8 +180,7 @@ class ONNXNERProvider(BaseNERProvider):
             from tokenizers import Tokenizer
         except ImportError:
             raise ImportError(
-                "tokenizers is required for tokenization. "
-                "Install with: pip install tokenizers"
+                "tokenizers is required for tokenization. Install with: pip install tokenizers"
             )
 
         self._tokenizer = Tokenizer.from_file(str(self._config.tokenizer_path))
@@ -359,7 +355,7 @@ class ONNXNERProvider(BaseNERProvider):
                 current_entity = NERPrediction(
                     start=offset[0],
                     end=offset[1],
-                    text=text[offset[0]:offset[1]],
+                    text=text[offset[0] : offset[1]],
                     entity_type=entity_type,
                     score=float(score),
                     source=self._name,
@@ -372,7 +368,7 @@ class ONNXNERProvider(BaseNERProvider):
                     current_entity = NERPrediction(
                         start=current_entity.start,
                         end=offset[1],
-                        text=text[current_entity.start:offset[1]],
+                        text=text[current_entity.start : offset[1]],
                         entity_type=entity_type,
                         score=min(current_entity.score, float(score)),
                         source=self._name,
@@ -384,7 +380,7 @@ class ONNXNERProvider(BaseNERProvider):
                     current_entity = NERPrediction(
                         start=offset[0],
                         end=offset[1],
-                        text=text[offset[0]:offset[1]],
+                        text=text[offset[0] : offset[1]],
                         entity_type=entity_type,
                         score=float(score),
                         source=self._name,

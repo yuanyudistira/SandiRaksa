@@ -31,10 +31,10 @@ logger = logging.getLogger(__name__)
 class MatchStrategy(str, Enum):
     """Strategy for matching predictions to annotations."""
 
-    EXACT = "exact"           # Start and end must match exactly
-    OVERLAP = "overlap"       # Any overlap counts as match
-    PARTIAL = "partial"       # >= threshold overlap required
-    CONTAINED = "contained"   # Prediction must be within annotation
+    EXACT = "exact"  # Start and end must match exactly
+    OVERLAP = "overlap"  # Any overlap counts as match
+    PARTIAL = "partial"  # >= threshold overlap required
+    CONTAINED = "contained"  # Prediction must be within annotation
 
 
 @dataclass
@@ -78,10 +78,7 @@ class EntityMetrics:
     def accuracy(self) -> float:
         """Accuracy = (TP + TN) / (TP + TN + FP + FN)"""
         total = (
-            self.true_positives +
-            self.true_negatives +
-            self.false_positives +
-            self.false_negatives
+            self.true_positives + self.true_negatives + self.false_positives + self.false_negatives
         )
         return (self.true_positives + self.true_negatives) / total if total > 0 else 0.0
 

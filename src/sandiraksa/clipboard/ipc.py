@@ -132,9 +132,7 @@ def decode_message(body: bytes, expected_token: str) -> tuple[str, dict]:
         raise ProtocolError("protocol version mismatch")
     # Constant-time token comparison to avoid timing side channels.
     token = envelope.get("token", "")
-    if not isinstance(token, str) or not secrets.compare_digest(
-        token, expected_token
-    ):
+    if not isinstance(token, str) or not secrets.compare_digest(token, expected_token):
         raise ProtocolError("authentication failed")
     kind = envelope.get("kind")
     payload = envelope.get("payload", {})

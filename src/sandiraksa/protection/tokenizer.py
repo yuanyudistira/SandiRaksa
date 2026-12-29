@@ -206,9 +206,7 @@ class Tokenizer:
         normalized_hmac = self._vault.compute_normalized_hmac(entity_type, normalized)
 
         # Check if mapping already exists
-        existing = self._mapping_repo.find_by_hmac(
-            self._project_id, entity_type, normalized_hmac
-        )
+        existing = self._mapping_repo.find_by_hmac(self._project_id, entity_type, normalized_hmac)
 
         if existing:
             # Reuse existing token
@@ -243,9 +241,7 @@ class Tokenizer:
         id_length = self.INITIAL_ID_LENGTH
 
         for attempt in range(self.MAX_COLLISION_RETRIES):
-            token_id = self._generate_token_id(
-                entity_type, normalized_value, id_length
-            )
+            token_id = self._generate_token_id(entity_type, normalized_value, id_length)
             token_str = f"[[{entity_type}_{token_id}]]"
 
             # Check for collision
@@ -261,8 +257,7 @@ class Tokenizer:
 
             # Collision - extend ID length and retry
             logger.warning(
-                f"Token collision detected for {entity_type}, "
-                f"attempt {attempt + 1}, extending ID"
+                f"Token collision detected for {entity_type}, attempt {attempt + 1}, extending ID"
             )
             id_length = min(id_length + 2, MAX_TOKEN_ID_LENGTH)
 
