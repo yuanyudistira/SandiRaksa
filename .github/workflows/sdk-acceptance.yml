@@ -108,7 +108,7 @@ jobs:
             echo "ERROR: PySide6 should not be installed in headless mode"
             exit 1
           fi
-          echo "✓ PySide6 not installed (headless mode verified)"
+          echo "OK - PySide6 not installed (headless mode verified)"
 
       # Verify openpyxl is NOT installed (no document extras)
       - name: Verify openpyxl not installed
@@ -118,7 +118,7 @@ jobs:
             echo "ERROR: openpyxl should not be installed in headless mode"
             exit 1
           fi
-          echo "✓ openpyxl not installed (no document extras verified)"
+          echo "OK - openpyxl not installed (no document extras verified)"
 
       # MANDATORY: SDK import test without desktop dependencies
       - name: Test SDK imports without desktop dependencies
@@ -131,17 +131,16 @@ jobs:
               ProtectionStatus,
               BlockedResult,
           )
-          print('✓ SDK imports successful without desktop dependencies')
+          print('OK - SDK imports successful without desktop dependencies')
           "
 
       # MANDATORY: SDK unit tests (strict failure, residual verification)
       - name: Run SDK unit tests
-        run: pytest tests/unit/test_sdk_*.py -v --tb=short
+        run: pytest tests/unit/test_sdk_*.py -v --tb=short -p no:qt
 
       # MANDATORY: SDK acceptance tests
       - name: Run SDK acceptance tests
-        run: pytest tests/sdk/ -v --tb=short
-        # Note: This may fail if tests/sdk/ doesn't exist yet - create it
+        run: pytest tests/sdk/ -v --tb=short -p no:qt
 
       # MANDATORY: Offline NLP initialization test
       - name: Test offline NLP initialization
@@ -152,7 +151,7 @@ jobs:
           nlp = spacy.load('en_core_web_sm')
           doc = nlp('Test offline NLP initialization')
           assert len(doc) > 0, 'NLP model failed to process text'
-          print('✓ Offline NLP initialization verified')
+          print('OK - Offline NLP initialization verified')
           "
 
   # ==========================================================================
@@ -191,7 +190,7 @@ jobs:
           print(f'Package: {wheel.name}')
           print(f'Version: {wheel.version}')
           assert wheel.version == '1.1.0.dev2', f'Version mismatch: {wheel.version}'
-          print('✓ Wheel version verified')
+          print('OK - Wheel version verified')
           "
 
       # MANDATORY: Clean installation in isolated environment
@@ -203,7 +202,7 @@ jobs:
           from sandiraksa.sdk import TextPrivacyEngine, TextPrivacyPolicy
           policy = TextPrivacyPolicy.default()
           engine = TextPrivacyEngine(policy)
-          print('✓ Clean wheel installation successful')
+          print('OK - Clean wheel installation successful')
           "
 
       # Record SHA-256 for reproducibility
@@ -298,7 +297,7 @@ jobs:
             echo "ERROR: GPL-only dependency found in SDK dependencies"
             exit 1
           fi
-          echo "✓ License check passed"
+          echo "OK - License check passed"
 
       - name: Upload license report
         uses: actions/upload-artifact@b4b15b8c7c6ac21ea08fcf65892d2ee8f75cf882 # v4.4.3
