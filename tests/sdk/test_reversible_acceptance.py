@@ -199,12 +199,12 @@ class TestAcceptanceF_ClosedScope:
     def test_closed_scope_restoration_denied(self):
         """Restoration denied for CLOSED scope."""
         scope = create_test_scope()
-        closed = scope.close()
         store = EphemeralMappingStore.create(scope.scope_id)
 
         token_id, _ = store.store_or_get("EMAIL_ADDRESS", "test@example.com")
         tokenized = f"[[SR_EMAIL_ADDRESS_{token_id}]]"
 
+        closed = scope.close()
         result = restore(tokenized, closed, store)
 
         assert isinstance(result, RestorationDenied)

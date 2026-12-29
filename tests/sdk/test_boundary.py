@@ -54,7 +54,7 @@ def test_atomic(pair, monkeypatch, failure):
     if failure == "capacity":
         t.max_mappings = 2
     if failure == "cancel":
-        monkeypatch.setattr(TextPrivacyPolicy, "is_cancelled", lambda self: t.count > 1)
+        e = engine(s, t, cancellation_token=lambda: t.count > 1)
     if failure in ("residual", "internal"):
         rec = next(
             r
@@ -122,3 +122,40 @@ def test_retained_store(pair, action):
     getattr(s, action)()
     assert t.retrieve(key, "EMAIL") is None and t.count == 0 and t._scope_key is None
     assert isinstance(e.tokenize("a@example.com"), TokenizationBlocked)
+
+
+def test_store_before_engine(pair):
+    s, t = pair
+    key = t.store_or_get("EMAIL", "private")[0]
+    s.close()
+    assert t.retrieve(key, "EMAIL") is None
+    assert not t.count
+
+
+def test_diagnostics_and_safe_error(pair, monkeypatch):
+    from dataclasses import asdict
+
+    s, t = pair
+    token = "[[SR_EMAIL_" + t.store_or_get("EMAIL", "private")[0] + "]]"
+    result = restore(token, s, t)
+    with pytest.raises(TypeError):
+        asdict(result)
+    assert result.diagnostics() == {"tokens_restored": 1}
+
+    def fail(*args):
+        raise RuntimeError("sensitive")
+
+    monkeypatch.setattr(t, "retrieve", fail)
+    denied = restore(token, s, t)
+    assert isinstance(denied, RestorationDenied)
+    assert "sensitive" not in repr(denied)
+
+
+def test_store_limits(pair):
+    _, t = pair
+    with pytest.raises(ValueError):
+        t.store_or_get("EMAIL", "a" * 65537)
+    for i in range(63):
+        t.store_or_get("EMAIL", str(i).zfill(65536))
+    with pytest.raises(ValueError):
+        t.store_or_get("EMAIL", "a" * 65536)

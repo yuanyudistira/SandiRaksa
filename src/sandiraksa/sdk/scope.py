@@ -14,6 +14,10 @@ from datetime import UTC, datetime
 from enum import StrEnum
 from threading import RLock
 from uuid import UUID, uuid4
+from weakref import WeakValueDictionary
+
+_scopes = WeakValueDictionary()
+_registry_lock = RLock()
 
 
 class PrivacyScopeState(StrEnum):
@@ -99,6 +103,11 @@ class PrivacyScope:
         if not self.policy_version:
             raise ValueError("policy_version cannot be empty")
 
+    @staticmethod
+    def _resolve(scope_id):
+        with _registry_lock:
+            return _scopes.get(str(scope_id))
+
     @classmethod
     def create(
         cls,
@@ -128,7 +137,7 @@ class PrivacyScope:
         now = datetime.now(UTC)
         expires = datetime.fromtimestamp(now.timestamp() + ttl_seconds, tz=UTC)
 
-        return cls(
+        scope = cls(
             scope_id=uuid4(),
             principal_id=principal_id,
             mission_id=mission_id,
@@ -139,6 +148,10 @@ class PrivacyScope:
             expires_at=expires.isoformat(),
             status=PrivacyScopeState.ACTIVE,
         )
+
+        with _registry_lock:
+            _scopes[str(scope.scope_id)] = scope
+        return scope
 
     def is_active(self) -> bool:
         """Check if scope is in active state."""

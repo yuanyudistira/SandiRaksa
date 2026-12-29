@@ -124,6 +124,15 @@ def restore(
         RestorationResult with restored_text on success,
         RestorationDenied with reason_code on failure.
     """
+    try:
+        with scope._lock:
+            return _restore(tokenized_text, scope, store)
+    except Exception:
+        return RestorationDenied(ERROR_DECRYPTION_FAILED)
+
+
+def _restore(tokenized_text, scope, store):
+    scope.is_usable()
     scope_id = str(scope.scope_id)
 
     # 1. Check scope is usable
@@ -260,11 +269,12 @@ def restore(
             return RestorationDenied("output_oversized", scope_id)
         replacements.append((match.start(), match.end(), original_value))
 
-    # 5. Apply replacements in reverse order to preserve positions
-    restored = tokenized_text
-    for start, end, value in reversed(replacements):
-        restored = restored[:start] + value + restored[end:]
-
+    parts = []
+    pos = 0
+    for start, end, value in replacements:
+        parts.extend([tokenized_text[pos:start], value])
+        pos = end
+    restored = "".join([*parts, tokenized_text[pos:]])
     if not scope.is_usable():
         return RestorationDenied(ERROR_SCOPE_INVALID, scope_id)
     # 6. Create evidence

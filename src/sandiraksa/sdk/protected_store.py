@@ -39,6 +39,14 @@ class EphemeralMappingStore:
         self._bytes = 0
         self._scope = None
         self._lock = RLock()
+        from sandiraksa.sdk.scope import PrivacyScope
+
+        scope = PrivacyScope._resolve(scope_id)
+        if scope is not None:
+            if scope.is_usable():
+                self.bind(scope)
+            else:
+                self.clear()
 
     @classmethod
     def create(cls, scope_id, max_mappings=DEFAULT_MAX_MAPPINGS):
@@ -58,6 +66,9 @@ class EphemeralMappingStore:
                 scope._stores.append(self)
             if self._scope is not scope:
                 raise ValueError("invalid scope")
+
+    def diagnostics(self):
+        return {"mapping_count": self.count}
 
     def _usable(self):
         return self._crypto is not None and (self._scope is None or self._scope.is_usable())
@@ -96,7 +107,10 @@ class EphemeralMappingStore:
                 return key, False
             aad = self._build_aad(key, entity_type)
             size = len(raw) + len(aad) + 28
-            if len(self._mappings) >= self.max_mappings or self._bytes + size > 4194304:
+            if (
+                len(self._mappings) >= min(self.max_mappings, DEFAULT_MAX_MAPPINGS)
+                or self._bytes + size > 4194304
+            ):
                 raise ValueError(ERROR_MAPPING_CAPACITY_EXCEEDED)
             nonce = secrets.token_bytes(12)
             encrypted = nonce + self._crypto.encrypt(nonce, raw, aad)

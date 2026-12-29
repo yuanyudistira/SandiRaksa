@@ -138,12 +138,16 @@ jobs:
       # MANDATORY: SDK unit tests (strict failure, residual verification)
       - name: Run SDK unit tests
         shell: bash
-        run: pytest tests/unit/test_sdk_engine.py tests/unit/test_sdk_strict.py tests/unit/test_sdk_imports.py -v --tb=short
+        run: pytest tests/unit/test_sdk_engine.py tests/unit/test_sdk_strict.py tests/unit/test_sdk_imports.py -v --tb=short --junitxml=units.xml
+      - name: Reject skipped unit tests
+        run: python -c "from xml.etree.ElementTree import parse; assert not parse('units.xml').findall('.//skipped')"
 
       # MANDATORY: SDK acceptance tests
       - name: Run SDK acceptance tests
         shell: bash
-        run: pytest tests/sdk -v --tb=short
+        run: |
+          pytest tests/sdk -v --tb=short --junitxml=acceptance.xml
+          python -c "from xml.etree.ElementTree import parse; assert not parse('acceptance.xml').findall('.//skipped')"
 
       # MANDATORY: Offline NLP initialization test
       - name: Test offline NLP initialization
@@ -174,12 +178,14 @@ jobs:
           cache: 'pip'
 
       - name: Install build tools
-        run: pip install build
+        run: pip install build==1.3.0 hatchling==1.27.0
 
       # MANDATORY: Build wheel
       - name: Build wheel
-        run: python -m build
-
+        run: |
+          export SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)"
+          python -m build --wheel --no-isolation
+          sha256sum dist/*.whl > wheel-sha256.txt
       # MANDATORY: Verify wheel contents
       - name: Verify wheel contents
         run: |
@@ -200,6 +206,7 @@ jobs:
       - name: Test clean wheel installation
         run: |
           python -m venv /tmp/clean-test-env
+          sha256sum -c wheel-sha256.txt
           /tmp/clean-test-env/bin/pip install dist/*.whl
           /tmp/clean-test-env/bin/python -c "
           from sandiraksa.sdk import TextPrivacyEngine, TextPrivacyPolicy

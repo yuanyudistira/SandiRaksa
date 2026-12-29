@@ -375,3 +375,9 @@ Close the scope in finally. Expiry is checked on access. Closing, expiry and rev
 bound store and release key references without guaranteed memory erasure. TTL is at most 86400 seconds.
 The store allows 10000 records, 64 KiB per value and 4 MiB aggregate authenticated data and ciphertext.
 Tokenization caps input at 1 MiB and output at 2 MiB. Restoration caps both at 2 MiB.
+
+PrivacyScope.create registers a process-local authority. EphemeralMappingStore.create
+binds immediately to that live scope ID, including before engine initialization.
+validate_issued_tokens(text, store) checks reserved syntax and issued token types.
+A clean string can pass this check with no markers. Hosts requiring a specific
+token must also check REVERSIBLE_TOKEN_PATTERN and the approved output contract.

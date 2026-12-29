@@ -117,7 +117,8 @@ class TokenizationBlocked:
 RESERVED = re.compile(r"\[\[|\]\]|\[\s*SR|SR_", re.I)
 
 
-def issued(text, store):
+def validate_issued_tokens(text, store):
+    """Reject reserved fragments and markers absent from the bound store."""
     if RESERVED.search(REVERSIBLE_TOKEN_PATTERN.sub("", text)):
         return False
     return all(
@@ -147,7 +148,7 @@ class ReversibleTextPrivacyEngine(TextPrivacyEngine):
         def check():
             if not self._scope.is_usable():
                 return block("scope_" + self._scope.status.value)
-            if p.is_cancelled():
+            if p.cancellation_token is not None and p.cancellation_token():
                 return block("cancelled")
             if time.monotonic() >= deadline:
                 return block("timeout_exceeded")
@@ -196,7 +197,7 @@ class ReversibleTextPrivacyEngine(TextPrivacyEngine):
                     return block(ERROR_OUTPUT_OVERSIZED)
                 if stop := check():
                     return stop
-                if not issued(out, self._store):
+                if not validate_issued_tokens(out, self._store):
                     return block("token_malformed")
                 # Mask only exact, authenticated issued spans before strict rescan.
                 scan = REVERSIBLE_TOKEN_PATTERN.sub(lambda m: " " * len(m[0]), out)

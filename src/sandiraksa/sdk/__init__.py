@@ -22,7 +22,7 @@ Usage (Reversible Tokenization):
         PrivacyScope,
         EphemeralMappingStore,
         TokenizedResult,
-        restore,
+        validate_issued_tokens,
     )
 
     policy = TextPrivacyPolicy.strict(policy_id="mission_policy")
@@ -35,15 +35,14 @@ Usage (Reversible Tokenization):
     )
     store = EphemeralMappingStore.create(scope.scope_id)
 
-    engine = ReversibleTextPrivacyEngine(policy, scope, store)
-    result = engine.tokenize("Contact: john@example.com")
-
-    if isinstance(result, TokenizedResult):
-        print(result.tokenized_text)  # "Contact: [[SR_EMAIL_ADDRESS_abc123...]]"
-
-        # Later, authorized restoration
-        restored = restore(result.tokenized_text, scope, store)
-        print(restored.restored_text)  # "Contact: john@example.com"
+    try:
+        engine = ReversibleTextPrivacyEngine(policy, scope, store)
+        result = engine.tokenize("Contact: synthetic@example.com")
+        if isinstance(result, TokenizedResult):
+            assert validate_issued_tokens(result.tokenized_text, store)
+            # The host separately checks evidence and authorizes any restoration.
+    finally:
+        scope.close()
 
 Strict mode:
     from sandiraksa.sdk import TextPrivacyEngine, TextPrivacyPolicy
@@ -107,6 +106,7 @@ from sandiraksa.sdk.reversible import (
     TokenizationBlocked,
     TokenizationEvidence,
     TokenizedResult,
+    validate_issued_tokens,
 )
 from sandiraksa.sdk.scope import (
     InvalidScopeTransitionError,
@@ -170,4 +170,5 @@ __all__ = [
     "recalculate_remaining_time",
     # Restoration
     "restore",
+    "validate_issued_tokens",
 ]
