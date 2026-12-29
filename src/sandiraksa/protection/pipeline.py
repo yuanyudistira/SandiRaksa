@@ -306,9 +306,7 @@ class ProtectionPipeline:
             for batch in handler.get_text_segments():
                 for segment in batch:
                     # Scan segment
-                    results = self._engine.analyze_segment(
-                        segment, self._detection_context
-                    )
+                    results = self._engine.analyze_segment(segment, self._detection_context)
 
                     processed += 1
                     self._progress.scan_progress = min(processed / max(total_segments, 1), 1.0)
@@ -400,9 +398,7 @@ class ProtectionPipeline:
             # Create treated file
             result_path = self._handler.create_treated_file(output_path, treatments)
 
-            self._update_progress(
-                PipelinePhase.VALIDATING, "Verifying output..."
-            )
+            self._update_progress(PipelinePhase.VALIDATING, "Verifying output...")
 
             return result_path
 

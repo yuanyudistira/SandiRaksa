@@ -88,6 +88,7 @@ def preload_shared_analyzer() -> bool:
         logger.warning("Could not preload Presidio analyzer: %s", e)
         return False
 
+
 # Mapping from Presidio entity types to our entity types
 PRESIDIO_ENTITY_MAP: dict[str, str] = {
     "PERSON": "PERSON",
@@ -165,9 +166,7 @@ class PresidioRecognizer(BaseRecognizer):
             self._presidio_entities = DEFAULT_PRESIDIO_ENTITIES.copy()
 
         # Map to our entity types
-        mapped_entities = [
-            PRESIDIO_ENTITY_MAP.get(e, e) for e in self._presidio_entities
-        ]
+        mapped_entities = [PRESIDIO_ENTITY_MAP.get(e, e) for e in self._presidio_entities]
 
         super().__init__("presidio", mapped_entities)
 
@@ -185,9 +184,7 @@ class PresidioRecognizer(BaseRecognizer):
             )
             self._initialized = True
 
-            logger.info(
-                f"Presidio analyzer initialized with {self._nlp_engine} engine"
-            )
+            logger.info(f"Presidio analyzer initialized with {self._nlp_engine} engine")
 
         except ImportError as e:
             logger.error(f"Failed to import Presidio: {e}")
@@ -256,9 +253,7 @@ class PresidioRecognizer(BaseRecognizer):
 
         for result in results:
             # Map entity type
-            entity_type = PRESIDIO_ENTITY_MAP.get(
-                result.entity_type, result.entity_type
-            )
+            entity_type = PRESIDIO_ENTITY_MAP.get(result.entity_type, result.entity_type)
 
             # Extract the detected text
             detected_text = text[result.start : result.end]
@@ -270,9 +265,7 @@ class PresidioRecognizer(BaseRecognizer):
                     end=result.end,
                     text=detected_text,
                     score=result.score,
-                    recognizer_name=result.recognition_metadata.get(
-                        "recognizer_name", "presidio"
-                    )
+                    recognizer_name=result.recognition_metadata.get("recognizer_name", "presidio")
                     if result.recognition_metadata
                     else "presidio",
                     analysis_explanation={
@@ -346,9 +339,7 @@ class PresidioDetectionEngine(DetectionEngine):
             self._registry.register(NIKRecognizer())
             self._registry.register(DateOfBirthRecognizer())
             self._registry.register(IndonesianPersonRecognizer())
-            logger.info(
-                "Registered Indonesian recognizers (NIK, DateOfBirth, Person)"
-            )
+            logger.info("Registered Indonesian recognizers (NIK, DateOfBirth, Person)")
         except Exception as e:
             logger.warning(f"Failed to register some Indonesian recognizers: {e}")
 
@@ -365,6 +356,7 @@ class PresidioDetectionEngine(DetectionEngine):
 # =============================================================================
 # Lightweight Regex-based Recognizer (fallback when Presidio not available)
 # =============================================================================
+
 
 class RegexRecognizer(BaseRecognizer):
     """
@@ -387,14 +379,20 @@ class RegexRecognizer(BaseRecognizer):
         ],
         "CREDIT_CARD": [
             # Major card patterns (Visa, MC, Amex, etc.)
-            (r"\b(?:4[0-9]{12}(?:[0-9]{3})?|5[1-5][0-9]{14}|3[47][0-9]{13}|6(?:011|5[0-9]{2})[0-9]{12})\b", 0.85),
+            (
+                r"\b(?:4[0-9]{12}(?:[0-9]{3})?|5[1-5][0-9]{14}|3[47][0-9]{13}|6(?:011|5[0-9]{2})[0-9]{12})\b",
+                0.85,
+            ),
             # 4 groups of 4 digits with a CONSISTENT separator (backreference)
             # so NIK-style IDs like "3174-19880214-1001" do NOT match.
             (r"\b\d{4}([-\s]?)\d{4}\1\d{4}\1\d{4}\b", 0.7),
         ],
         "IP_ADDRESS": [
             # IPv4
-            (r"\b(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\b", 0.95),
+            (
+                r"\b(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\b",
+                0.95,
+            ),
             # IPv6 (simplified)
             (r"\b(?:[0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}\b", 0.9),
         ],
@@ -429,8 +427,7 @@ class RegexRecognizer(BaseRecognizer):
         for entity_type, patterns in self.PATTERNS.items():
             if entity_type in self._supported_entities:
                 self._compiled_patterns[entity_type] = [
-                    (re.compile(pattern, re.IGNORECASE), score)
-                    for pattern, score in patterns
+                    (re.compile(pattern, re.IGNORECASE), score) for pattern, score in patterns
                 ]
 
     def analyze(

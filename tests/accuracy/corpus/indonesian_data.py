@@ -20,9 +20,11 @@ from typing import Literal
 
 # ============== Indonesian Names ==============
 
+
 @dataclass
 class IndonesianName:
     """Indonesian name with metadata."""
+
     full_name: str
     ethnicity: str
     has_title: bool = False
@@ -118,13 +120,13 @@ TITLED_NAMES = [
 
 # All names combined
 INDONESIAN_NAMES = (
-    JAVANESE_NAMES +
-    SUNDANESE_NAMES +
-    BATAK_NAMES +
-    MINANG_NAMES +
-    CHINESE_INDONESIAN_NAMES +
-    ARABIC_NAMES +
-    TITLED_NAMES
+    JAVANESE_NAMES
+    + SUNDANESE_NAMES
+    + BATAK_NAMES
+    + MINANG_NAMES
+    + CHINESE_INDONESIAN_NAMES
+    + ARABIC_NAMES
+    + TITLED_NAMES
 )
 
 
@@ -208,6 +210,7 @@ PROVINCE_CODES = {
 
 
 # ============== ID Number Generators ==============
+
 
 def generate_nik(
     province: str | None = None,
@@ -332,10 +335,16 @@ def generate_email(name: str, domain: str | None = None, seed: int | None = None
     if seed is not None:
         random.seed(seed)
 
-    domains = domain or random.choice([
-        "gmail.com", "yahoo.co.id", "hotmail.com",
-        "email.com", "outlook.com", "company.co.id",
-    ])
+    domains = domain or random.choice(
+        [
+            "gmail.com",
+            "yahoo.co.id",
+            "hotmail.com",
+            "email.com",
+            "outlook.com",
+            "company.co.id",
+        ]
+    )
 
     # Clean name for email
     clean = name.lower().replace(" ", ".").replace(".", "")
@@ -345,6 +354,7 @@ def generate_email(name: str, domain: str | None = None, seed: int | None = None
 
 
 # ============== Document Templates ==============
+
 
 def get_random_name(ethnicity: str | None = None) -> IndonesianName:
     """Get a random Indonesian name, optionally filtered by ethnicity."""

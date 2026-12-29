@@ -24,9 +24,7 @@ def build_engine():
 
 def build_context(project_id: str | None = None):
     """Build a reusable full-content DetectionContext for clipboard scans."""
-    return _shared_build_context(
-        project_id=project_id, entities=set(FULL_CONTENT_ENTITIES)
-    )
+    return _shared_build_context(project_id=project_id, entities=set(FULL_CONTENT_ENTITIES))
 
 
 __all__ = ["build_engine", "build_context"]

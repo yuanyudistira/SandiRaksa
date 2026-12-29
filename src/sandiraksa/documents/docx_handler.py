@@ -468,9 +468,15 @@ class DOCXReader:
                 ns = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
 
                 for comment in root.findall(".//w:comment", ns):
-                    comment_id = comment.get("{http://schemas.openxmlformats.org/wordprocessingml/2006/main}id")
-                    author = comment.get("{http://schemas.openxmlformats.org/wordprocessingml/2006/main}author")
-                    date = comment.get("{http://schemas.openxmlformats.org/wordprocessingml/2006/main}date")
+                    comment_id = comment.get(
+                        "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}id"
+                    )
+                    author = comment.get(
+                        "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}author"
+                    )
+                    date = comment.get(
+                        "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}date"
+                    )
 
                     # Extract text from all <w:t> elements
                     text_parts = []
@@ -575,8 +581,7 @@ class DOCXWriter:
         if self._document is not None:
             self._document.save(self._output_path)
             logger.info(
-                f"Saved document: {self._output_path} "
-                f"({self._modifications} modifications)"
+                f"Saved document: {self._output_path} ({self._modifications} modifications)"
             )
 
     @property
@@ -642,9 +647,7 @@ class DOCXWriter:
             end_pos = start_pos + len(old_text)
 
             # Perform the replacement across runs
-            return self._replace_across_runs(
-                para, run_positions, start_pos, end_pos, new_text
-            )
+            return self._replace_across_runs(para, run_positions, start_pos, end_pos, new_text)
 
         return False
 

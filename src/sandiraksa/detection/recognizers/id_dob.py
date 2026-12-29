@@ -36,17 +36,45 @@ MIN_BIRTH_YEAR = 1920
 # Month name lookups (English + Indonesian, abbreviated + full)
 _MONTHS: dict[str, int] = {
     # English abbreviated
-    "jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
-    "jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12,
+    "jan": 1,
+    "feb": 2,
+    "mar": 3,
+    "apr": 4,
+    "may": 5,
+    "jun": 6,
+    "jul": 7,
+    "aug": 8,
+    "sep": 9,
+    "oct": 10,
+    "nov": 11,
+    "dec": 12,
     # English full
-    "january": 1, "february": 2, "march": 3, "april": 4, "june": 6,
-    "july": 7, "august": 8, "september": 9, "october": 10,
-    "november": 11, "december": 12,
+    "january": 1,
+    "february": 2,
+    "march": 3,
+    "april": 4,
+    "june": 6,
+    "july": 7,
+    "august": 8,
+    "september": 9,
+    "october": 10,
+    "november": 11,
+    "december": 12,
     # Indonesian full
-    "januari": 1, "februari": 2, "maret": 3, "mei": 5, "juni": 6,
-    "juli": 7, "agustus": 8, "oktober": 10, "desember": 12,
+    "januari": 1,
+    "februari": 2,
+    "maret": 3,
+    "mei": 5,
+    "juni": 6,
+    "juli": 7,
+    "agustus": 8,
+    "oktober": 10,
+    "desember": 12,
     # Indonesian abbreviated (that differ)
-    "agu": 8, "okt": 10, "des": 12, "peb": 2,
+    "agu": 8,
+    "okt": 10,
+    "des": 12,
+    "peb": 2,
 }
 
 
@@ -84,19 +112,13 @@ class DateOfBirthRecognizer(BaseRecognizer):
     )
 
     # DD/MM/YYYY or DD-MM-YYYY (numeric)
-    _PAT_DMY_NUM: ClassVar[re.Pattern] = re.compile(
-        r"\b(\d{1,2})[/\-](\d{1,2})[/\-](\d{4})\b"
-    )
+    _PAT_DMY_NUM: ClassVar[re.Pattern] = re.compile(r"\b(\d{1,2})[/\-](\d{1,2})[/\-](\d{4})\b")
 
     # ISO YYYY-MM-DD
-    _PAT_ISO: ClassVar[re.Pattern] = re.compile(
-        r"\b(\d{4})[/\-](\d{1,2})[/\-](\d{1,2})\b"
-    )
+    _PAT_ISO: ClassVar[re.Pattern] = re.compile(r"\b(\d{4})[/\-](\d{1,2})[/\-](\d{1,2})\b")
 
     # Simple person-name heuristic: two capitalized words in a row
-    _PERSON_HINT: ClassVar[re.Pattern] = re.compile(
-        r"\b[A-Z][a-z]{2,}\s+[A-Z][a-z]{2,}\b"
-    )
+    _PERSON_HINT: ClassVar[re.Pattern] = re.compile(r"\b[A-Z][a-z]{2,}\s+[A-Z][a-z]{2,}\b")
 
     def __init__(self, today: date | None = None) -> None:
         """
@@ -267,7 +289,7 @@ class DateOfBirthRecognizer(BaseRecognizer):
         # Confine to current line: only consider text after the last newline
         newline_idx = preceding.rfind("\n")
         if newline_idx != -1:
-            preceding = preceding[newline_idx + 1:]
+            preceding = preceding[newline_idx + 1 :]
 
         return any(label in preceding for label in _DOB_LABELS)
 

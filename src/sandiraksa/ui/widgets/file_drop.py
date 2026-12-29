@@ -32,11 +32,19 @@ if TYPE_CHECKING:
 
 # Supported file extensions
 SUPPORTED_EXTENSIONS = {
-    ".csv", ".xlsx", ".xls",  # Tabular
-    ".txt", ".log", ".md",     # Text
-    ".json", ".xml", ".html",  # Structured text
-    ".docx", ".doc",           # Word (coming soon)
-    ".pptx", ".ppt",           # PowerPoint (coming soon)
+    ".csv",
+    ".xlsx",
+    ".xls",  # Tabular
+    ".txt",
+    ".log",
+    ".md",  # Text
+    ".json",
+    ".xml",
+    ".html",  # Structured text
+    ".docx",
+    ".doc",  # Word (coming soon)
+    ".pptx",
+    ".ppt",  # PowerPoint (coming soon)
 }
 
 
@@ -71,9 +79,7 @@ class FileDropZone(QFrame):
         # Main text
         self._title = QLabel(tr("project_view.drop_files"))
         self._title.setStyleSheet(
-            f"font-size: {FONT_SIZE.LG}px; "
-            f"font-weight: 600; "
-            f"color: {ColorPalette.GRAY_700.value};"
+            f"font-size: {FONT_SIZE.LG}px; font-weight: 600; color: {ColorPalette.GRAY_700.value};"
         )
         self._title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(self._title)
@@ -175,9 +181,7 @@ class FileDropZone(QFrame):
         )
 
         if files:
-            valid_files = [
-                Path(f) for f in files if Path(f).suffix.lower() in SUPPORTED_EXTENSIONS
-            ]
+            valid_files = [Path(f) for f in files if Path(f).suffix.lower() in SUPPORTED_EXTENSIONS]
             if valid_files:
                 self.files_dropped.emit(valid_files)
 

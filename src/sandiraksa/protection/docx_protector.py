@@ -35,7 +35,7 @@ def _looks_like_date(text: str) -> bool:
 @dataclass
 class DetectedEntity:
     """A detected PII entity in document."""
-    
+
     entity_type: str
     value: str
     location: str  # e.g., "paragraph", "table", "header", "footer"
@@ -46,7 +46,7 @@ class DetectedEntity:
 @dataclass
 class DocxProtectionResult:
     """Result of protecting a DOCX file."""
-    
+
     success: bool
     output_path: str | None = None
     error_message: str | None = None
@@ -59,7 +59,7 @@ class DocxProtectionResult:
 @dataclass
 class DocxProtectionProgress:
     """Progress information during protection."""
-    
+
     phase: str = "Initializing"
     entities_found: int = 0
     entities_protected: int = 0
@@ -69,34 +69,34 @@ class DocxProtectionProgress:
 class DocxProtector:
     """
     Protects DOCX files by detecting and replacing PII with tokens.
-    
+
     Features:
     - Scans paragraphs, tables, headers, footers
     - Auto-detects PII entities using regex patterns
     - Preserves document formatting
     - Uses consistent tokenization (same value = same token)
     """
-    
+
     # Regex patterns for common PII types
     PATTERNS = {
-        "EMAIL": r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b',
-        "PHONE_NUMBER": r'\b(?:\+62|62|0)[\s.-]?(?:\d{2,4})[\s.-]?(?:\d{3,4})[\s.-]?(?:\d{3,4})\b',
-        "ID_NIK": r'\b[1-9]\d{15}\b',
-        "ID_NPWP": r'\b\d{2}\.?\d{3}\.?\d{3}\.?\d[-.]?\d{3}\.?\d{3}\b',
+        "EMAIL": r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b",
+        "PHONE_NUMBER": r"\b(?:\+62|62|0)[\s.-]?(?:\d{2,4})[\s.-]?(?:\d{3,4})[\s.-]?(?:\d{3,4})\b",
+        "ID_NIK": r"\b[1-9]\d{15}\b",
+        "ID_NPWP": r"\b\d{2}\.?\d{3}\.?\d{3}\.?\d[-.]?\d{3}\.?\d{3}\b",
         # Credit card: 4 groups of 4 digits with a CONSISTENT separator
         # (all spaces, all dashes, or none). Uses a backreference so mixed
         # patterns like "3174-19880214-1001" (a NIK-style ID) do NOT match.
-        "CREDIT_CARD": r'\b\d{4}([\s-]?)\d{4}\1\d{4}\1\d{4}\b',
-        "IP_ADDRESS": r'\b(?:\d{1,3}\.){3}\d{1,3}\b',
-        "DATE": r'\b(?:\d{1,2}[-/]\d{1,2}[-/]\d{2,4}|\d{4}[-/]\d{1,2}[-/]\d{1,2})\b',
+        "CREDIT_CARD": r"\b\d{4}([\s-]?)\d{4}\1\d{4}\1\d{4}\b",
+        "IP_ADDRESS": r"\b(?:\d{1,3}\.){3}\d{1,3}\b",
+        "DATE": r"\b(?:\d{1,2}[-/]\d{1,2}[-/]\d{2,4}|\d{4}[-/]\d{1,2}[-/]\d{1,2})\b",
         "URL": r'https?://[^\s<>"{}|\\^`\[\]]+',
     }
-    
+
     # Context patterns for names
     CONTEXT_PATTERNS = {
-        "PERSON": r'(?:(?:Nama|Name|Pasien|Patient|Dr\.?|Dokter|Bpk\.?|Ibu|Sdr\.?|Sdri\.?)\s*[:\s]\s*)([A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,3})',
+        "PERSON": r"(?:(?:Nama|Name|Pasien|Patient|Dr\.?|Dokter|Bpk\.?|Ibu|Sdr\.?|Sdri\.?)\s*[:\s]\s*)([A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,3})",
     }
-    
+
     def __init__(
         self,
         project_id: str,
@@ -104,7 +104,7 @@ class DocxProtector:
     ) -> None:
         """
         Initialize protector.
-        
+
         Args:
             project_id: Project ID for tokenization context.
             entity_types: List of entity types to detect. If None, detect all.
@@ -112,34 +112,34 @@ class DocxProtector:
         self._project_id = project_id
         self._entity_types = entity_types
         self._tokenizer = TokenizerFactory.get_tokenizer(project_id)
-    
+
     def detect_entities(self, file_path: Path | str) -> list[DetectedEntity]:
         """
         Detect PII entities in a DOCX file.
-        
+
         Args:
             file_path: Path to DOCX file.
-            
+
         Returns:
             List of detected entities.
         """
         import docx
-        
+
         gc_was_enabled = gc.isenabled()
         gc.disable()
-        
+
         try:
             file_path = Path(file_path)
             doc = docx.Document(file_path)
             entities = []
-            
+
             # Scan paragraphs
             for para in doc.paragraphs:
                 text = para.text
                 if text.strip():
                     para_entities = self._detect_in_text(text, "paragraph")
                     entities.extend(para_entities)
-            
+
             # Scan tables with header context. The first row is treated as the
             # header row; each cell value is classified using its column header
             # (e.g. header "Nama Mock" -> the value is a PERSON; header
@@ -159,7 +159,7 @@ class DocxProtector:
                         header = headers[col_idx] if col_idx < len(headers) else ""
                         cell_entities = self._detect_in_cell(text, header)
                         entities.extend(cell_entities)
-            
+
             # Scan headers
             for section in doc.sections:
                 header = section.header
@@ -167,14 +167,14 @@ class DocxProtector:
                     if para.text.strip():
                         header_entities = self._detect_in_text(para.text, "header")
                         entities.extend(header_entities)
-                
+
                 # Scan footer
                 footer = section.footer
                 for para in footer.paragraphs:
                     if para.text.strip():
                         footer_entities = self._detect_in_text(para.text, "footer")
                         entities.extend(footer_entities)
-            
+
             # Global deny-list: drop user-excluded terms (all entity types).
             try:
                 from sandiraksa.detection.deny_list import is_denied
@@ -190,9 +190,9 @@ class DocxProtector:
                 if e.value not in seen:
                     seen.add(e.value)
                     unique_entities.append(e)
-            
+
             return unique_entities
-            
+
         except Exception as e:
             logger.error(f"Error detecting entities in DOCX: {e}")
             return []
@@ -232,57 +232,63 @@ class DocxProtector:
             # regex detectors handle the exact value below; but for PERSON and
             # DATE_OF_BIRTH the whole cell is the value.
             if entity_type in ("PERSON", "DATE_OF_BIRTH", "LOCATION"):
-                return [DetectedEntity(
-                    entity_type=entity_type,
-                    value=text,
-                    location="table",
-                    context=f"{header}: {text}",
-                    confidence=0.9,
-                )]
+                return [
+                    DetectedEntity(
+                        entity_type=entity_type,
+                        value=text,
+                        location="table",
+                        context=f"{header}: {text}",
+                        confidence=0.9,
+                    )
+                ]
 
         # Fall back to regex detection for the cell content
         return self._detect_in_text(text, "table")
-    
+
     def _detect_in_text(self, text: str, location: str) -> list[DetectedEntity]:
         """Detect entities in a text string."""
         entities = []
-        
+
         # Apply standard patterns
         for entity_type, pattern in self.PATTERNS.items():
             if self._entity_types and entity_type not in self._entity_types:
                 continue
-            
+
             for match in re.finditer(pattern, text, re.IGNORECASE):
                 value = match.group(0)
                 # Get context (surrounding 30 chars)
                 start = max(0, match.start() - 30)
                 end = min(len(text), match.end() + 30)
                 context = text[start:end]
-                
-                entities.append(DetectedEntity(
-                    entity_type=entity_type,
-                    value=value,
-                    location=location,
-                    context=f"...{context}...",
-                ))
-        
+
+                entities.append(
+                    DetectedEntity(
+                        entity_type=entity_type,
+                        value=value,
+                        location=location,
+                        context=f"...{context}...",
+                    )
+                )
+
         # Apply context patterns (for names)
         for entity_type, pattern in self.CONTEXT_PATTERNS.items():
             if self._entity_types and entity_type not in self._entity_types:
                 continue
-            
+
             for match in re.finditer(pattern, text, re.IGNORECASE):
                 value = match.group(1)  # Capture group
                 start = max(0, match.start() - 20)
                 end = min(len(text), match.end() + 20)
                 context = text[start:end]
-                
-                entities.append(DetectedEntity(
-                    entity_type=entity_type,
-                    value=value,
-                    location=location,
-                    context=f"...{context}...",
-                ))
+
+                entities.append(
+                    DetectedEntity(
+                        entity_type=entity_type,
+                        value=value,
+                        location=location,
+                        context=f"...{context}...",
+                    )
+                )
 
         # Context-aware recognizers for names and birth dates in narrative text
         entities.extend(self._detect_context_aware(text, location))
@@ -299,13 +305,15 @@ class DocxProtector:
             from sandiraksa.detection.custom_patterns import find_custom_matches
 
             for m in find_custom_matches(text):
-                found.append(DetectedEntity(
-                    entity_type=m.label,
-                    value=m.value,
-                    location=location,
-                    context=text[:60],
-                    confidence=0.95,
-                ))
+                found.append(
+                    DetectedEntity(
+                        entity_type=m.label,
+                        value=m.value,
+                        location=location,
+                        context=text[:60],
+                        confidence=0.95,
+                    )
+                )
         except Exception as e:
             logger.warning(f"Custom pattern detection failed: {e}")
         return found
@@ -334,17 +342,19 @@ class DocxProtector:
 
             for rec in recognizers:
                 for r in rec.analyze(text, rec.supported_entities):
-                    found.append(DetectedEntity(
-                        entity_type=r.entity_type,
-                        value=r.text,
-                        location=location,
-                        context=text[:60],
-                        confidence=r.score,
-                    ))
+                    found.append(
+                        DetectedEntity(
+                            entity_type=r.entity_type,
+                            value=r.text,
+                            location=location,
+                            context=text[:60],
+                            confidence=r.score,
+                        )
+                    )
         except Exception as e:
             logger.warning(f"Context-aware detection failed: {e}")
         return found
-    
+
     def protect_file(
         self,
         input_path: Path | str,
@@ -354,35 +364,35 @@ class DocxProtector:
     ) -> DocxProtectionResult:
         """
         Protect a DOCX file by replacing detected entities with tokens.
-        
+
         Args:
             input_path: Path to input DOCX file.
             output_path: Path for protected output file.
             entities_to_protect: Specific entities to protect. If None, detect all.
             progress_callback: Optional callback for progress updates.
-            
+
         Returns:
             DocxProtectionResult with status and statistics.
         """
         import docx
-        
+
         gc_was_enabled = gc.isenabled()
         gc.disable()
-        
+
         input_path = Path(input_path)
         output_path = Path(output_path)
         start_time = datetime.now()
         progress = DocxProtectionProgress()
-        
+
         entities_protected = 0
         paragraphs_processed = 0
         tables_processed = 0
-        
+
         try:
             # Detect entities if not provided
             if entities_to_protect is None:
                 entities_to_protect = self.detect_entities(input_path)
-            
+
             if not entities_to_protect:
                 return DocxProtectionResult(
                     success=True,
@@ -390,21 +400,21 @@ class DocxProtector:
                     entities_protected=0,
                     error_message="Tidak ada data sensitif ditemukan",
                 )
-            
+
             # Build value -> token map
             value_to_token = {}
             for entity in entities_to_protect:
                 if entity.value not in value_to_token:
                     token = self._tokenizer.get_or_create_token(entity.entity_type, entity.value)
                     value_to_token[entity.value] = token
-            
+
             # Load document
             progress.phase = "Loading document"
             if progress_callback:
                 progress_callback(progress)
-            
+
             doc = docx.Document(input_path)
-            
+
             # Process paragraphs
             progress.phase = "Processing paragraphs"
             for para in doc.paragraphs:
@@ -412,12 +422,12 @@ class DocxProtector:
                     count = self._replace_in_paragraph(para, value_to_token)
                     entities_protected += count
                     paragraphs_processed += 1
-                    
+
                     progress.entities_protected = entities_protected
                     progress.current_section = f"Paragraph {paragraphs_processed}"
                     if progress_callback:
                         progress_callback(progress)
-            
+
             # Process tables
             progress.phase = "Processing tables"
             for table in doc.tables:
@@ -428,11 +438,11 @@ class DocxProtector:
                                 count = self._replace_in_paragraph(para, value_to_token)
                                 entities_protected += count
                 tables_processed += 1
-                
+
                 progress.current_section = f"Table {tables_processed}"
                 if progress_callback:
                     progress_callback(progress)
-            
+
             # Process headers/footers
             progress.phase = "Processing headers/footers"
             for section in doc.sections:
@@ -441,28 +451,28 @@ class DocxProtector:
                     if para.text.strip():
                         count = self._replace_in_paragraph(para, value_to_token)
                         entities_protected += count
-                
+
                 # Footer
                 for para in section.footer.paragraphs:
                     if para.text.strip():
                         count = self._replace_in_paragraph(para, value_to_token)
                         entities_protected += count
-            
+
             # Save document
             progress.phase = "Saving document"
             if progress_callback:
                 progress_callback(progress)
-            
+
             output_path.parent.mkdir(parents=True, exist_ok=True)
             doc.save(output_path)
-            
+
             duration = (datetime.now() - start_time).total_seconds()
-            
+
             logger.info(
                 f"DOCX protection complete: {entities_protected} entities protected "
                 f"in {duration:.2f}s"
             )
-            
+
             return DocxProtectionResult(
                 success=True,
                 output_path=str(output_path),
@@ -471,7 +481,7 @@ class DocxProtector:
                 tables_processed=tables_processed,
                 duration_seconds=duration,
             )
-            
+
         except Exception as e:
             logger.error(f"DOCX protection failed: {e}", exc_info=True)
             return DocxProtectionResult(
@@ -482,38 +492,38 @@ class DocxProtector:
             # GC is kept disabled app-wide (see app.application); do NOT
             # re-enable it here even if it was on when we entered.
             pass
-    
+
     def _replace_in_paragraph(self, paragraph, value_to_token: dict[str, str]) -> int:
         """
         Replace values in a paragraph while preserving formatting.
-        
+
         Returns count of replacements made.
         """
         count = 0
-        
+
         # Get full text
         full_text = paragraph.text
         if not full_text:
             return 0
-        
+
         # Check if any values exist in this paragraph
         values_in_para = [v for v in value_to_token.keys() if v in full_text]
         if not values_in_para:
             return 0
-        
+
         # Replace in each run (preserves formatting)
         for run in paragraph.runs:
             text = run.text
             if not text:
                 continue
-            
+
             new_text = text
             for value, token in value_to_token.items():
                 if value in new_text:
                     new_text = new_text.replace(value, token)
                     count += text.count(value)
-            
+
             if new_text != text:
                 run.text = new_text
-        
+
         return count

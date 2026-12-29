@@ -147,9 +147,7 @@ class _StateMachine:
         if target == self._state:
             return self._state
         if target not in self._table.get(self._state, set()):
-            raise InvalidTransition(
-                f"illegal transition {self._state.value} -> {target.value}"
-            )
+            raise InvalidTransition(f"illegal transition {self._state.value} -> {target.value}")
         logger.debug("state %s -> %s", self._state.value, target.value)
         self._state = target
         return self._state
@@ -158,9 +156,7 @@ class _StateMachine:
 class MonitorStateMachine(_StateMachine):
     """Guarded monitor state machine (design 8)."""
 
-    def __init__(
-        self, initial: ClipboardMonitorState = ClipboardMonitorState.OFF
-    ) -> None:
+    def __init__(self, initial: ClipboardMonitorState = ClipboardMonitorState.OFF) -> None:
         super().__init__(initial, _MONITOR_TRANSITIONS)
 
 

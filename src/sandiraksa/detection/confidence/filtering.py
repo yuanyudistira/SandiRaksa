@@ -394,6 +394,7 @@ class FilterStatistics:
 
 # Convenience functions
 
+
 def filter_findings(
     findings: list["Finding"],
     criteria: FilterCriteria,

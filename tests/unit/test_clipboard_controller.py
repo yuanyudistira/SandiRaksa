@@ -108,8 +108,9 @@ class TestSafeCopyValidation:
         ctrl._generation = 5
         ctrl._current_fingerprint = fingerprint_text("original NIK text")
         # Result from an older generation must be rejected (design 52).
-        result = _mk_result(ctrl, "[NIK_REDACTED]", generation=3,
-                            source_fp=fingerprint_text("original NIK text"))
+        result = _mk_result(
+            ctrl, "[NIK_REDACTED]", generation=3, source_fp=fingerprint_text("original NIK text")
+        )
         assert ctrl.copy_protected(result) is False
         assert backend.writes == []
 
@@ -119,8 +120,9 @@ class TestSafeCopyValidation:
         ctrl, backend = _make_controller(qapp, None)
         backend.set("NEW clipboard content")  # changed since scan
         ctrl._generation = 3
-        result = _mk_result(ctrl, "[NIK_REDACTED]", generation=3,
-                            source_fp=fingerprint_text("OLD content"))
+        result = _mk_result(
+            ctrl, "[NIK_REDACTED]", generation=3, source_fp=fingerprint_text("OLD content")
+        )
         assert ctrl.copy_protected(result) is False
         assert backend.writes == []
 
@@ -130,9 +132,13 @@ class TestSafeCopyValidation:
         ctrl, backend = _make_controller(qapp, None)
         backend.set("original")
         ctrl._generation = 3
-        result = _mk_result(ctrl, "[NIK_REDACTED]", generation=3,
-                            source_fp=fingerprint_text("original"),
-                            expires_in=-1.0)  # already expired
+        result = _mk_result(
+            ctrl,
+            "[NIK_REDACTED]",
+            generation=3,
+            source_fp=fingerprint_text("original"),
+            expires_in=-1.0,
+        )  # already expired
         assert ctrl.copy_protected(result) is False
 
     def test_copy_succeeds_and_writes(self, qapp):
@@ -141,8 +147,9 @@ class TestSafeCopyValidation:
         ctrl, backend = _make_controller(qapp, None)
         backend.set("original NIK 123")
         ctrl._generation = 3
-        result = _mk_result(ctrl, "[NIK_REDACTED]", generation=3,
-                            source_fp=fingerprint_text("original NIK 123"))
+        result = _mk_result(
+            ctrl, "[NIK_REDACTED]", generation=3, source_fp=fingerprint_text("original NIK 123")
+        )
         assert ctrl.copy_protected(result) is True
         assert backend.writes[-1][0] == "[NIK_REDACTED]"
         # A pending own-write must be registered to suppress the echo (design 19).
@@ -185,8 +192,9 @@ class TestStaleResultRejection:
         ctrl._generation = 10
         ctrl._current_fingerprint = fingerprint_text("current")
         # Result from generation 4 must be dropped (design 51).
-        stale = _mk_result(ctrl, "[NIK_REDACTED]", generation=4,
-                          source_fp=fingerprint_text("current"))
+        stale = _mk_result(
+            ctrl, "[NIK_REDACTED]", generation=4, source_fp=fingerprint_text("current")
+        )
         ctrl._on_result_ready(stale)
         assert emitted == []
 

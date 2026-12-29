@@ -36,8 +36,8 @@ from sandiraksa.clipboard.treatment import protect_text
 from sandiraksa.detection.shared_scan import detect
 
 # Size limits in bytes of UTF-8 (design 42). Provisional; must be benchmarked.
-SOFT_LIMIT = 100 * 1024   # 100 KiB - full automatic scan
-HARD_LIMIT = 512 * 1024   # 512 KiB - above this, no automatic scan
+SOFT_LIMIT = 100 * 1024  # 100 KiB - full automatic scan
+HARD_LIMIT = 512 * 1024  # 512 KiB - above this, no automatic scan
 
 #: Result TTL in seconds (design 50).
 RESULT_TTL_SECONDS = 30.0
@@ -148,9 +148,7 @@ def run_pipeline(
     )
 
 
-def _empty_result(
-    request: ScanRequest, now: float, started: float
-) -> ClipboardProtectionResult:
+def _empty_result(request: ScanRequest, now: float, started: float) -> ClipboardProtectionResult:
     from sandiraksa.clipboard.models import ClipboardRiskLevel
 
     return ClipboardProtectionResult(

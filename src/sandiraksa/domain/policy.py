@@ -124,9 +124,7 @@ class PrivacyProfile(BaseModel):
     entities: dict[str, EntityConfig] = Field(default_factory=dict)
 
     # Category-level enable/disable
-    enabled_categories: set[EntityCategory] = Field(
-        default_factory=lambda: set(EntityCategory)
-    )
+    enabled_categories: set[EntityCategory] = Field(default_factory=lambda: set(EntityCategory))
 
     # Metadata handling
     metadata: MetadataConfig = Field(default_factory=MetadataConfig)

@@ -126,8 +126,7 @@ class NPWPRecognizer(BaseRecognizer):
 
             # Skip spans already covered by a legacy-format result.
             already_covered = any(
-                r.start <= match.start() and r.end >= match.end()
-                for r in results
+                r.start <= match.start() and r.end >= match.end() for r in results
             )
             if already_covered:
                 continue
@@ -220,10 +219,7 @@ class NPWPRecognizer(BaseRecognizer):
             return False
 
         weights = [4, 3, 2, 7, 6, 5, 4, 3, 2]
-        total = sum(
-            int(npwp[i]) * weights[i]
-            for i in range(min(len(weights), len(npwp) - 1))
-        )
+        total = sum(int(npwp[i]) * weights[i] for i in range(min(len(weights), len(npwp) - 1)))
 
         remainder = total % 11
         expected_check = 11 - remainder if remainder != 0 else 0
@@ -235,9 +231,7 @@ class NPWPRecognizer(BaseRecognizer):
         except (IndexError, ValueError):
             return False
 
-    def _looks_like_npwp_context(
-        self, text: str, match: re.Match
-    ) -> bool:
+    def _looks_like_npwp_context(self, text: str, match: re.Match) -> bool:
         """Check if surrounding context suggests NPWP."""
         start = max(0, match.start() - 50)
         end = min(len(text), match.end() + 30)
@@ -250,7 +244,9 @@ def format_npwp(npwp: str) -> str:
     digits = "".join(c for c in npwp if c.isdigit())
 
     if len(digits) == 15:
-        return f"{digits[:2]}.{digits[2:5]}.{digits[5:8]}.{digits[8]}-{digits[9:12]}.{digits[12:15]}"
+        return (
+            f"{digits[:2]}.{digits[2:5]}.{digits[5:8]}.{digits[8]}-{digits[9:12]}.{digits[12:15]}"
+        )
     elif len(digits) == 16:
         return digits  # New format doesn't have standard formatting yet
 

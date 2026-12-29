@@ -77,10 +77,10 @@ class ContextScoringResult:
     def all_evidence(self) -> list[ConfidenceEvidence]:
         """Get all evidence combined."""
         return (
-            self.lexical_evidence +
-            self.structural_evidence +
-            self.spatial_evidence +
-            self.document_evidence
+            self.lexical_evidence
+            + self.structural_evidence
+            + self.spatial_evidence
+            + self.document_evidence
         )
 
 

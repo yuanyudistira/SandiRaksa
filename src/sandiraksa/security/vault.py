@@ -59,9 +59,7 @@ class AADContext:
 
     def to_bytes(self) -> bytes:
         """Serialize AAD context for use in encryption."""
-        return f"{self.project_id}|{self.table}|{self.row_id}|{self.field}".encode(
-            "utf-8"
-        )
+        return f"{self.project_id}|{self.table}|{self.row_id}|{self.field}".encode("utf-8")
 
 
 class ProjectVault:
@@ -197,9 +195,7 @@ class ProjectVault:
         field: str = "",
     ) -> str:
         """Decrypt and decode as UTF-8 string."""
-        return self.decrypt(
-            ciphertext, table=table, row_id=row_id, field=field
-        ).decode("utf-8")
+        return self.decrypt(ciphertext, table=table, row_id=row_id, field=field).decode("utf-8")
 
     def compute_normalized_hmac(self, entity_type: str, normalized_value: str) -> str:
         """
@@ -248,9 +244,7 @@ class VaultManager:
             ProjectVault for the project.
         """
         if project_id not in self._vaults:
-            self._vaults[project_id] = ProjectVault(
-                project_id, self._key_manager
-            )
+            self._vaults[project_id] = ProjectVault(project_id, self._key_manager)
         return self._vaults[project_id]
 
     def close_vault(self, project_id: str) -> None:

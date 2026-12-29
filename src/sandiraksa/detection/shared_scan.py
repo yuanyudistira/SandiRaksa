@@ -23,9 +23,17 @@ from uuid import uuid4
 # Entity types detected in free-text content. This is THE canonical set used by
 # both file scanning and clipboard scanning.
 STRUCTURED_ENTITIES = {
-    "EMAIL_ADDRESS", "PHONE_NUMBER", "CREDIT_CARD",
-    "IP_ADDRESS", "URL", "IBAN_CODE",
-    "ID_NIK", "ID_NPWP", "ID_KK", "ID_PHONE", "ID_BPJS",
+    "EMAIL_ADDRESS",
+    "PHONE_NUMBER",
+    "CREDIT_CARD",
+    "IP_ADDRESS",
+    "URL",
+    "IBAN_CODE",
+    "ID_NIK",
+    "ID_NPWP",
+    "ID_KK",
+    "ID_PHONE",
+    "ID_BPJS",
 }
 
 # Free-text / narrative content additionally looks for names and birth dates.
@@ -130,16 +138,12 @@ def detect(engine, context, text: str) -> list[DetectionMatch]:
         for cm in find_custom_matches(text):
             if is_denied is not None and is_denied(cm.value):
                 continue
-            matches.append(
-                DetectionMatch(cm.label, cm.value, cm.start, cm.end, 0.95)
-            )
+            matches.append(DetectionMatch(cm.label, cm.value, cm.start, cm.end, 0.95))
     except Exception as exc:  # pragma: no cover - optional feature
         # Never fail detection because custom patterns errored.
         import logging
 
-        logging.getLogger(__name__).debug(
-            "custom pattern chain skipped: %s", type(exc).__name__
-        )
+        logging.getLogger(__name__).debug("custom pattern chain skipped: %s", type(exc).__name__)
 
     return matches
 

@@ -73,8 +73,16 @@ class TestDatabase:
                     retention_policy, created_at, updated_at, schema_version
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """,
-                ("test-id", b"encrypted", "standard_pii", 1,
-                 "until_deleted", "2024-01-01", "2024-01-01", 1),
+                (
+                    "test-id",
+                    b"encrypted",
+                    "standard_pii",
+                    1,
+                    "until_deleted",
+                    "2024-01-01",
+                    "2024-01-01",
+                    1,
+                ),
             )
 
         # Should persist after transaction
@@ -94,17 +102,23 @@ class TestDatabase:
                         retention_policy, created_at, updated_at, schema_version
                     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                     """,
-                    ("rollback-id", b"encrypted", "standard_pii", 1,
-                     "until_deleted", "2024-01-01", "2024-01-01", 1),
+                    (
+                        "rollback-id",
+                        b"encrypted",
+                        "standard_pii",
+                        1,
+                        "until_deleted",
+                        "2024-01-01",
+                        "2024-01-01",
+                        1,
+                    ),
                 )
                 raise ValueError("Test error")
         except ValueError:
             pass
 
         # Should not persist after rollback
-        cursor = temp_db.execute(
-            "SELECT * FROM projects WHERE id = ?", ("rollback-id",)
-        )
+        cursor = temp_db.execute("SELECT * FROM projects WHERE id = ?", ("rollback-id",))
         row = cursor.fetchone()
         assert row is None
 
@@ -119,8 +133,16 @@ class TestDatabase:
                     retention_policy, created_at, updated_at, schema_version
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """,
-                ("backup-test", b"encrypted", "standard_pii", 1,
-                 "until_deleted", "2024-01-01", "2024-01-01", 1),
+                (
+                    "backup-test",
+                    b"encrypted",
+                    "standard_pii",
+                    1,
+                    "until_deleted",
+                    "2024-01-01",
+                    "2024-01-01",
+                    1,
+                ),
             )
 
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -129,9 +151,7 @@ class TestDatabase:
 
             # Verify backup
             backup_db = Database(backup_path)
-            cursor = backup_db.execute(
-                "SELECT * FROM projects WHERE id = ?", ("backup-test",)
-            )
+            cursor = backup_db.execute("SELECT * FROM projects WHERE id = ?", ("backup-test",))
             row = cursor.fetchone()
             assert row is not None
             backup_db.close()

@@ -91,7 +91,8 @@ class DocumentLocation:
     def to_dict(self) -> dict[str, Any]:
         """Convert to dictionary for serialization."""
         return {
-            k: v for k, v in {
+            k: v
+            for k, v in {
                 "file_id": self.file_id,
                 "component_type": self.component_type,
                 "start_offset": self.start_offset,
@@ -102,7 +103,8 @@ class DocumentLocation:
                 "slide_number": self.slide_number,
                 "shape_id": self.shape_id,
                 "run_indices": self.run_indices if self.run_indices else None,
-            }.items() if v is not None
+            }.items()
+            if v is not None
         }
 
     @property

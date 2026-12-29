@@ -35,7 +35,7 @@ def _looks_like_date(text: str) -> bool:
 @dataclass
 class DetectedEntity:
     """A detected PII entity in presentation."""
-    
+
     entity_type: str
     value: str
     location: str  # e.g., "slide 1", "notes", "table"
@@ -46,7 +46,7 @@ class DetectedEntity:
 @dataclass
 class PptxProtectionResult:
     """Result of protecting a PPTX file."""
-    
+
     success: bool
     output_path: str | None = None
     error_message: str | None = None
@@ -58,7 +58,7 @@ class PptxProtectionResult:
 @dataclass
 class PptxProtectionProgress:
     """Progress information during protection."""
-    
+
     phase: str = "Initializing"
     entities_found: int = 0
     entities_protected: int = 0
@@ -69,33 +69,33 @@ class PptxProtectionProgress:
 class PptxProtector:
     """
     Protects PPTX files by detecting and replacing PII with tokens.
-    
+
     Features:
     - Scans slides, text frames, tables, notes
     - Auto-detects PII entities using regex patterns
     - Preserves presentation formatting
     - Uses consistent tokenization (same value = same token)
     """
-    
+
     # Regex patterns for common PII types
     PATTERNS = {
-        "EMAIL": r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b',
-        "PHONE_NUMBER": r'\b(?:\+62|62|0)[\s.-]?(?:\d{2,4})[\s.-]?(?:\d{3,4})[\s.-]?(?:\d{3,4})\b',
-        "ID_NIK": r'\b[1-9]\d{15}\b',
-        "ID_NPWP": r'\b\d{2}\.?\d{3}\.?\d{3}\.?\d[-.]?\d{3}\.?\d{3}\b',
+        "EMAIL": r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b",
+        "PHONE_NUMBER": r"\b(?:\+62|62|0)[\s.-]?(?:\d{2,4})[\s.-]?(?:\d{3,4})[\s.-]?(?:\d{3,4})\b",
+        "ID_NIK": r"\b[1-9]\d{15}\b",
+        "ID_NPWP": r"\b\d{2}\.?\d{3}\.?\d{3}\.?\d[-.]?\d{3}\.?\d{3}\b",
         # Credit card: 4 groups of 4 digits with a CONSISTENT separator so
         # NIK-style IDs like "3174-19880214-1001" are not misdetected.
-        "CREDIT_CARD": r'\b\d{4}([\s-]?)\d{4}\1\d{4}\1\d{4}\b',
-        "IP_ADDRESS": r'\b(?:\d{1,3}\.){3}\d{1,3}\b',
-        "DATE": r'\b(?:\d{1,2}[-/]\d{1,2}[-/]\d{2,4}|\d{4}[-/]\d{1,2}[-/]\d{1,2})\b',
+        "CREDIT_CARD": r"\b\d{4}([\s-]?)\d{4}\1\d{4}\1\d{4}\b",
+        "IP_ADDRESS": r"\b(?:\d{1,3}\.){3}\d{1,3}\b",
+        "DATE": r"\b(?:\d{1,2}[-/]\d{1,2}[-/]\d{2,4}|\d{4}[-/]\d{1,2}[-/]\d{1,2})\b",
         "URL": r'https?://[^\s<>"{}|\\^`\[\]]+',
     }
-    
+
     # Context patterns for names
     CONTEXT_PATTERNS = {
-        "PERSON": r'(?:(?:Nama|Name|Pasien|Patient|Dr\.?|Dokter|Bpk\.?|Ibu|Sdr\.?|Sdri\.?)\s*[:\s]\s*)([A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,3})',
+        "PERSON": r"(?:(?:Nama|Name|Pasien|Patient|Dr\.?|Dokter|Bpk\.?|Ibu|Sdr\.?|Sdri\.?)\s*[:\s]\s*)([A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,3})",
     }
-    
+
     def __init__(
         self,
         project_id: str,
@@ -103,7 +103,7 @@ class PptxProtector:
     ) -> None:
         """
         Initialize protector.
-        
+
         Args:
             project_id: Project ID for tokenization context.
             entity_types: List of entity types to detect. If None, detect all.
@@ -111,30 +111,30 @@ class PptxProtector:
         self._project_id = project_id
         self._entity_types = entity_types
         self._tokenizer = TokenizerFactory.get_tokenizer(project_id)
-    
+
     def detect_entities(self, file_path: Path | str) -> list[DetectedEntity]:
         """
         Detect PII entities in a PPTX file.
-        
+
         Args:
             file_path: Path to PPTX file.
-            
+
         Returns:
             List of detected entities.
         """
         from pptx import Presentation
-        
+
         gc_was_enabled = gc.isenabled()
         gc.disable()
-        
+
         try:
             file_path = Path(file_path)
             prs = Presentation(file_path)
             entities = []
-            
+
             for slide_num, slide in enumerate(prs.slides, start=1):
                 location = f"Slide {slide_num}"
-                
+
                 # Scan shapes
                 for shape in slide.shapes:
                     shape_entities = self._scan_shape(shape, location)
@@ -143,17 +143,16 @@ class PptxProtector:
                 # Spatial label pass: match value text frames to nearby labels
                 # (e.g. a "NAMA" label above/left of the value shape).
                 entities.extend(self._detect_by_spatial_labels(slide, location))
-                
+
                 # Scan notes
                 if slide.has_notes_slide:
                     notes_frame = slide.notes_slide.notes_text_frame
                     if notes_frame and notes_frame.text.strip():
                         notes_entities = self._detect_in_text(
-                            notes_frame.text, 
-                            f"Slide {slide_num} notes"
+                            notes_frame.text, f"Slide {slide_num} notes"
                         )
                         entities.extend(notes_entities)
-            
+
             # Global deny-list: drop user-excluded terms (all entity types).
             try:
                 from sandiraksa.detection.deny_list import is_denied
@@ -169,9 +168,9 @@ class PptxProtector:
                 if e.value not in seen:
                     seen.add(e.value)
                     unique_entities.append(e)
-            
+
             return unique_entities
-            
+
         except Exception as e:
             logger.error(f"Error detecting entities in PPTX: {e}")
             return []
@@ -179,7 +178,7 @@ class PptxProtector:
             # GC is kept disabled app-wide (see app.application); do NOT
             # re-enable it here even if it was on when we entered.
             pass
-    
+
     def _detect_by_spatial_labels(self, slide, location: str) -> list[DetectedEntity]:
         """
         Detect PERSON / DATE_OF_BIRTH values by matching them to a nearby
@@ -244,20 +243,22 @@ class PptxProtector:
             if self._entity_types and entity_type not in self._entity_types:
                 continue
 
-            found.append(DetectedEntity(
-                entity_type=entity_type,
-                value=value,
-                location=location,
-                context=f"{lbl['text']}: {value}",
-                confidence=0.9,
-            ))
+            found.append(
+                DetectedEntity(
+                    entity_type=entity_type,
+                    value=value,
+                    location=location,
+                    context=f"{lbl['text']}: {value}",
+                    confidence=0.9,
+                )
+            )
 
         return found
 
     def _scan_shape(self, shape, location: str) -> list[DetectedEntity]:
         """Scan a shape for entities."""
         entities = []
-        
+
         # Text frame
         if shape.has_text_frame:
             for para in shape.text_frame.paragraphs:
@@ -265,7 +266,7 @@ class PptxProtector:
                 if text.strip():
                     para_entities = self._detect_in_text(text, location)
                     entities.extend(para_entities)
-        
+
         # Table - use first row as header context
         if shape.has_table:
             table = shape.table
@@ -280,7 +281,7 @@ class PptxProtector:
                                 cell.text, header, f"{location} table"
                             )
                             entities.extend(cell_entities)
-        
+
         # Group shape - recurse
         if shape.shape_type == 6:  # MSO_SHAPE_TYPE.GROUP
             try:
@@ -289,49 +290,53 @@ class PptxProtector:
                     entities.extend(child_entities)
             except Exception:
                 pass
-        
+
         return entities
-    
+
     def _detect_in_text(self, text: str, location: str) -> list[DetectedEntity]:
         """Detect entities in a text string."""
         entities = []
-        
+
         # Apply standard patterns
         for entity_type, pattern in self.PATTERNS.items():
             if self._entity_types and entity_type not in self._entity_types:
                 continue
-            
+
             for match in re.finditer(pattern, text, re.IGNORECASE):
                 value = match.group(0)
                 # Get context (surrounding 30 chars)
                 start = max(0, match.start() - 30)
                 end = min(len(text), match.end() + 30)
                 context = text[start:end]
-                
-                entities.append(DetectedEntity(
-                    entity_type=entity_type,
-                    value=value,
-                    location=location,
-                    context=f"...{context}...",
-                ))
-        
+
+                entities.append(
+                    DetectedEntity(
+                        entity_type=entity_type,
+                        value=value,
+                        location=location,
+                        context=f"...{context}...",
+                    )
+                )
+
         # Apply context patterns (for names)
         for entity_type, pattern in self.CONTEXT_PATTERNS.items():
             if self._entity_types and entity_type not in self._entity_types:
                 continue
-            
+
             for match in re.finditer(pattern, text, re.IGNORECASE):
                 value = match.group(1)  # Capture group
                 start = max(0, match.start() - 20)
                 end = min(len(text), match.end() + 20)
                 context = text[start:end]
-                
-                entities.append(DetectedEntity(
-                    entity_type=entity_type,
-                    value=value,
-                    location=location,
-                    context=f"...{context}...",
-                ))
+
+                entities.append(
+                    DetectedEntity(
+                        entity_type=entity_type,
+                        value=value,
+                        location=location,
+                        context=f"...{context}...",
+                    )
+                )
 
         # Context-aware recognizers for names and birth dates
         entities.extend(self._detect_context_aware(text, location))
@@ -348,13 +353,15 @@ class PptxProtector:
             from sandiraksa.detection.custom_patterns import find_custom_matches
 
             for m in find_custom_matches(text):
-                found.append(DetectedEntity(
-                    entity_type=m.label,
-                    value=m.value,
-                    location=location,
-                    context=text[:60],
-                    confidence=0.95,
-                ))
+                found.append(
+                    DetectedEntity(
+                        entity_type=m.label,
+                        value=m.value,
+                        location=location,
+                        context=text[:60],
+                        confidence=0.95,
+                    )
+                )
         except Exception as e:
             logger.warning(f"Custom pattern detection failed: {e}")
         return found
@@ -383,13 +390,15 @@ class PptxProtector:
 
             for rec in recognizers:
                 for r in rec.analyze(text, rec.supported_entities):
-                    found.append(DetectedEntity(
-                        entity_type=r.entity_type,
-                        value=r.text,
-                        location=location,
-                        context=text[:60],
-                        confidence=r.score,
-                    ))
+                    found.append(
+                        DetectedEntity(
+                            entity_type=r.entity_type,
+                            value=r.text,
+                            location=location,
+                            context=text[:60],
+                            confidence=r.score,
+                        )
+                    )
         except Exception as e:
             logger.warning(f"Context-aware detection failed: {e}")
         return found
@@ -410,16 +419,18 @@ class PptxProtector:
                 return []
             if entity_type == "DATE_OF_BIRTH" and not _looks_like_date(text):
                 return []
-            return [DetectedEntity(
-                entity_type=entity_type,
-                value=text,
-                location=location,
-                context=f"{header}: {text}",
-                confidence=0.9,
-            )]
+            return [
+                DetectedEntity(
+                    entity_type=entity_type,
+                    value=text,
+                    location=location,
+                    context=f"{header}: {text}",
+                    confidence=0.9,
+                )
+            ]
 
         return self._detect_in_text(text, location)
-    
+
     def protect_file(
         self,
         input_path: Path | str,
@@ -429,34 +440,34 @@ class PptxProtector:
     ) -> PptxProtectionResult:
         """
         Protect a PPTX file by replacing detected entities with tokens.
-        
+
         Args:
             input_path: Path to input PPTX file.
             output_path: Path for protected output file.
             entities_to_protect: Specific entities to protect. If None, detect all.
             progress_callback: Optional callback for progress updates.
-            
+
         Returns:
             PptxProtectionResult with status and statistics.
         """
         from pptx import Presentation
-        
+
         gc_was_enabled = gc.isenabled()
         gc.disable()
-        
+
         input_path = Path(input_path)
         output_path = Path(output_path)
         start_time = datetime.now()
         progress = PptxProtectionProgress()
-        
+
         entities_protected = 0
         slides_processed = 0
-        
+
         try:
             # Detect entities if not provided
             if entities_to_protect is None:
                 entities_to_protect = self.detect_entities(input_path)
-            
+
             if not entities_to_protect:
                 return PptxProtectionResult(
                     success=True,
@@ -464,59 +475,59 @@ class PptxProtector:
                     entities_protected=0,
                     error_message="Tidak ada data sensitif ditemukan",
                 )
-            
+
             # Build value -> token map
             value_to_token = {}
             for entity in entities_to_protect:
                 if entity.value not in value_to_token:
                     token = self._tokenizer.get_or_create_token(entity.entity_type, entity.value)
                     value_to_token[entity.value] = token
-            
+
             # Load presentation
             progress.phase = "Loading presentation"
             if progress_callback:
                 progress_callback(progress)
-            
+
             prs = Presentation(input_path)
             progress.total_slides = len(prs.slides)
-            
+
             # Process slides
             progress.phase = "Processing slides"
             for slide_num, slide in enumerate(prs.slides, start=1):
                 progress.current_slide = slide_num
                 if progress_callback:
                     progress_callback(progress)
-                
+
                 # Process shapes
                 for shape in slide.shapes:
                     count = self._replace_in_shape(shape, value_to_token)
                     entities_protected += count
-                
+
                 # Process notes
                 if slide.has_notes_slide:
                     notes_frame = slide.notes_slide.notes_text_frame
                     if notes_frame:
                         count = self._replace_in_text_frame(notes_frame, value_to_token)
                         entities_protected += count
-                
+
                 slides_processed += 1
                 progress.entities_protected = entities_protected
-            
+
             # Save presentation
             progress.phase = "Saving presentation"
             if progress_callback:
                 progress_callback(progress)
-            
+
             output_path.parent.mkdir(parents=True, exist_ok=True)
             prs.save(output_path)
-            
+
             duration = (datetime.now() - start_time).total_seconds()
-            
+
             logger.info(
                 f"PPTX protection complete: {entities_protected} entities protected "
                 f"in {duration:.2f}s"
             )
-            
+
             return PptxProtectionResult(
                 success=True,
                 output_path=str(output_path),
@@ -524,7 +535,7 @@ class PptxProtector:
                 slides_processed=slides_processed,
                 duration_seconds=duration,
             )
-            
+
         except Exception as e:
             logger.error(f"PPTX protection failed: {e}", exc_info=True)
             return PptxProtectionResult(
@@ -535,15 +546,15 @@ class PptxProtector:
             # GC is kept disabled app-wide (see app.application); do NOT
             # re-enable it here even if it was on when we entered.
             pass
-    
+
     def _replace_in_shape(self, shape, value_to_token: dict[str, str]) -> int:
         """Replace values in a shape. Returns count of replacements."""
         count = 0
-        
+
         # Text frame
         if shape.has_text_frame:
             count += self._replace_in_text_frame(shape.text_frame, value_to_token)
-        
+
         # Table
         if shape.has_table:
             table = shape.table
@@ -551,7 +562,7 @@ class PptxProtector:
                 for cell in row.cells:
                     if cell.text_frame:
                         count += self._replace_in_text_frame(cell.text_frame, value_to_token)
-        
+
         # Group shape - recurse
         if shape.shape_type == 6:  # MSO_SHAPE_TYPE.GROUP
             try:
@@ -559,26 +570,26 @@ class PptxProtector:
                     count += self._replace_in_shape(child_shape, value_to_token)
             except Exception:
                 pass
-        
+
         return count
-    
+
     def _replace_in_text_frame(self, text_frame, value_to_token: dict[str, str]) -> int:
         """Replace values in a text frame while preserving formatting."""
         count = 0
-        
+
         for para in text_frame.paragraphs:
             for run in para.runs:
                 text = run.text
                 if not text:
                     continue
-                
+
                 new_text = text
                 for value, token in value_to_token.items():
                     if value in new_text:
                         new_text = new_text.replace(value, token)
                         count += text.count(value)
-                
+
                 if new_text != text:
                     run.text = new_text
-        
+
         return count

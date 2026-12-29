@@ -85,16 +85,13 @@ class XlsxDocumentAdapter(BaseDocumentAdapter):
             self._workbook = load_workbook(
                 self._path,
                 read_only=False,  # Need write access for modifications
-                data_only=True,   # Get values instead of formulas
+                data_only=True,  # Get values instead of formulas
             )
             self._loaded = True
-            logger.debug(
-                f"Loaded XLSX: {len(self._workbook.sheetnames)} sheets"
-            )
+            logger.debug(f"Loaded XLSX: {len(self._workbook.sheetnames)} sheets")
         except ImportError:
             raise ImportError(
-                "openpyxl required for XLSX support. "
-                "Install with: pip install openpyxl"
+                "openpyxl required for XLSX support. Install with: pip install openpyxl"
             )
 
     def _get_sheet_headers(self, sheet: "Worksheet") -> list[str]:
@@ -267,10 +264,7 @@ class XlsxDocumentAdapter(BaseDocumentAdapter):
                 for row_idx, row in enumerate(sheet.iter_rows(), start=1):
                     if first_row:
                         # Extract headers
-                        headers = [
-                            str(cell.value) if cell.value else ""
-                            for cell in row
-                        ]
+                        headers = [str(cell.value) if cell.value else "" for cell in row]
                         first_row = False
                         continue
 
@@ -305,13 +299,10 @@ class XlsxDocumentAdapter(BaseDocumentAdapter):
 
         except ImportError:
             raise ImportError(
-                "openpyxl required for XLSX support. "
-                "Install with: pip install openpyxl"
+                "openpyxl required for XLSX support. Install with: pip install openpyxl"
             )
 
-    def apply_replacements(
-        self, replacements: list[Replacement]
-    ) -> ProtectionResult:
+    def apply_replacements(self, replacements: list[Replacement]) -> ProtectionResult:
         """
         Apply replacements to the XLSX file.
 
@@ -335,9 +326,7 @@ class XlsxDocumentAdapter(BaseDocumentAdapter):
         for repl in replacements:
             loc = repl.location
             sheet = loc.sheet or self._workbook.sheetnames[0]
-            cell = loc.cell or _get_cell_address(
-                (loc.row or 0) + 1, (loc.column or 0) + 1
-            )
+            cell = loc.cell or _get_cell_address((loc.row or 0) + 1, (loc.column or 0) + 1)
             key = (sheet, cell)
             if key not in cell_replacements:
                 cell_replacements[key] = []
@@ -362,17 +351,14 @@ class XlsxDocumentAdapter(BaseDocumentAdapter):
             sorted_repls = sorted(repls, key=lambda r: r.start, reverse=True)
 
             for repl in sorted_repls:
-                cell_value = (
-                    cell_value[: repl.start]
-                    + repl.new_text
-                    + cell_value[repl.end:]
-                )
+                cell_value = cell_value[: repl.start] + repl.new_text + cell_value[repl.end :]
 
             cell.value = cell_value
             modified_count += 1
 
         # Save to bytes
         from io import BytesIO
+
         output = BytesIO()
         self._workbook.save(output)
 

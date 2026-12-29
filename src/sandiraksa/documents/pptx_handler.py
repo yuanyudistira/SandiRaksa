@@ -74,7 +74,7 @@ class ShapeInfo:
     text: str
     has_text_frame: bool = True
     paragraph_count: int = 0
-    
+
     # Position
     left: int = 0
     top: int = 0
@@ -237,11 +237,12 @@ class PPTXReader:
                 if shape.has_table:
                     table_count += 1
                     has_tables = True
-                
+
                 # Get title
                 if shape.is_placeholder:
                     if hasattr(shape, "placeholder_format"):
                         from pptx.enum.shapes import PP_PLACEHOLDER
+
                         if shape.placeholder_format.type == PP_PLACEHOLDER.TITLE:
                             if shape.has_text_frame:
                                 title = shape.text_frame.text
@@ -490,8 +491,7 @@ class PPTXWriter:
         if self._presentation is not None:
             self._presentation.save(self._output_path)
             logger.info(
-                f"Saved presentation: {self._output_path} "
-                f"({self._modifications} modifications)"
+                f"Saved presentation: {self._output_path} ({self._modifications} modifications)"
             )
 
     @property

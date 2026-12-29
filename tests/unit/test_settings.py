@@ -36,10 +36,7 @@ class TestProductConfig:
 
     def test_custom_values(self):
         """ProductConfig should accept custom values."""
-        config = ProductConfig(
-            name="CustomApp",
-            company="Custom Company"
-        )
+        config = ProductConfig(name="CustomApp", company="Custom Company")
         assert config.name == "CustomApp"
         assert config.company == "Custom Company"
 
@@ -89,10 +86,7 @@ class TestLimitsConfig:
 
     def test_valid_custom_limits(self):
         """Custom limits within bounds should work."""
-        config = LimitsConfig(
-            max_file_size_bytes=50000000,
-            max_projects=500
-        )
+        config = LimitsConfig(max_file_size_bytes=50000000, max_projects=500)
         assert config.max_file_size_bytes == 50000000
 
 
@@ -136,13 +130,13 @@ class TestUserSettings:
     def test_add_recent_project(self):
         """Adding recent project should maintain order and limit."""
         settings = UserSettings(max_recent_projects=3)
-        
+
         settings.add_recent_project("proj1")
         settings.add_recent_project("proj2")
         settings.add_recent_project("proj3")
-        
+
         assert settings.recent_projects == ["proj3", "proj2", "proj1"]
-        
+
         settings.add_recent_project("proj4")
         assert settings.recent_projects == ["proj4", "proj3", "proj2"]
         assert "proj1" not in settings.recent_projects
@@ -153,7 +147,7 @@ class TestUserSettings:
         settings.add_recent_project("proj1")
         settings.add_recent_project("proj2")
         settings.add_recent_project("proj1")
-        
+
         assert settings.recent_projects[0] == "proj1"
         assert settings.recent_projects.count("proj1") == 1
 
@@ -186,9 +180,7 @@ company = "Test Company"
 [defaults]
 language = "en-US"
 """
-        with tempfile.NamedTemporaryFile(
-            mode="w", suffix=".toml", delete=False
-        ) as f:
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".toml", delete=False) as f:
             f.write(toml_content)
             temp_path = Path(f.name)
 
@@ -233,45 +225,44 @@ class TestSettingsManager:
 
             manager = SettingsManager(MockPaths())
             settings = manager.load()
-            
+
             assert settings.language == Language.INDONESIAN
 
     def test_save_and_load(self):
         """Should save and load settings correctly."""
         with tempfile.TemporaryDirectory() as tmpdir:
+
             class MockPaths:
                 settings_path = Path(tmpdir) / "settings.json"
 
             manager = SettingsManager(MockPaths())
-            
+
             # Save custom settings
-            custom_settings = UserSettings(
-                language=Language.ENGLISH,
-                theme="dark"
-            )
+            custom_settings = UserSettings(language=Language.ENGLISH, theme="dark")
             manager.save(custom_settings)
-            
+
             # Verify file exists
             assert MockPaths.settings_path.exists()
-            
+
             # Load and verify
             manager2 = SettingsManager(MockPaths())
             loaded = manager2.load()
-            
+
             assert loaded.language == Language.ENGLISH
             assert loaded.theme == "dark"
 
     def test_update_settings(self):
         """Should update specific settings."""
         with tempfile.TemporaryDirectory() as tmpdir:
+
             class MockPaths:
                 settings_path = Path(tmpdir) / "settings.json"
 
             manager = SettingsManager(MockPaths())
-            
+
             # Update specific fields
             updated = manager.update(language=Language.ENGLISH, theme="light")
-            
+
             assert updated.language == Language.ENGLISH
             assert updated.theme == "light"
             assert updated.default_reversible_mode is True  # Unchanged

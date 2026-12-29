@@ -356,9 +356,7 @@ class Database:
                 try:
                     migration_fn()
                 except Exception as e:
-                    raise MigrationError(
-                        f"Migration to v{version} failed: {e}"
-                    ) from e
+                    raise MigrationError(f"Migration to v{version} failed: {e}") from e
 
     def vacuum(self) -> None:
         """Run VACUUM to optimize database."""

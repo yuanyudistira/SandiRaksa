@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING
 
 logger = logging.getLogger(__name__)
 
+
 # Fix for PyInstaller --noconsole mode: sys.stdout/stderr may be None.
 #
 # This MUST run before importing any module that uses logging or faulthandler.
@@ -58,7 +59,7 @@ if TYPE_CHECKING:
     from collections.abc import Sequence
 
 # Enable faulthandler for better crash debugging (only if stderr is real)
-if hasattr(sys.stderr, 'fileno'):
+if hasattr(sys.stderr, "fileno"):
     try:
         faulthandler.enable()
     except (AttributeError, io.UnsupportedOperation):
@@ -118,9 +119,7 @@ class SandiRaksaApp:
         try:
             import ctypes
 
-            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(
-                "SandiRaksa.App"
-            )
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("SandiRaksa.App")
         except Exception as e:
             logger.warning(f"Could not set AppUserModelID: {e}")
 
@@ -166,9 +165,7 @@ class SandiRaksaApp:
                 return
             # Cap very large splash images to a sensible on-screen size.
             if pixmap.width() > 700:
-                pixmap = pixmap.scaledToWidth(
-                    700, Qt.TransformationMode.SmoothTransformation
-                )
+                pixmap = pixmap.scaledToWidth(700, Qt.TransformationMode.SmoothTransformation)
             self._splash = QSplashScreen(pixmap, Qt.WindowType.WindowStaysOnTopHint)
             self._splash.show()
             if self._app is not None:
@@ -227,11 +224,12 @@ class SandiRaksaApp:
             self._splash = None
 
         result = self._app.exec()
-        
+
         # Hard-exit to sidestep occasional PySide6/Qt teardown crashes on
         # Windows during interpreter shutdown (general safeguard, unrelated to
         # the scan-thread fix).
         import sys
+
         sys.exit(result)
 
     def quit(self) -> None:

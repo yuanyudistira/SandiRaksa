@@ -26,72 +26,266 @@ import re
 
 # Common Indonesian document terms that get misdetected as PERSON.
 # Stored lowercase for case-insensitive matching.
-COMMON_NON_NAME_TERMS: frozenset[str] = frozenset({
-    # Gender / demographics
-    "perempuan", "laki-laki", "laki laki", "pria", "wanita",
-    "jenis kelamin", "gender", "usia", "umur",
-    # Form / record labels
-    "penjamin", "kunjungan", "keluhan", "terapi", "diagnosis", "diagnosa",
-    "tanda", "tanda vital", "emr", "nik", "nik mock", "npwp", "kk",
-    "no ktp", "nomor", "alamat", "alamat mock", "kontak", "email",
-    "telepon", "telp", "hp", "penanggung", "pasien", "karyawan",
-    "nama", "nama mock", "nama pasien", "nama lengkap",
-    "tempat lahir", "tanggal lahir", "tgl lahir", "lahir",
-    "encounter", "provinsi", "kota", "kabupaten", "kecamatan", "kelurahan",
-    "pekerjaan", "jabatan", "departemen", "divisi", "unit",
-    # Medical terms
-    "demam", "batuk", "pilek", "nyeri", "sesak", "mual", "muntah",
-    "hipertensi", "diabetes", "dispepsia", "asma", "dermatitis",
-    "ispa", "kontrol", "gula darah", "tekanan darah", "suhu", "ruam",
-    "rawat inap", "rawat jalan", "poli", "poliklinik", "igd", "ugd",
-    "resep", "obat", "dosis", "rujukan", "anamnesis", "vital",
-    "kulit", "gatal", "napas", "darah", "ulu", "hati", "punggung",
-    "kepala", "perut", "dada", "kaki", "tangan", "mata", "telinga",
-    # Insurance / admin
-    "bpjs", "bpjs kesehatan", "asuransi", "asuransi swasta",
-    "asuransi perusahaan", "corporate guarantee", "pribadi", "mandiri",
-    # Document classification
-    "sangat rahasia", "rahasia", "mockup", "klasifikasi", "peringatan",
-    "confidential", "internal", "public",
-    # Date/time words
-    "januari", "februari", "maret", "april", "mei", "juni", "juli",
-    "agustus", "september", "oktober", "november", "desember",
-    "senin", "selasa", "rabu", "kamis", "jumat", "sabtu", "minggu",
-    # Common status words
-    "aktif", "nonaktif", "tidak", "spesifik", "esensial", "fungsional",
-    "ringan", "sedang", "berat", "normal", "abnormal",
-    # Conjunctions / stopwords
-    "dan", "atau", "dengan", "yang", "untuk", "dari", "pada", "di", "ke",
-    # Generic document words
-    "catatan", "bukan", "data", "identitas", "medis", "file", "ini",
-    "sintetis", "nyata", "semua", "contoh", "dokumen", "simulasi",
-    "informasi", "keperluan", "demo", "pengujian",
-})
+COMMON_NON_NAME_TERMS: frozenset[str] = frozenset(
+    {
+        # Gender / demographics
+        "perempuan",
+        "laki-laki",
+        "laki laki",
+        "pria",
+        "wanita",
+        "jenis kelamin",
+        "gender",
+        "usia",
+        "umur",
+        # Form / record labels
+        "penjamin",
+        "kunjungan",
+        "keluhan",
+        "terapi",
+        "diagnosis",
+        "diagnosa",
+        "tanda",
+        "tanda vital",
+        "emr",
+        "nik",
+        "nik mock",
+        "npwp",
+        "kk",
+        "no ktp",
+        "nomor",
+        "alamat",
+        "alamat mock",
+        "kontak",
+        "email",
+        "telepon",
+        "telp",
+        "hp",
+        "penanggung",
+        "pasien",
+        "karyawan",
+        "nama",
+        "nama mock",
+        "nama pasien",
+        "nama lengkap",
+        "tempat lahir",
+        "tanggal lahir",
+        "tgl lahir",
+        "lahir",
+        "encounter",
+        "provinsi",
+        "kota",
+        "kabupaten",
+        "kecamatan",
+        "kelurahan",
+        "pekerjaan",
+        "jabatan",
+        "departemen",
+        "divisi",
+        "unit",
+        # Medical terms
+        "demam",
+        "batuk",
+        "pilek",
+        "nyeri",
+        "sesak",
+        "mual",
+        "muntah",
+        "hipertensi",
+        "diabetes",
+        "dispepsia",
+        "asma",
+        "dermatitis",
+        "ispa",
+        "kontrol",
+        "gula darah",
+        "tekanan darah",
+        "suhu",
+        "ruam",
+        "rawat inap",
+        "rawat jalan",
+        "poli",
+        "poliklinik",
+        "igd",
+        "ugd",
+        "resep",
+        "obat",
+        "dosis",
+        "rujukan",
+        "anamnesis",
+        "vital",
+        "kulit",
+        "gatal",
+        "napas",
+        "darah",
+        "ulu",
+        "hati",
+        "punggung",
+        "kepala",
+        "perut",
+        "dada",
+        "kaki",
+        "tangan",
+        "mata",
+        "telinga",
+        # Insurance / admin
+        "bpjs",
+        "bpjs kesehatan",
+        "asuransi",
+        "asuransi swasta",
+        "asuransi perusahaan",
+        "corporate guarantee",
+        "pribadi",
+        "mandiri",
+        # Document classification
+        "sangat rahasia",
+        "rahasia",
+        "mockup",
+        "klasifikasi",
+        "peringatan",
+        "confidential",
+        "internal",
+        "public",
+        # Date/time words
+        "januari",
+        "februari",
+        "maret",
+        "april",
+        "mei",
+        "juni",
+        "juli",
+        "agustus",
+        "september",
+        "oktober",
+        "november",
+        "desember",
+        "senin",
+        "selasa",
+        "rabu",
+        "kamis",
+        "jumat",
+        "sabtu",
+        "minggu",
+        # Common status words
+        "aktif",
+        "nonaktif",
+        "tidak",
+        "spesifik",
+        "esensial",
+        "fungsional",
+        "ringan",
+        "sedang",
+        "berat",
+        "normal",
+        "abnormal",
+        # Conjunctions / stopwords
+        "dan",
+        "atau",
+        "dengan",
+        "yang",
+        "untuk",
+        "dari",
+        "pada",
+        "di",
+        "ke",
+        # Generic document words
+        "catatan",
+        "bukan",
+        "data",
+        "identitas",
+        "medis",
+        "file",
+        "ini",
+        "sintetis",
+        "nyata",
+        "semua",
+        "contoh",
+        "dokumen",
+        "simulasi",
+        "informasi",
+        "keperluan",
+        "demo",
+        "pengujian",
+    }
+)
 
 
 # Tokens that, if present, strongly indicate this is NOT a person name.
-_LABEL_FRAGMENTS: frozenset[str] = frozenset({
-    "mock", "emr", "nik", "npwp", "id", "no", "nomor",
-})
+_LABEL_FRAGMENTS: frozenset[str] = frozenset(
+    {
+        "mock",
+        "emr",
+        "nik",
+        "npwp",
+        "id",
+        "no",
+        "nomor",
+    }
+)
 
 
 # Strong clinical / action / document terms. If ANY of these appears in a
 # candidate PERSON phrase, it is not a name (NLP over-extends into clauses like
 # "Demam Berdarah", "alergi penisilin", "Jangan berikan amoxicillin").
-_STRONG_NON_NAME_TERMS: frozenset[str] = frozenset({
-    # Diseases / symptoms / clinical
-    "demam", "berdarah", "batuk", "pilek", "nyeri", "sesak", "mual", "muntah",
-    "hipertensi", "diabetes", "dispepsia", "asma", "dermatitis", "ispa",
-    "alergi", "penisilin", "amoxicillin", "amoksisilin", "paracetamol",
-    "metformin", "amlodipine", "obat", "resep", "dosis", "diagnosis",
-    "diagnosa", "gula", "darah", "ruam", "gatal", "endoskopi", "terapi",
-    "penicillin", "antibiotik", "infeksi", "radang", "tumor", "kanker",
-    # Action / imperative words NLP glues on
-    "jangan", "berikan", "menunjukkan", "mengeluh", "kontrol", "isolasi",
-    "rujukan", "rawat", "periksa", "cek",
-    # Generic
-    "penjamin", "asuransi", "mandiri", "inhealth",
-})
+_STRONG_NON_NAME_TERMS: frozenset[str] = frozenset(
+    {
+        # Diseases / symptoms / clinical
+        "demam",
+        "berdarah",
+        "batuk",
+        "pilek",
+        "nyeri",
+        "sesak",
+        "mual",
+        "muntah",
+        "hipertensi",
+        "diabetes",
+        "dispepsia",
+        "asma",
+        "dermatitis",
+        "ispa",
+        "alergi",
+        "penisilin",
+        "amoxicillin",
+        "amoksisilin",
+        "paracetamol",
+        "metformin",
+        "amlodipine",
+        "obat",
+        "resep",
+        "dosis",
+        "diagnosis",
+        "diagnosa",
+        "gula",
+        "darah",
+        "ruam",
+        "gatal",
+        "endoskopi",
+        "terapi",
+        "penicillin",
+        "antibiotik",
+        "infeksi",
+        "radang",
+        "tumor",
+        "kanker",
+        # Action / imperative words NLP glues on
+        "jangan",
+        "berikan",
+        "menunjukkan",
+        "mengeluh",
+        "kontrol",
+        "isolasi",
+        "rujukan",
+        "rawat",
+        "periksa",
+        "cek",
+        # Generic
+        "penjamin",
+        "asuransi",
+        "mandiri",
+        "inhealth",
+    }
+)
 
 
 # A detection containing any of these characters is not a clean person name.
@@ -99,12 +293,37 @@ _INVALID_CHARS: re.Pattern = re.compile(r"[0-9|:=/\\@#\[\](){}<>]")
 
 # Address / place indicator tokens. A capitalized phrase containing these is
 # almost certainly a place name, not a person.
-_PLACE_TOKENS: frozenset[str] = frozenset({
-    "no", "no.", "jl", "jl.", "jalan", "gang", "gg", "blok", "rt", "rw",
-    "kecamatan", "kelurahan", "desa", "kota", "kabupaten", "kab",
-    "baru", "lama", "timur", "barat", "utara", "selatan", "tengah",
-    "raya", "dalam", "atas", "bawah",
-})
+_PLACE_TOKENS: frozenset[str] = frozenset(
+    {
+        "no",
+        "no.",
+        "jl",
+        "jl.",
+        "jalan",
+        "gang",
+        "gg",
+        "blok",
+        "rt",
+        "rw",
+        "kecamatan",
+        "kelurahan",
+        "desa",
+        "kota",
+        "kabupaten",
+        "kab",
+        "baru",
+        "lama",
+        "timur",
+        "barat",
+        "utara",
+        "selatan",
+        "tengah",
+        "raya",
+        "dalam",
+        "atas",
+        "bawah",
+    }
+)
 
 
 def _normalize(text: str) -> str:
@@ -191,7 +410,13 @@ def is_false_positive_person(text: str) -> bool:
 
 # Labels that indicate the following text is an address/place, not a person.
 _ADDRESS_LABELS: tuple[str, ...] = (
-    "alamat", "address", "domisili", "jl.", "jalan", "kota", "kecamatan",
+    "alamat",
+    "address",
+    "domisili",
+    "jl.",
+    "jalan",
+    "kota",
+    "kecamatan",
     "kelurahan",
 )
 
@@ -200,17 +425,40 @@ def _preceded_by_address_label(full_text: str, start: int, window: int = 40) -> 
     """Check if the detection at `start` is shortly preceded by an address label."""
     if not full_text or start <= 0:
         return False
-    preceding = full_text[max(0, start - window):start].lower()
+    preceding = full_text[max(0, start - window) : start].lower()
     return any(label in preceding for label in _ADDRESS_LABELS)
 
 
 # Leading words that NLP often glues onto a name (labels/verbs) but which are
 # not part of the name itself.
-_LEADING_NOISE_TOKENS: frozenset[str] = frozenset({
-    "pasien", "dokter", "dr", "nama", "cek", "lab", "kontrol", "penjamin",
-    "pengirim", "penerima", "kepada", "dari", "pic", "an", "atas", "kepada",
-    "perawat", "bapak", "bpk", "ibu", "sdr", "sdri", "tn", "ny",
-})
+_LEADING_NOISE_TOKENS: frozenset[str] = frozenset(
+    {
+        "pasien",
+        "dokter",
+        "dr",
+        "nama",
+        "cek",
+        "lab",
+        "kontrol",
+        "penjamin",
+        "pengirim",
+        "penerima",
+        "kepada",
+        "dari",
+        "pic",
+        "an",
+        "atas",
+        "kepada",
+        "perawat",
+        "bapak",
+        "bpk",
+        "ibu",
+        "sdr",
+        "sdri",
+        "tn",
+        "ny",
+    }
+)
 
 
 def trim_person_span(text: str, start: int, end: int) -> tuple[str, int, int] | None:

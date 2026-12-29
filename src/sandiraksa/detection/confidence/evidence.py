@@ -237,13 +237,15 @@ class EvidenceBuilder:
         weight: float = 0.5,
     ) -> "EvidenceBuilder":
         """Add pattern match evidence."""
-        return self.add_evidence(Evidence(
-            evidence_type=EvidenceType.PATTERN_MATCH,
-            description=description or f"Matched {pattern_name} pattern",
-            weight=weight,
-            source="regex",
-            details={"pattern": pattern_name},
-        ))
+        return self.add_evidence(
+            Evidence(
+                evidence_type=EvidenceType.PATTERN_MATCH,
+                description=description or f"Matched {pattern_name} pattern",
+                weight=weight,
+                source="regex",
+                details={"pattern": pattern_name},
+            )
+        )
 
     def add_structural_validation(
         self,
@@ -258,13 +260,15 @@ class EvidenceBuilder:
             "region": EvidenceType.REGION_VALID,
         }.get(validation_type, EvidenceType.STRUCTURAL_VALIDATION)
 
-        return self.add_evidence(Evidence(
-            evidence_type=evidence_type,
-            description=description,
-            weight=weight,
-            source="validator",
-            details={"validation_type": validation_type},
-        ))
+        return self.add_evidence(
+            Evidence(
+                evidence_type=evidence_type,
+                description=description,
+                weight=weight,
+                source="validator",
+                details={"validation_type": validation_type},
+            )
+        )
 
     def add_ner_detection(
         self,
@@ -274,16 +278,18 @@ class EvidenceBuilder:
         weight: float = 0.5,
     ) -> "EvidenceBuilder":
         """Add NER detection evidence."""
-        return self.add_evidence(Evidence(
-            evidence_type=EvidenceType.NER_DETECTION,
-            description=f"Detected as {entity_type} by NER model",
-            weight=weight,
-            source=model_name,
-            details={
-                "entity_type": entity_type,
-                "model_score": model_score,
-            },
-        ))
+        return self.add_evidence(
+            Evidence(
+                evidence_type=EvidenceType.NER_DETECTION,
+                description=f"Detected as {entity_type} by NER model",
+                weight=weight,
+                source=model_name,
+                details={
+                    "entity_type": entity_type,
+                    "model_score": model_score,
+                },
+            )
+        )
 
     def add_custom_term(
         self,
@@ -291,13 +297,15 @@ class EvidenceBuilder:
         weight: float = 0.9,
     ) -> "EvidenceBuilder":
         """Add custom term evidence."""
-        return self.add_evidence(Evidence(
-            evidence_type=EvidenceType.CUSTOM_TERM,
-            description=f"Matched custom protected term",
-            weight=weight,
-            source="custom_terms",
-            details={"term": term},
-        ))
+        return self.add_evidence(
+            Evidence(
+                evidence_type=EvidenceType.CUSTOM_TERM,
+                description=f"Matched custom protected term",
+                weight=weight,
+                source="custom_terms",
+                details={"term": term},
+            )
+        )
 
     def add_context_positive(
         self,
@@ -306,13 +314,15 @@ class EvidenceBuilder:
         weight: float = 0.3,
     ) -> "EvidenceBuilder":
         """Add positive context evidence."""
-        return self.add_evidence(Evidence(
-            evidence_type=EvidenceType.CONTEXT_POSITIVE,
-            description=description,
-            weight=weight,
-            source="context",
-            details={"keyword": keyword} if keyword else {},
-        ))
+        return self.add_evidence(
+            Evidence(
+                evidence_type=EvidenceType.CONTEXT_POSITIVE,
+                description=description,
+                weight=weight,
+                source="context",
+                details={"keyword": keyword} if keyword else {},
+            )
+        )
 
     def add_context_negative(
         self,
@@ -321,13 +331,15 @@ class EvidenceBuilder:
         weight: float = -0.3,
     ) -> "EvidenceBuilder":
         """Add negative context evidence."""
-        return self.add_evidence(Evidence(
-            evidence_type=EvidenceType.CONTEXT_NEGATIVE,
-            description=description,
-            weight=weight,
-            source="context",
-            details={"keyword": keyword} if keyword else {},
-        ))
+        return self.add_evidence(
+            Evidence(
+                evidence_type=EvidenceType.CONTEXT_NEGATIVE,
+                description=description,
+                weight=weight,
+                source="context",
+                details={"keyword": keyword} if keyword else {},
+            )
+        )
 
     def add_location_context(
         self,
@@ -336,16 +348,18 @@ class EvidenceBuilder:
         weight: float = 0.4,
     ) -> "EvidenceBuilder":
         """Add location context evidence."""
-        return self.add_evidence(Evidence(
-            evidence_type=EvidenceType.LOCATION_CONTEXT,
-            description=f"Found in {location_type}: {location_value}",
-            weight=weight,
-            source="location",
-            details={
-                "location_type": location_type,
-                "location_value": location_value,
-            },
-        ))
+        return self.add_evidence(
+            Evidence(
+                evidence_type=EvidenceType.LOCATION_CONTEXT,
+                description=f"Found in {location_type}: {location_value}",
+                weight=weight,
+                source="location",
+                details={
+                    "location_type": location_type,
+                    "location_value": location_value,
+                },
+            )
+        )
 
     def add_document_type(
         self,
@@ -360,16 +374,18 @@ class EvidenceBuilder:
             description = f"Unusual for {document_type} document"
             weight = -abs(weight) * 0.5  # Mild negative
 
-        return self.add_evidence(Evidence(
-            evidence_type=EvidenceType.DOCUMENT_TYPE,
-            description=description,
-            weight=weight,
-            source="document",
-            details={
-                "document_type": document_type,
-                "expected": expected_entity,
-            },
-        ))
+        return self.add_evidence(
+            Evidence(
+                evidence_type=EvidenceType.DOCUMENT_TYPE,
+                description=description,
+                weight=weight,
+                source="document",
+                details={
+                    "document_type": document_type,
+                    "expected": expected_entity,
+                },
+            )
+        )
 
     def add_exclusion(
         self,
@@ -383,13 +399,15 @@ class EvidenceBuilder:
             "false_positive": EvidenceType.KNOWN_FALSE_POSITIVE,
         }.get(exclusion_type, EvidenceType.EXCLUDED_PATTERN)
 
-        return self.add_evidence(Evidence(
-            evidence_type=evidence_type,
-            description=reason,
-            weight=weight,
-            source="exclusion",
-            details={"exclusion_type": exclusion_type},
-        ))
+        return self.add_evidence(
+            Evidence(
+                evidence_type=evidence_type,
+                description=reason,
+                weight=weight,
+                source="exclusion",
+                details={"exclusion_type": exclusion_type},
+            )
+        )
 
     def build(
         self,
@@ -480,6 +498,7 @@ class EvidenceBuilder:
 
 # Convenience functions
 
+
 def explain_finding(finding: "Finding") -> ExplanationResult:
     """
     Generate explanation for a finding.
@@ -502,7 +521,7 @@ def format_explanation_text(explanation: ExplanationResult) -> str:
     """
     lines = [
         f"Entity: {explanation.entity_type}",
-        f"Text: \"{explanation.entity_text}\"",
+        f'Text: "{explanation.entity_text}"',
         f"Confidence: {explanation.confidence_band} ({explanation.raw_score:.0%})",
         "",
         "Why detected:",

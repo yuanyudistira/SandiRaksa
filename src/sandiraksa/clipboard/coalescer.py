@@ -75,9 +75,7 @@ class EventCoalescer:
         debounce_wait = max(0.0, self._pending.ready_at - now)
         rate_wait = 0.0
         if self._last_scan_started_at is not None:
-            rate_wait = max(
-                0.0, (self._last_scan_started_at + self._min_interval) - now
-            )
+            rate_wait = max(0.0, (self._last_scan_started_at + self._min_interval) - now)
         return max(debounce_wait, rate_wait)
 
     def due(self, now: float) -> ClipboardSnapshot | None:

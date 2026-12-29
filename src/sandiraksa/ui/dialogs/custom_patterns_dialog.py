@@ -118,9 +118,7 @@ class CustomPatternsDialog(QDialog):
 
         # Editor label with "optional" hint
         editor_lbl = QLabel("Pola Anda (opsional — boleh dikosongkan):")
-        editor_lbl.setStyleSheet(
-            f"color: {ColorPalette.GRAY_700.value}; font-weight: bold;"
-        )
+        editor_lbl.setStyleSheet(f"color: {ColorPalette.GRAY_700.value}; font-weight: bold;")
         layout.addWidget(editor_lbl)
 
         # Text area for patterns
@@ -190,23 +188,18 @@ class CustomPatternsDialog(QDialog):
 
         # Count raw non-comment lines to detect skipped/invalid lines
         raw_lines = [
-            ln.strip() for ln in text.splitlines()
-            if ln.strip() and not ln.strip().startswith("#")
+            ln.strip() for ln in text.splitlines() if ln.strip() and not ln.strip().startswith("#")
         ]
         valid = len(patterns)
         skipped = len(raw_lines) - valid
 
         if skipped > 0:
-            self._status_lbl.setStyleSheet(
-                f"color: {ColorPalette.WARNING.value};"
-            )
+            self._status_lbl.setStyleSheet(f"color: {ColorPalette.WARNING.value};")
             self._status_lbl.setText(
                 f"⚠️ {valid} pola valid, {skipped} baris dilewati (pola tidak valid)."
             )
         else:
-            self._status_lbl.setStyleSheet(
-                f"color: {ColorPalette.SUCCESS.value};"
-            )
+            self._status_lbl.setStyleSheet(f"color: {ColorPalette.SUCCESS.value};")
             self._status_lbl.setText(f"✅ {valid} pola valid.")
 
     def _on_save(self) -> None:
@@ -227,8 +220,7 @@ class CustomPatternsDialog(QDialog):
                 QMessageBox.information(
                     self,
                     "Tersimpan",
-                    f"{len(patterns)} pola kustom tersimpan dan akan dipakai "
-                    f"untuk semua project.",
+                    f"{len(patterns)} pola kustom tersimpan dan akan dipakai untuk semua project.",
                 )
             self.accept()
         except Exception as e:

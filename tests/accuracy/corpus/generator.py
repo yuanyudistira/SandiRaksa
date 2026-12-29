@@ -183,42 +183,50 @@ Jabatan: Software Engineer
         # Name annotation
         name_start = text.find(name.display_name)
         if name_start >= 0:
-            annotations.append(Annotation(
-                start=name_start,
-                end=name_start + len(name.display_name),
-                text=name.display_name,
-                entity_type="PERSON",
-            ))
+            annotations.append(
+                Annotation(
+                    start=name_start,
+                    end=name_start + len(name.display_name),
+                    text=name.display_name,
+                    entity_type="PERSON",
+                )
+            )
 
         # NIK annotation
         nik_start = text.find(nik)
         if nik_start >= 0:
-            annotations.append(Annotation(
-                start=nik_start,
-                end=nik_start + len(nik),
-                text=nik,
-                entity_type="ID_NIK",
-            ))
+            annotations.append(
+                Annotation(
+                    start=nik_start,
+                    end=nik_start + len(nik),
+                    text=nik,
+                    entity_type="ID_NIK",
+                )
+            )
 
         # Phone annotation
         phone_start = text.find(phone)
         if phone_start >= 0:
-            annotations.append(Annotation(
-                start=phone_start,
-                end=phone_start + len(phone),
-                text=phone,
-                entity_type="ID_PHONE",
-            ))
+            annotations.append(
+                Annotation(
+                    start=phone_start,
+                    end=phone_start + len(phone),
+                    text=phone,
+                    entity_type="ID_PHONE",
+                )
+            )
 
         # Email annotation
         email_start = text.find(email)
         if email_start >= 0:
-            annotations.append(Annotation(
-                start=email_start,
-                end=email_start + len(email),
-                text=email,
-                entity_type="EMAIL_ADDRESS",
-            ))
+            annotations.append(
+                Annotation(
+                    start=email_start,
+                    end=email_start + len(email),
+                    text=email,
+                    entity_type="EMAIL_ADDRESS",
+                )
+            )
 
         return CorpusEntry(
             id=self._next_id("hr"),
@@ -260,52 +268,62 @@ Dokter Pemeriksa: {doctor.display_name}
         # Patient name
         patient_start = text.find(patient.display_name)
         if patient_start >= 0:
-            annotations.append(Annotation(
-                start=patient_start,
-                end=patient_start + len(patient.display_name),
-                text=patient.display_name,
-                entity_type="PERSON",
-            ))
+            annotations.append(
+                Annotation(
+                    start=patient_start,
+                    end=patient_start + len(patient.display_name),
+                    text=patient.display_name,
+                    entity_type="PERSON",
+                )
+            )
 
         # NIK
         nik_start = text.find(nik)
         if nik_start >= 0:
-            annotations.append(Annotation(
-                start=nik_start,
-                end=nik_start + len(nik),
-                text=nik,
-                entity_type="ID_NIK",
-            ))
+            annotations.append(
+                Annotation(
+                    start=nik_start,
+                    end=nik_start + len(nik),
+                    text=nik,
+                    entity_type="ID_NIK",
+                )
+            )
 
         # BPJS
         bpjs_start = text.find(bpjs)
         if bpjs_start >= 0:
-            annotations.append(Annotation(
-                start=bpjs_start,
-                end=bpjs_start + len(bpjs),
-                text=bpjs,
-                entity_type="ID_BPJS",
-            ))
+            annotations.append(
+                Annotation(
+                    start=bpjs_start,
+                    end=bpjs_start + len(bpjs),
+                    text=bpjs,
+                    entity_type="ID_BPJS",
+                )
+            )
 
         # Phone
         phone_start = text.find(phone)
         if phone_start >= 0:
-            annotations.append(Annotation(
-                start=phone_start,
-                end=phone_start + len(phone),
-                text=phone,
-                entity_type="ID_PHONE",
-            ))
+            annotations.append(
+                Annotation(
+                    start=phone_start,
+                    end=phone_start + len(phone),
+                    text=phone,
+                    entity_type="ID_PHONE",
+                )
+            )
 
         # Doctor name
         doctor_start = text.find(doctor.display_name, patient_start + 1)
         if doctor_start >= 0:
-            annotations.append(Annotation(
-                start=doctor_start,
-                end=doctor_start + len(doctor.display_name),
-                text=doctor.display_name,
-                entity_type="PERSON",
-            ))
+            annotations.append(
+                Annotation(
+                    start=doctor_start,
+                    end=doctor_start + len(doctor.display_name),
+                    text=doctor.display_name,
+                    entity_type="PERSON",
+                )
+            )
 
         return CorpusEntry(
             id=self._next_id("medical"),
@@ -347,52 +365,62 @@ Tanda Tangan: _______________
         # Customer name
         name_start = text.find(customer.display_name)
         if name_start >= 0:
-            annotations.append(Annotation(
-                start=name_start,
-                end=name_start + len(customer.display_name),
-                text=customer.display_name,
-                entity_type="PERSON",
-            ))
+            annotations.append(
+                Annotation(
+                    start=name_start,
+                    end=name_start + len(customer.display_name),
+                    text=customer.display_name,
+                    entity_type="PERSON",
+                )
+            )
 
         # NIK
         nik_start = text.find(nik)
         if nik_start >= 0:
-            annotations.append(Annotation(
-                start=nik_start,
-                end=nik_start + len(nik),
-                text=nik,
-                entity_type="ID_NIK",
-            ))
+            annotations.append(
+                Annotation(
+                    start=nik_start,
+                    end=nik_start + len(nik),
+                    text=nik,
+                    entity_type="ID_NIK",
+                )
+            )
 
         # NPWP
         npwp_start = text.find(npwp)
         if npwp_start >= 0:
-            annotations.append(Annotation(
-                start=npwp_start,
-                end=npwp_start + len(npwp),
-                text=npwp,
-                entity_type="ID_NPWP",
-            ))
+            annotations.append(
+                Annotation(
+                    start=npwp_start,
+                    end=npwp_start + len(npwp),
+                    text=npwp,
+                    entity_type="ID_NPWP",
+                )
+            )
 
         # Phone
         phone_start = text.find(phone)
         if phone_start >= 0:
-            annotations.append(Annotation(
-                start=phone_start,
-                end=phone_start + len(phone),
-                text=phone,
-                entity_type="ID_PHONE",
-            ))
+            annotations.append(
+                Annotation(
+                    start=phone_start,
+                    end=phone_start + len(phone),
+                    text=phone,
+                    entity_type="ID_PHONE",
+                )
+            )
 
         # Email
         email_start = text.find(email)
         if email_start >= 0:
-            annotations.append(Annotation(
-                start=email_start,
-                end=email_start + len(email),
-                text=email,
-                entity_type="EMAIL_ADDRESS",
-            ))
+            annotations.append(
+                Annotation(
+                    start=email_start,
+                    end=email_start + len(email),
+                    text=email,
+                    entity_type="EMAIL_ADDRESS",
+                )
+            )
 
         return CorpusEntry(
             id=self._next_id("banking"),
@@ -430,34 +458,40 @@ Kedua belah pihak sepakat untuk bekerjasama dalam bidang teknologi informasi.
         # Company names - should NOT be detected as PERSON
         company1_start = text.find(company1)
         if company1_start >= 0:
-            annotations.append(Annotation(
-                start=company1_start,
-                end=company1_start + len(company1),
-                text=company1,
-                entity_type="ORGANIZATION",
-                is_true_pii=False,  # Not PII
-            ))
+            annotations.append(
+                Annotation(
+                    start=company1_start,
+                    end=company1_start + len(company1),
+                    text=company1,
+                    entity_type="ORGANIZATION",
+                    is_true_pii=False,  # Not PII
+                )
+            )
 
         company2_start = text.find(company2)
         if company2_start >= 0:
-            annotations.append(Annotation(
-                start=company2_start,
-                end=company2_start + len(company2),
-                text=company2,
-                entity_type="ORGANIZATION",
-                is_true_pii=False,  # Not PII
-            ))
+            annotations.append(
+                Annotation(
+                    start=company2_start,
+                    end=company2_start + len(company2),
+                    text=company2,
+                    entity_type="ORGANIZATION",
+                    is_true_pii=False,  # Not PII
+                )
+            )
 
         # Reference number - should NOT be detected as NIK
         ref_start = text.find("REF123456789012345")
         if ref_start >= 0:
-            annotations.append(Annotation(
-                start=ref_start,
-                end=ref_start + len("REF123456789012345"),
-                text="REF123456789012345",
-                entity_type="REFERENCE",
-                is_true_pii=False,  # Not PII
-            ))
+            annotations.append(
+                Annotation(
+                    start=ref_start,
+                    end=ref_start + len("REF123456789012345"),
+                    text="REF123456789012345",
+                    entity_type="REFERENCE",
+                    is_true_pii=False,  # Not PII
+                )
+            )
 
         return CorpusEntry(
             id=self._next_id("negative"),
@@ -486,22 +520,26 @@ Kedua belah pihak sepakat untuk bekerjasama dalam bidang teknologi informasi.
             # Name annotation
             name_start = text_so_far.rfind(emp.display_name)
             if name_start >= 0:
-                annotations.append(Annotation(
-                    start=name_start,
-                    end=name_start + len(emp.display_name),
-                    text=emp.display_name,
-                    entity_type="PERSON",
-                ))
+                annotations.append(
+                    Annotation(
+                        start=name_start,
+                        end=name_start + len(emp.display_name),
+                        text=emp.display_name,
+                        entity_type="PERSON",
+                    )
+                )
 
             # NIK annotation
             nik_start = text_so_far.rfind(nik)
             if nik_start >= 0:
-                annotations.append(Annotation(
-                    start=nik_start,
-                    end=nik_start + len(nik),
-                    text=nik,
-                    entity_type="ID_NIK",
-                ))
+                annotations.append(
+                    Annotation(
+                        start=nik_start,
+                        end=nik_start + len(nik),
+                        text=nik,
+                        entity_type="ID_NIK",
+                    )
+                )
 
         text = "\n".join(lines)
 
@@ -525,7 +563,7 @@ Kedua belah pihak sepakat untuk bekerjasama dalam bidang teknologi informasi.
             phone = generate_phone()
             email = generate_email(customer.full_name)
 
-            row = f"{i+1},{customer.display_name},{nik},{phone},{email}"
+            row = f"{i + 1},{customer.display_name},{nik},{phone},{email}"
             rows.append(row)
 
         text = "\n".join(rows)

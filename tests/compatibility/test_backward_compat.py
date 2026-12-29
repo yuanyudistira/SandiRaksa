@@ -119,10 +119,7 @@ class CompatibilityReport:
     @property
     def incompatible_count(self) -> int:
         """Count of incompatible areas."""
-        return sum(
-            1 for r in self.results
-            if r.status == CompatibilityStatus.INCOMPATIBLE
-        )
+        return sum(1 for r in self.results if r.status == CompatibilityStatus.INCOMPATIBLE)
 
     def get_by_area(self, area: CompatibilityArea) -> CompatibilityResult | None:
         """Get result for a specific area."""
@@ -162,12 +159,14 @@ class CompatibilityReport:
         if self.requires_migration:
             lines.append("⚠️ Migration required for some areas")
 
-        lines.extend([
-            "",
-            "-" * 60,
-            f"{'Area':<15} {'Status':<20} {'Migration':>12} {'Data OK':>10}",
-            "-" * 60,
-        ])
+        lines.extend(
+            [
+                "",
+                "-" * 60,
+                f"{'Area':<15} {'Status':<20} {'Migration':>12} {'Data OK':>10}",
+                "-" * 60,
+            ]
+        )
 
         for r in self.results:
             status_icon = {
@@ -269,15 +268,17 @@ class CompatibilityChecker:
             status = CompatibilityStatus.INCOMPATIBLE
             message = "Cannot load previous project formats"
 
-        self._results.append(CompatibilityResult(
-            area=CompatibilityArea.PROJECT,
-            status=status,
-            version_from="0.2.0",
-            version_to=self._current_version,
-            message=message,
-            migration_required=status == CompatibilityStatus.NEEDS_MIGRATION,
-            data_preserved=can_load_v020 or can_load_v030,
-        ))
+        self._results.append(
+            CompatibilityResult(
+                area=CompatibilityArea.PROJECT,
+                status=status,
+                version_from="0.2.0",
+                version_to=self._current_version,
+                message=message,
+                migration_required=status == CompatibilityStatus.NEEDS_MIGRATION,
+                data_preserved=can_load_v020 or can_load_v030,
+            )
+        )
 
     def _check_vault_compatibility(self) -> None:
         """Check token vault compatibility."""
@@ -317,16 +318,18 @@ class CompatibilityChecker:
             status = CompatibilityStatus.INCOMPATIBLE
             message = "Cannot load previous vault formats"
 
-        self._results.append(CompatibilityResult(
-            area=CompatibilityArea.VAULT,
-            status=status,
-            version_from="0.2.0",
-            version_to=self._current_version,
-            message=message,
-            migration_required=status == CompatibilityStatus.NEEDS_MIGRATION,
-            data_preserved=can_load_v020 or can_load_v030,
-            details={"supports_v1_vault": can_load_v020, "supports_v2_vault": can_load_v030},
-        ))
+        self._results.append(
+            CompatibilityResult(
+                area=CompatibilityArea.VAULT,
+                status=status,
+                version_from="0.2.0",
+                version_to=self._current_version,
+                message=message,
+                migration_required=status == CompatibilityStatus.NEEDS_MIGRATION,
+                data_preserved=can_load_v020 or can_load_v030,
+                details={"supports_v1_vault": can_load_v020, "supports_v2_vault": can_load_v030},
+            )
+        )
 
     def _check_history_compatibility(self) -> None:
         """Check operation history compatibility."""
@@ -362,14 +365,16 @@ class CompatibilityChecker:
         status = CompatibilityStatus.COMPATIBLE
         message = "History formats are backward compatible"
 
-        self._results.append(CompatibilityResult(
-            area=CompatibilityArea.HISTORY,
-            status=status,
-            version_from="0.2.0",
-            version_to=self._current_version,
-            message=message,
-            data_preserved=True,
-        ))
+        self._results.append(
+            CompatibilityResult(
+                area=CompatibilityArea.HISTORY,
+                status=status,
+                version_from="0.2.0",
+                version_to=self._current_version,
+                message=message,
+                data_preserved=True,
+            )
+        )
 
     def _check_settings_compatibility(self) -> None:
         """Check user settings compatibility."""
@@ -399,15 +404,17 @@ class CompatibilityChecker:
             status = CompatibilityStatus.NEEDS_MIGRATION
             message = "Settings need manual migration"
 
-        self._results.append(CompatibilityResult(
-            area=CompatibilityArea.SETTINGS,
-            status=status,
-            version_from="0.2.0",
-            version_to=self._current_version,
-            message=message,
-            migration_required=not (can_load_v020 and can_load_v030),
-            data_preserved=True,
-        ))
+        self._results.append(
+            CompatibilityResult(
+                area=CompatibilityArea.SETTINGS,
+                status=status,
+                version_from="0.2.0",
+                version_to=self._current_version,
+                message=message,
+                migration_required=not (can_load_v020 and can_load_v030),
+                data_preserved=True,
+            )
+        )
 
     def _check_config_compatibility(self) -> None:
         """Check configuration file compatibility."""
@@ -434,14 +441,16 @@ class CompatibilityChecker:
         status = CompatibilityStatus.COMPATIBLE
         message = "Configurations are forward compatible"
 
-        self._results.append(CompatibilityResult(
-            area=CompatibilityArea.CONFIG,
-            status=status,
-            version_from="0.2.0",
-            version_to=self._current_version,
-            message=message,
-            data_preserved=True,
-        ))
+        self._results.append(
+            CompatibilityResult(
+                area=CompatibilityArea.CONFIG,
+                status=status,
+                version_from="0.2.0",
+                version_to=self._current_version,
+                message=message,
+                data_preserved=True,
+            )
+        )
 
     # Parsing helpers (simulated - actual implementation would use real parsers)
 
@@ -464,6 +473,7 @@ class CompatibilityChecker:
 
 
 # ============== Convenience Functions ==============
+
 
 def check_backward_compatibility(
     current_version: str = "1.0.0",

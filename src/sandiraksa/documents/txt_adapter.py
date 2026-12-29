@@ -34,25 +34,59 @@ logger = logging.getLogger(__name__)
 
 
 # Common key-value separators in Indonesian documents
-KEY_VALUE_SEPARATORS = re.compile(r'^(.{1,30}?)\s*[:=|]\s*(.+)$')
+KEY_VALUE_SEPARATORS = re.compile(r"^(.{1,30}?)\s*[:=|]\s*(.+)$")
 
 # Common Indonesian labels that indicate PII fields
 INDONESIAN_LABELS = {
-    'nama', 'nama lengkap', 'nama pasien', 'nama karyawan', 'nama pelanggan',
-    'nik', 'no ktp', 'nomor ktp', 'no. ktp',
-    'npwp', 'no npwp', 'nomor npwp',
-    'kk', 'no kk', 'nomor kk', 'kartu keluarga',
-    'alamat', 'address', 'domisili',
-    'telepon', 'telp', 'no telp', 'no hp', 'nomor hp', 'phone', 'handphone',
-    'email', 'e-mail', 'surel',
-    'tanggal lahir', 'tgl lahir', 'ttl', 'tempat lahir',
-    'jenis kelamin', 'gender',
-    'pekerjaan', 'occupation',
-    'agama', 'religion',
-    'no rekening', 'nomor rekening', 'bank account',
-    'bpjs', 'no bpjs',
-    'sim', 'no sim',
-    'paspor', 'passport', 'no paspor',
+    "nama",
+    "nama lengkap",
+    "nama pasien",
+    "nama karyawan",
+    "nama pelanggan",
+    "nik",
+    "no ktp",
+    "nomor ktp",
+    "no. ktp",
+    "npwp",
+    "no npwp",
+    "nomor npwp",
+    "kk",
+    "no kk",
+    "nomor kk",
+    "kartu keluarga",
+    "alamat",
+    "address",
+    "domisili",
+    "telepon",
+    "telp",
+    "no telp",
+    "no hp",
+    "nomor hp",
+    "phone",
+    "handphone",
+    "email",
+    "e-mail",
+    "surel",
+    "tanggal lahir",
+    "tgl lahir",
+    "ttl",
+    "tempat lahir",
+    "jenis kelamin",
+    "gender",
+    "pekerjaan",
+    "occupation",
+    "agama",
+    "religion",
+    "no rekening",
+    "nomor rekening",
+    "bank account",
+    "bpjs",
+    "no bpjs",
+    "sim",
+    "no sim",
+    "paspor",
+    "passport",
+    "no paspor",
 }
 
 
@@ -77,7 +111,7 @@ class TxtDocumentAdapter(BaseDocumentAdapter):
     """
 
     # Supported encodings in order of preference
-    ENCODINGS = ['utf-8-sig', 'utf-8', 'latin-1', 'cp1252', 'iso-8859-1']
+    ENCODINGS = ["utf-8-sig", "utf-8", "latin-1", "cp1252", "iso-8859-1"]
 
     @property
     def supported_formats(self) -> list[DocumentFormat]:
@@ -113,7 +147,7 @@ class TxtDocumentAdapter(BaseDocumentAdapter):
             encoding = self._detect_encoding(file_path)
             logger.debug(f"Reading TXT file with encoding: {encoding}")
 
-            with open(file_path, 'r', encoding=encoding) as f:
+            with open(file_path, "r", encoding=encoding) as f:
                 content = f.read()
 
             if not content.strip():
@@ -131,10 +165,7 @@ class TxtDocumentAdapter(BaseDocumentAdapter):
 
             total_chars = sum(len(seg.text) for seg in segments)
 
-            logger.info(
-                f"Extracted {len(segments)} segments from TXT "
-                f"({total_chars} chars)"
-            )
+            logger.info(f"Extracted {len(segments)} segments from TXT ({total_chars} chars)")
 
             return ExtractionResult(
                 segments=segments,
@@ -145,7 +176,7 @@ class TxtDocumentAdapter(BaseDocumentAdapter):
                 extraction_warnings=warnings,
                 metadata={
                     "encoding": encoding,
-                    "line_count": content.count('\n') + 1,
+                    "line_count": content.count("\n") + 1,
                 },
             )
 
@@ -174,13 +205,13 @@ class TxtDocumentAdapter(BaseDocumentAdapter):
         """
         for encoding in self.ENCODINGS:
             try:
-                with open(file_path, 'r', encoding=encoding) as f:
+                with open(file_path, "r", encoding=encoding) as f:
                     f.read(4096)  # Read a sample
                 return encoding
             except (UnicodeDecodeError, UnicodeError):
                 continue
 
-        return 'utf-8'  # Default fallback
+        return "utf-8"  # Default fallback
 
     def _segment_content(
         self,
@@ -203,7 +234,7 @@ class TxtDocumentAdapter(BaseDocumentAdapter):
             List of LogicalSegments
         """
         # Normalize line endings
-        content = content.replace('\r\n', '\n').replace('\r', '\n')
+        content = content.replace("\r\n", "\n").replace("\r", "\n")
 
         # Split into paragraphs (separated by blank lines)
         paragraphs = self._split_paragraphs(content)
@@ -268,7 +299,7 @@ class TxtDocumentAdapter(BaseDocumentAdapter):
         paragraphs: list[tuple[str, int]] = []
 
         # Split by one or more blank lines
-        para_pattern = re.compile(r'(?:\n\s*\n|\n{2,})')
+        para_pattern = re.compile(r"(?:\n\s*\n|\n{2,})")
         parts = para_pattern.split(content)
 
         pos = 0
@@ -285,7 +316,7 @@ class TxtDocumentAdapter(BaseDocumentAdapter):
         if len(paragraphs) <= 1 and content.strip():
             paragraphs = []
             pos = 0
-            for line in content.split('\n'):
+            for line in content.split("\n"):
                 line_stripped = line.strip()
                 if line_stripped:
                     actual_start = content.find(line_stripped, pos)
@@ -295,9 +326,7 @@ class TxtDocumentAdapter(BaseDocumentAdapter):
 
         return paragraphs
 
-    def _detect_key_value(
-        self, text: str
-    ) -> tuple[str, str, int] | None:
+    def _detect_key_value(self, text: str) -> tuple[str, str, int] | None:
         """
         Detect key-value pattern in text.
 
@@ -349,18 +378,22 @@ class TxtDocumentAdapter(BaseDocumentAdapter):
             Configured LogicalSegment
         """
         # Build char map
-        char_map = CharMap(
-            entries=[
-                CharMapEntry(
-                    logical_start=0,
-                    logical_end=len(value),
-                    source_component_id=f"para_{paragraph_index}_value",
-                    source_start=para_start + value_offset,
-                    source_end=para_start + value_offset + len(value),
-                    source_type="text",
-                )
-            ]
-        ) if value else CharMap()
+        char_map = (
+            CharMap(
+                entries=[
+                    CharMapEntry(
+                        logical_start=0,
+                        logical_end=len(value),
+                        source_component_id=f"para_{paragraph_index}_value",
+                        source_start=para_start + value_offset,
+                        source_end=para_start + value_offset + len(value),
+                        source_type="text",
+                    )
+                ]
+            )
+            if value
+            else CharMap()
+        )
 
         return LogicalSegment(
             text=value,
@@ -399,18 +432,22 @@ class TxtDocumentAdapter(BaseDocumentAdapter):
             Configured LogicalSegment
         """
         # Build char map
-        char_map = CharMap(
-            entries=[
-                CharMapEntry(
-                    logical_start=0,
-                    logical_end=len(text),
-                    source_component_id=f"para_{paragraph_index}",
-                    source_start=para_start,
-                    source_end=para_start + len(text),
-                    source_type="paragraph",
-                )
-            ]
-        ) if text else CharMap()
+        char_map = (
+            CharMap(
+                entries=[
+                    CharMapEntry(
+                        logical_start=0,
+                        logical_end=len(text),
+                        source_component_id=f"para_{paragraph_index}",
+                        source_start=para_start,
+                        source_end=para_start + len(text),
+                        source_type="paragraph",
+                    )
+                ]
+            )
+            if text
+            else CharMap()
+        )
 
         return LogicalSegment(
             text=text,
@@ -464,7 +501,7 @@ class TxtDocumentAdapter(BaseDocumentAdapter):
             elif text.istitle() and len(text.split()) <= 5:
                 is_heading = True
             # Ends without period and is short
-            elif not text.endswith('.') and len(text) <= 40:
+            elif not text.endswith(".") and len(text) <= 40:
                 # Has next segment that's longer
                 if i < len(segments) - 1:
                     next_seg = segments[i + 1]
@@ -502,7 +539,7 @@ class TxtDocumentAdapter(BaseDocumentAdapter):
         try:
             # Read original content
             encoding = self._detect_encoding(file_path)
-            with open(file_path, 'r', encoding=encoding) as f:
+            with open(file_path, "r", encoding=encoding) as f:
                 content = f.read()
 
             # Sort replacements by position (descending) to apply from end
@@ -520,9 +557,7 @@ class TxtDocumentAdapter(BaseDocumentAdapter):
                 try:
                     segment = segments.get(replacement.segment_id)
                     if not segment:
-                        logger.warning(
-                            f"Segment not found: {replacement.segment_id}"
-                        )
+                        logger.warning(f"Segment not found: {replacement.segment_id}")
                         failed += 1
                         continue
 
@@ -534,8 +569,7 @@ class TxtDocumentAdapter(BaseDocumentAdapter):
 
                     if not mappings:
                         logger.warning(
-                            f"No mappings for replacement in segment "
-                            f"{replacement.segment_id}"
+                            f"No mappings for replacement in segment {replacement.segment_id}"
                         )
                         failed += 1
                         continue
@@ -567,7 +601,7 @@ class TxtDocumentAdapter(BaseDocumentAdapter):
             output_path.parent.mkdir(parents=True, exist_ok=True)
 
             # Write output
-            with open(output_path, 'w', encoding='utf-8') as f:
+            with open(output_path, "w", encoding="utf-8") as f:
                 f.write(content)
 
             # Validate output
@@ -625,7 +659,7 @@ class TxtDocumentAdapter(BaseDocumentAdapter):
 
             # Try to read the file
             encoding = self._detect_encoding(file_path)
-            with open(file_path, 'r', encoding=encoding) as f:
+            with open(file_path, "r", encoding=encoding) as f:
                 content = f.read()
 
             # Basic validation - file should be readable

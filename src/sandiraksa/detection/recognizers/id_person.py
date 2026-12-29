@@ -105,9 +105,7 @@ class IndonesianPersonRecognizer(BaseRecognizer):
     )
 
     # "[EMR-MOCK-0001006] Fajar Nugraha |"  (record id, name, delimiter)
-    _PAT_EMR: ClassVar[re.Pattern] = re.compile(
-        r"\]\s*(?P<name>" + _NAME_CORE + r")\s*[|\n]"
-    )
+    _PAT_EMR: ClassVar[re.Pattern] = re.compile(r"\]\s*(?P<name>" + _NAME_CORE + r")\s*[|\n]")
 
     # JSON key/value:  "name": "Budi Sanjaya"  /  "doctor": "dr. Andi Kurniawan"
     # The KEY match is case-insensitive (inline (?i:...)), but the NAME core is
@@ -115,7 +113,9 @@ class IndonesianPersonRecognizer(BaseRecognizer):
     _PAT_JSON: ClassVar[re.Pattern] = re.compile(
         r"[\"'](?i:"
         + "|".join(re.escape(k) for k in sorted(_JSON_NAME_KEYS, key=len, reverse=True))
-        + r")[\"']\s*:\s*[\"'](?P<name>" + _NAME_CORE_TITLED + r")[\"']"
+        + r")[\"']\s*:\s*[\"'](?P<name>"
+        + _NAME_CORE_TITLED
+        + r")[\"']"
     )
 
     # Free-text cue followed by a name, no ':' required.
@@ -124,7 +124,9 @@ class IndonesianPersonRecognizer(BaseRecognizer):
     _PAT_CUE: ClassVar[re.Pattern] = re.compile(
         r"\b(?i:"
         + "|".join(re.escape(c) for c in sorted(_FREE_TEXT_CUES, key=len, reverse=True))
-        + r")\s+(?P<name>" + _NAME_CORE + r")"
+        + r")\s+(?P<name>"
+        + _NAME_CORE
+        + r")"
     )
 
     def __init__(self) -> None:

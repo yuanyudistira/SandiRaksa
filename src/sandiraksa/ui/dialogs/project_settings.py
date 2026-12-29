@@ -149,10 +149,21 @@ class ProjectSettingsDialog(QDialog):
 
         self._entity_checkboxes: dict[str, QCheckBox] = {}
         entity_types = [
-            "PERSON", "EMAIL", "PHONE", "ADDRESS",
-            "ID_NIK", "ID_NPWP", "ID_KK", "ID_PHONE",
-            "CREDIT_CARD", "BANK_ACCOUNT", "DATE",
-            "ORGANIZATION", "LOCATION", "IP_ADDRESS", "URL",
+            "PERSON",
+            "EMAIL",
+            "PHONE",
+            "ADDRESS",
+            "ID_NIK",
+            "ID_NPWP",
+            "ID_KK",
+            "ID_PHONE",
+            "CREDIT_CARD",
+            "BANK_ACCOUNT",
+            "DATE",
+            "ORGANIZATION",
+            "LOCATION",
+            "IP_ADDRESS",
+            "URL",
         ]
         for entity_type in entity_types:
             cb = QCheckBox(tr(f"entity_types.{entity_type}"))
@@ -228,9 +239,7 @@ class ProjectSettingsDialog(QDialog):
             "description": self._desc_input.toPlainText().strip(),
             "profile": self._profile_combo.currentData(),
             "entity_types": [
-                entity_type
-                for entity_type, cb in self._entity_checkboxes.items()
-                if cb.isChecked()
+                entity_type for entity_type, cb in self._entity_checkboxes.items() if cb.isChecked()
             ],
             "output_folder": self._folder_input.text().strip(),
             "filename_suffix": self._suffix_input.text().strip() or "_protected",
@@ -245,9 +254,7 @@ class ProjectSettingsDialog(QDialog):
             "description": self._desc_input.toPlainText().strip(),
             "profile": self._profile_combo.currentData(),
             "entity_types": [
-                entity_type
-                for entity_type, cb in self._entity_checkboxes.items()
-                if cb.isChecked()
+                entity_type for entity_type, cb in self._entity_checkboxes.items() if cb.isChecked()
             ],
             "output_folder": self._folder_input.text().strip(),
             "filename_suffix": self._suffix_input.text().strip() or "_protected",

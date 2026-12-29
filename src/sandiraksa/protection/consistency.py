@@ -65,9 +65,7 @@ class ValueTracker:
         Returns:
             True if this is a new unique value, False if seen before.
         """
-        normalized = ValueNormalizer.normalize(
-            finding.effective_entity_type, original_value
-        )
+        normalized = ValueNormalizer.normalize(finding.effective_entity_type, original_value)
         key = (finding.effective_entity_type, normalized)
 
         self._finding_to_value[finding.id] = key
@@ -83,9 +81,7 @@ class ValueTracker:
         key = (entity_type, normalized_value)
         return self._value_to_finding.get(key)
 
-    def get_all_with_same_value(
-        self, finding: Finding
-    ) -> list[str]:
+    def get_all_with_same_value(self, finding: Finding) -> list[str]:
         """Get all finding IDs with the same value as the given finding."""
         if finding.id not in self._finding_to_value:
             return []
@@ -182,9 +178,7 @@ class ConsistencyManager:
             )
 
         # Generate treatment based on type
-        treatment = self._generate_treatment(
-            finding, original_value, entity_type, treatment_type
-        )
+        treatment = self._generate_treatment(finding, original_value, entity_type, treatment_type)
 
         # Cache for future same-value findings
         self._value_decisions[value_key] = treatment
@@ -316,9 +310,7 @@ class ConsistencyManager:
         Does NOT store the original value - non-reversible.
         """
         normalized = ValueNormalizer.normalize(entity_type, value)
-        hmac_hex = self._tokenizer._vault.compute_normalized_hmac(
-            entity_type, normalized
-        )
+        hmac_hex = self._tokenizer._vault.compute_normalized_hmac(entity_type, normalized)
 
         # Format based on entity type
         if entity_type == "PERSON":

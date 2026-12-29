@@ -12,7 +12,7 @@ Resolution Strategies:
     4. Merge: Combine overlapping detections
 
 Example Overlap Cases:
-    - NIK recognizer finds "3201234567890123" 
+    - NIK recognizer finds "3201234567890123"
     - Generic number recognizer also finds same span
     → Keep NIK (more specific)
 
@@ -35,10 +35,10 @@ class OverlapStrategy(str, Enum):
     """Strategy for resolving overlapping detections."""
 
     PRIORITY_FIRST = "priority_first"  # Higher priority recognizer wins
-    SCORE_FIRST = "score_first"        # Higher score wins
-    LONGER_SPAN = "longer_span"        # Longer detection wins
-    KEEP_ALL = "keep_all"              # Keep all (no resolution)
-    MERGE = "merge"                    # Merge into single finding
+    SCORE_FIRST = "score_first"  # Higher score wins
+    LONGER_SPAN = "longer_span"  # Longer detection wins
+    KEEP_ALL = "keep_all"  # Keep all (no resolution)
+    MERGE = "merge"  # Merge into single finding
 
 
 @dataclass
@@ -69,12 +69,10 @@ class OverlapPair:
     def is_contained(self) -> bool:
         """Check if one finding is fully contained in the other."""
         first_contains_second = (
-            self.first.start <= self.second.start and
-            self.first.end >= self.second.end
+            self.first.start <= self.second.start and self.first.end >= self.second.end
         )
         second_contains_first = (
-            self.second.start <= self.first.start and
-            self.second.end >= self.first.end
+            self.second.start <= self.first.start and self.second.end >= self.first.end
         )
         return first_contains_second or second_contains_first
 
@@ -106,9 +104,7 @@ def findings_overlap(f1: "UnifiedFinding", f2: "UnifiedFinding") -> bool:
     return f1.start < f2.end and f2.start < f1.end
 
 
-def get_overlap_pair(
-    f1: "UnifiedFinding", f2: "UnifiedFinding"
-) -> OverlapPair | None:
+def get_overlap_pair(f1: "UnifiedFinding", f2: "UnifiedFinding") -> OverlapPair | None:
     """
     Get overlap information for two findings.
 
@@ -339,7 +335,7 @@ class OverlapResolver:
         pairs: list[OverlapPair] = []
 
         for i, f1 in enumerate(findings):
-            for f2 in findings[i + 1:]:
+            for f2 in findings[i + 1 :]:
                 pair = get_overlap_pair(f1, f2)
                 if pair is not None:
                     pairs.append(pair)

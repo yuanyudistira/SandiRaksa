@@ -151,9 +151,7 @@ class TokenParser:
         """
         return TOKEN_PATTERN.search(text) is not None
 
-    def extract_by_type(
-        self, text: str, entity_type: str
-    ) -> list[ParsedToken]:
+    def extract_by_type(self, text: str, entity_type: str) -> list[ParsedToken]:
         """
         Extract tokens of a specific entity type.
 

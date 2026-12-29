@@ -59,9 +59,11 @@ from sandiraksa.detection.unified_finding import UnifiedFinding, ConfidenceBand
 # Test Fixtures
 # =============================================================================
 
+
 @pytest.fixture
 def make_segment():
     """Factory for creating test segments."""
+
     def _make(
         text: str,
         key_label: str | None = None,
@@ -79,12 +81,14 @@ def make_segment():
         if context_labels:
             segment.context_labels = context_labels
         return segment
+
     return _make
 
 
 @pytest.fixture
 def make_finding():
     """Factory for creating test findings."""
+
     def _make(
         entity_type: str = "PERSON",
         start: int = 0,
@@ -101,12 +105,14 @@ def make_finding():
             detector="test",
             detected_text="test text",
         )
+
     return _make
 
 
 # =============================================================================
 # Lexical Context Tests
 # =============================================================================
+
 
 class TestLexicalContextAnalyzer:
     """Tests for LexicalContextAnalyzer."""
@@ -189,6 +195,7 @@ class TestLexicalContextAnalyzer:
 # Structural Context Tests
 # =============================================================================
 
+
 class TestStructuralContextExtractor:
     """Tests for StructuralContextExtractor."""
 
@@ -212,7 +219,10 @@ class TestStructuralContextExtractor:
         result = extractor.extract(segment)
 
         assert result.has_table_context
-        assert len([i for i in result.items if i.context_type == StructuralContextType.TABLE_HEADER]) == 3
+        assert (
+            len([i for i in result.items if i.context_type == StructuralContextType.TABLE_HEADER])
+            == 3
+        )
 
     def test_context_labels_extraction(self, extractor, make_segment):
         """Test context labels extraction."""
@@ -308,6 +318,7 @@ class TestTableStructureDetection:
 # Spatial Context Tests
 # =============================================================================
 
+
 class TestBoundingBox:
     """Tests for BoundingBox calculations."""
 
@@ -392,7 +403,10 @@ class TestSpatialContextAnalyzer:
         result = analyzer.analyze(target, [distant])
 
         # Distant should be excluded
-        assert all(r.relation == SpatialRelation.DISTANT for r in result.relationships) or len(result.relationships) == 0
+        assert (
+            all(r.relation == SpatialRelation.DISTANT for r in result.relationships)
+            or len(result.relationships) == 0
+        )
 
     def test_get_best_label(self, analyzer):
         """Test best label selection."""
@@ -443,6 +457,7 @@ class TestIsLabelLike:
 # =============================================================================
 # Document Context Tests
 # =============================================================================
+
 
 class TestDocumentContextDetector:
     """Tests for DocumentContextDetector."""
@@ -513,6 +528,7 @@ class TestDocumentContextDetector:
 # Context Scorer Tests
 # =============================================================================
 
+
 class TestContextScorer:
     """Tests for ContextScorer."""
 
@@ -548,10 +564,7 @@ class TestContextScorer:
         scored = scorer.score(segment, [finding])
 
         # Evidence is stored as dicts, check reason_code
-        assert any(
-            e.get("reason_code") == "key_label" 
-            for e in scored[0].evidence
-        )
+        assert any(e.get("reason_code") == "key_label" for e in scored[0].evidence)
 
     def test_document_context_expected_entity(self, scorer, make_segment, make_finding):
         """Test boost for expected entity in document type."""
@@ -607,6 +620,7 @@ class TestContextScorer:
 # Custom Terms Tests
 # =============================================================================
 
+
 class TestEnhancedCustomTermsManager:
     """Tests for EnhancedCustomTermsManager."""
 
@@ -623,6 +637,7 @@ class TestEnhancedCustomTermsManager:
             EnhancedCustomTermsManager,
             EncryptedStorage,
         )
+
         storage = EncryptedStorage(storage_dir=temp_storage_dir)
         return EnhancedCustomTermsManager(
             project_id="test-project",
@@ -836,6 +851,7 @@ class TestCustomTermEntry:
 # Integration Tests
 # =============================================================================
 
+
 class TestContextIntegration:
     """Integration tests for context engine components."""
 
@@ -874,8 +890,5 @@ class TestContextIntegration:
         scored = scorer.score(segment, [finding])
 
         # Evidence includes negative keywords
-        negative_evidence = [
-            e for e in scored[0].evidence
-            if e.get("type") == "context_negative"
-        ]
+        negative_evidence = [e for e in scored[0].evidence if e.get("type") == "context_negative"]
         assert len(negative_evidence) > 0

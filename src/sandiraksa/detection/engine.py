@@ -132,9 +132,7 @@ class RecognizerRegistry:
             for entity in recognizer.supported_entities:
                 if entity in self._entity_to_recognizers:
                     self._entity_to_recognizers[entity] = [
-                        r
-                        for r in self._entity_to_recognizers[entity]
-                        if r != name
+                        r for r in self._entity_to_recognizers[entity] if r != name
                     ]
 
             del self._recognizers[name]
@@ -235,9 +233,7 @@ class DetectionEngine:
         for recognizer in recognizers:
             try:
                 # Filter to entities this recognizer supports
-                recognizer_entities = [
-                    e for e in entities if e in recognizer.supported_entities
-                ]
+                recognizer_entities = [e for e in entities if e in recognizer.supported_entities]
 
                 if not recognizer_entities:
                     continue
@@ -251,9 +247,7 @@ class DetectionEngine:
 
             except Exception as e:
                 logger.error(f"Recognizer '{recognizer.name}' failed: {e}")
-                context.stats.errors.append(
-                    f"Recognizer '{recognizer.name}' failed: {str(e)}"
-                )
+                context.stats.errors.append(f"Recognizer '{recognizer.name}' failed: {str(e)}")
 
         # Post-filter: remove false-positive PERSON detections
         all_results = self._filter_false_positives(all_results, text)
@@ -347,9 +341,7 @@ class DetectionEngine:
             for i, segment in enumerate(segments):
                 # Check for max findings limit
                 if len(context.results) >= context.config.max_findings_per_segment * total:
-                    context.stats.warnings.append(
-                        f"Maximum findings limit reached at segment {i}"
-                    )
+                    context.stats.warnings.append(f"Maximum findings limit reached at segment {i}")
                     break
 
                 # Analyze segment

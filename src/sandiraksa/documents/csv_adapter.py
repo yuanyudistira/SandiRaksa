@@ -242,9 +242,7 @@ class CsvDocumentAdapter(BaseDocumentAdapter):
 
                     yield segment
 
-    def apply_replacements(
-        self, replacements: list[Replacement]
-    ) -> ProtectionResult:
+    def apply_replacements(self, replacements: list[Replacement]) -> ProtectionResult:
         """
         Apply replacements to the CSV file.
 
@@ -281,11 +279,7 @@ class CsvDocumentAdapter(BaseDocumentAdapter):
             sorted_repls = sorted(repls, key=lambda r: r.start, reverse=True)
 
             for repl in sorted_repls:
-                cell_value = (
-                    cell_value[: repl.start]
-                    + repl.new_text
-                    + cell_value[repl.end:]
-                )
+                cell_value = cell_value[: repl.start] + repl.new_text + cell_value[repl.end :]
 
             modified_content[row_idx][col_idx] = cell_value
             modified_count += 1

@@ -1,4 +1,4 @@
-﻿"""
+"""
 Pytest configuration.
 
 Some of our dependencies are native C-extension libraries (spaCy/thinc/blis,
@@ -15,6 +15,15 @@ native/atexit teardown that triggers the shutdown fault, so a passing run exits
 
 import os
 import sys
+
+
+# Block pytest-qt from loading when PySide6 is not available
+collect_ignore_glob = []
+try:
+    import PySide6  # noqa: F401
+except ImportError:
+    # pytest-qt won't work, but that's okay for SDK-only tests
+    pass
 
 
 def pytest_sessionfinish(session, exitstatus):

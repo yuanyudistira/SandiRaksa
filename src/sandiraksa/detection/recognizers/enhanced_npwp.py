@@ -59,8 +59,22 @@ NPWP_CONTEXT_KEYWORDS: set[str] = {
 # Valid tax office category codes (first 2 digits)
 # These indicate type of taxpayer
 VALID_TAX_CATEGORIES: set[str] = {
-    "01", "02", "03", "04", "05", "06", "07", "08", "09",
-    "21", "31", "41", "51", "61", "71", "81",  # Corporate categories
+    "01",
+    "02",
+    "03",
+    "04",
+    "05",
+    "06",
+    "07",
+    "08",
+    "09",
+    "21",
+    "31",
+    "41",
+    "51",
+    "61",
+    "71",
+    "81",  # Corporate categories
 }
 
 
@@ -71,7 +85,7 @@ class NPWPMetadata:
     raw_npwp: str
     digits_only: str
     is_legacy_format: bool  # 15-digit legacy
-    is_nik_based: bool      # 16-digit NIK format
+    is_nik_based: bool  # 16-digit NIK format
     category_code: str | None
     registration_number: str | None
     check_digit: str | None
@@ -98,21 +112,17 @@ class EnhancedNPWPRecognizer(BaseUnifiedRecognizer):
         r"(\d{2})[.\s]?"  # Category (2)
         r"(\d{3})[.\s]?"  # Registration part 1 (3)
         r"(\d{3})[.\s]?"  # Registration part 2 (3)
-        r"(\d)[-.\s]?"    # Check digit (1)
+        r"(\d)[-.\s]?"  # Check digit (1)
         r"(\d{3})[.\s]?"  # Branch code (3)
-        r"(\d{3})"        # Tax office (3)
+        r"(\d{3})"  # Tax office (3)
         r"\b"
     )
 
     # Pattern for plain 15 digits
-    PATTERN_PLAIN_15: ClassVar[re.Pattern[str]] = re.compile(
-        r"\b(\d{15})\b"
-    )
+    PATTERN_PLAIN_15: ClassVar[re.Pattern[str]] = re.compile(r"\b(\d{15})\b")
 
     # Pattern for 16-digit (NIK-based NPWP)
-    PATTERN_16: ClassVar[re.Pattern[str]] = re.compile(
-        r"\b(\d{16})\b"
-    )
+    PATTERN_16: ClassVar[re.Pattern[str]] = re.compile(r"\b(\d{16})\b")
 
     # Combined pattern to catch formatted variants
     PATTERN_FORMATTED_VARIANTS: ClassVar[re.Pattern[str]] = re.compile(
@@ -296,9 +306,7 @@ class EnhancedNPWPRecognizer(BaseUnifiedRecognizer):
             return None
 
         # Get context window
-        context_before, context_after = segment.get_context_window(
-            start, end, window_size=30
-        )
+        context_before, context_after = segment.get_context_window(start, end, window_size=30)
 
         # Calculate final score
         final_score = validation.score
@@ -351,9 +359,7 @@ class EnhancedNPWPRecognizer(BaseUnifiedRecognizer):
             return None
 
         # Get context window
-        context_before, context_after = segment.get_context_window(
-            start, end, window_size=30
-        )
+        context_before, context_after = segment.get_context_window(start, end, window_size=30)
 
         # Lower base score for 16-digit (could be NIK)
         score = 0.6 if has_context_boost else 0.4
@@ -508,14 +514,7 @@ def format_npwp(digits: str) -> str:
     if len(digits) != 15 or not digits.isdigit():
         return digits
 
-    return (
-        f"{digits[0:2]}."
-        f"{digits[2:5]}."
-        f"{digits[5:8]}."
-        f"{digits[8]}-"
-        f"{digits[9:12]}."
-        f"{digits[12:15]}"
-    )
+    return f"{digits[0:2]}.{digits[2:5]}.{digits[5:8]}.{digits[8]}-{digits[9:12]}.{digits[12:15]}"
 
 
 def parse_npwp(npwp: str) -> NPWPMetadata | None:

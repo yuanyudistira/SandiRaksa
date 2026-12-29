@@ -44,7 +44,8 @@ def get_nuitka_args(target_platform: str, output_dir: Path) -> list[str]:
     """Get Nuitka command-line arguments for the target platform."""
     args = [
         sys.executable,
-        "-m", "nuitka",
+        "-m",
+        "nuitka",
         # Core options
         "--standalone",
         "--onefile",
@@ -93,10 +94,12 @@ def get_nuitka_args(target_platform: str, output_dir: Path) -> list[str]:
         args.append("--macos-create-app-bundle")
         if icon_path.exists():
             args.append(f"--macos-app-icon={icon_path}")
-        args.extend([
-            "--macos-app-name=SandiRaksa",
-            "--output-filename=SandiRaksa",
-        ])
+        args.extend(
+            [
+                "--macos-app-name=SandiRaksa",
+                "--output-filename=SandiRaksa",
+            ]
+        )
     else:  # linux
         icon_path = PROJECT_ROOT / "src/sandiraksa/resources/icons/sandiraksa.png"
         if icon_path.exists():
@@ -150,9 +153,7 @@ def clean_build() -> None:
 
 def main() -> int:
     """Main entry point."""
-    parser = argparse.ArgumentParser(
-        description="Build SandiRaksa with Nuitka"
-    )
+    parser = argparse.ArgumentParser(description="Build SandiRaksa with Nuitka")
     parser.add_argument(
         "--platform",
         choices=["windows", "macos", "linux", "auto"],

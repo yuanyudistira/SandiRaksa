@@ -162,9 +162,7 @@ class DetectionWorkerSupervisor(QObject):
             # Backoff schedule exhausted -> open circuit (design 35).
             self.circuitOpen.emit()
             return
-        logger.info(
-            "clipboard worker restart #%d in %.0fs", self._restart_attempt, delay
-        )
+        logger.info("clipboard worker restart #%d in %.0fs", self._restart_attempt, delay)
         self._restart_timer.start(int(delay * 1000))
 
     # -- IPC -------------------------------------------------------------

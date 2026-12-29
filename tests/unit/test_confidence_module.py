@@ -60,6 +60,7 @@ from sandiraksa.detection.confidence.rescan import (
 @dataclass
 class MockFinding:
     """Mock Finding for tests."""
+
     entity_type: str
     text: str
     score: float
@@ -70,6 +71,7 @@ class MockFinding:
 
 
 # ============== ConfidenceBand Tests ==============
+
 
 class TestConfidenceBand:
     """Tests for ConfidenceBand enum."""
@@ -100,6 +102,7 @@ class TestConfidenceBand:
 
 
 # ============== ConfidenceThresholds Tests ==============
+
 
 class TestConfidenceThresholds:
     """Tests for ConfidenceThresholds."""
@@ -153,6 +156,7 @@ class TestConfidenceThresholds:
 
 # ============== EntityThresholds Tests ==============
 
+
 class TestEntityThresholds:
     """Tests for EntityThresholds."""
 
@@ -185,6 +189,7 @@ class TestEntityThresholds:
 
 
 # ============== ConfidenceClassifier Tests ==============
+
 
 class TestConfidenceClassifier:
     """Tests for ConfidenceClassifier."""
@@ -249,6 +254,7 @@ class TestConfidenceClassifier:
 
 
 # ============== ScanMode Tests ==============
+
 
 class TestScanMode:
     """Tests for ScanMode enum."""
@@ -330,6 +336,7 @@ class TestRecommendMode:
 
 
 # ============== Evidence Tests ==============
+
 
 class TestEvidenceType:
     """Tests for EvidenceType enum."""
@@ -481,6 +488,7 @@ class TestExplanationResult:
 
 
 # ============== Filtering Tests ==============
+
 
 class TestFilterCriteria:
     """Tests for FilterCriteria."""
@@ -644,6 +652,7 @@ class TestFilterStatistics:
 
 
 # ============== Leakage Re-Scan Tests ==============
+
 
 class TestLeakageType:
     """Tests for LeakageType enum."""

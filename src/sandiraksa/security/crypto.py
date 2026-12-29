@@ -157,13 +157,9 @@ class CryptoEngine:
             DecryptionError: If decryption or authentication fails.
         """
         try:
-            return self._aesgcm.decrypt(
-                encrypted.nonce, encrypted.ciphertext, associated_data
-            )
+            return self._aesgcm.decrypt(encrypted.nonce, encrypted.ciphertext, associated_data)
         except Exception as e:
-            raise DecryptionError(
-                "Decryption failed: data may be corrupted or tampered"
-            ) from e
+            raise DecryptionError("Decryption failed: data may be corrupted or tampered") from e
 
     def encrypt_to_bytes(
         self,

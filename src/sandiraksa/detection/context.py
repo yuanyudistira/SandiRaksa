@@ -336,9 +336,7 @@ class DetectionContext:
 
         self.results = resolved
 
-    def _should_replace(
-        self, existing: DetectionResult, new: DetectionResult
-    ) -> bool:
+    def _should_replace(self, existing: DetectionResult, new: DetectionResult) -> bool:
         """Determine if new result should replace existing."""
         # Higher confidence wins
         if new.score > existing.score + 0.05:  # 5% margin

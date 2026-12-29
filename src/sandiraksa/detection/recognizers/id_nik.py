@@ -3,7 +3,7 @@ NIK (Nomor Induk Kependudukan) Recognizer.
 
 Indonesian National ID Number - 16 digits with embedded information:
 - Digits 1-2: Province code
-- Digits 3-4: City/Regency code  
+- Digits 3-4: City/Regency code
 - Digits 5-6: District code
 - Digits 7-12: Birth date (DDMMYY, female adds 40 to DD)
 - Digits 13-16: Sequence number

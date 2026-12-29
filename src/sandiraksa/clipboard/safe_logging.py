@@ -31,8 +31,7 @@ def log_scan_metadata(
 ) -> None:
     """Log approved, non-sensitive metadata about a completed scan."""
     logger.info(
-        "clipboard scan: backend=%s risk=%s entities=%s len_bucket=%s "
-        "latency_ms=%d generation=%d",
+        "clipboard scan: backend=%s risk=%s entities=%s len_bucket=%s latency_ms=%d generation=%d",
         backend,
         result.risk_level.value,
         _counts_str(result.entity_counts()),
@@ -45,8 +44,7 @@ def log_scan_metadata(
 def log_failure(failure: ScanFailure, *, backend: str) -> None:
     """Log a sanitized scan failure (never contains raw text; design 60)."""
     logger.warning(
-        "clipboard scan failed: backend=%s category=%s generation=%d "
-        "latency_ms=%s msg=%s",
+        "clipboard scan failed: backend=%s category=%s generation=%d latency_ms=%s msg=%s",
         backend,
         failure.category,
         failure.generation,

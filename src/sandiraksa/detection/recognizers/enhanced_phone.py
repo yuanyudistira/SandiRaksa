@@ -85,24 +85,52 @@ PHONE_CONTEXT_KEYWORDS: set[str] = {
 # Indonesian mobile carrier prefixes (after 0 or 62)
 CARRIER_PREFIXES: dict[str, str] = {
     # Telkomsel
-    "811": "Telkomsel", "812": "Telkomsel", "813": "Telkomsel",
-    "821": "Telkomsel", "822": "Telkomsel", "823": "Telkomsel",
-    "851": "Telkomsel", "852": "Telkomsel", "853": "Telkomsel",
+    "811": "Telkomsel",
+    "812": "Telkomsel",
+    "813": "Telkomsel",
+    "821": "Telkomsel",
+    "822": "Telkomsel",
+    "823": "Telkomsel",
+    "851": "Telkomsel",
+    "852": "Telkomsel",
+    "853": "Telkomsel",
     # Indosat Ooredoo
-    "814": "Indosat", "815": "Indosat", "816": "Indosat",
-    "855": "Indosat", "856": "Indosat", "857": "Indosat", "858": "Indosat",
+    "814": "Indosat",
+    "815": "Indosat",
+    "816": "Indosat",
+    "855": "Indosat",
+    "856": "Indosat",
+    "857": "Indosat",
+    "858": "Indosat",
     # XL Axiata
-    "817": "XL", "818": "XL", "819": "XL",
-    "859": "XL", "877": "XL", "878": "XL", "879": "XL",
+    "817": "XL",
+    "818": "XL",
+    "819": "XL",
+    "859": "XL",
+    "877": "XL",
+    "878": "XL",
+    "879": "XL",
     # Axis
-    "831": "Axis", "832": "Axis", "833": "Axis", "838": "Axis",
+    "831": "Axis",
+    "832": "Axis",
+    "833": "Axis",
+    "838": "Axis",
     # Three (3)
-    "895": "Three", "896": "Three", "897": "Three",
-    "898": "Three", "899": "Three",
+    "895": "Three",
+    "896": "Three",
+    "897": "Three",
+    "898": "Three",
+    "899": "Three",
     # Smartfren
-    "881": "Smartfren", "882": "Smartfren", "883": "Smartfren",
-    "884": "Smartfren", "885": "Smartfren", "886": "Smartfren",
-    "887": "Smartfren", "888": "Smartfren", "889": "Smartfren",
+    "881": "Smartfren",
+    "882": "Smartfren",
+    "883": "Smartfren",
+    "884": "Smartfren",
+    "885": "Smartfren",
+    "886": "Smartfren",
+    "887": "Smartfren",
+    "888": "Smartfren",
+    "889": "Smartfren",
 }
 
 
@@ -180,9 +208,8 @@ class EnhancedPhoneRecognizer(BaseUnifiedRecognizer):
         Returns:
             List of UnifiedFinding for detected phones
         """
-        should_detect = (
-            context.should_detect_entity("ID_PHONE") or
-            context.should_detect_entity("PHONE_NUMBER")
+        should_detect = context.should_detect_entity("ID_PHONE") or context.should_detect_entity(
+            "PHONE_NUMBER"
         )
         if not should_detect:
             return []
@@ -271,9 +298,7 @@ class EnhancedPhoneRecognizer(BaseUnifiedRecognizer):
             return None
 
         # Get context window
-        context_before, context_after = segment.get_context_window(
-            start, end, window_size=30
-        )
+        context_before, context_after = segment.get_context_window(start, end, window_size=30)
 
         # Calculate final score
         final_score = validation.score
@@ -281,7 +306,9 @@ class EnhancedPhoneRecognizer(BaseUnifiedRecognizer):
             final_score = min(1.0, final_score + 0.1)
 
         # Determine entity type
-        entity_type = "ID_PHONE" if validation.metadata and validation.metadata.is_mobile else "PHONE_NUMBER"
+        entity_type = (
+            "ID_PHONE" if validation.metadata and validation.metadata.is_mobile else "PHONE_NUMBER"
+        )
 
         finding = UnifiedFinding(
             segment_id=segment.id,
@@ -402,15 +429,11 @@ class EnhancedPhoneRecognizer(BaseUnifiedRecognizer):
                                 pass
 
                         # Format the number
-                        e164 = phonenumbers.format_number(
-                            parsed, PhoneNumberFormat.E164
-                        )
+                        e164 = phonenumbers.format_number(parsed, PhoneNumberFormat.E164)
                         international = phonenumbers.format_number(
                             parsed, PhoneNumberFormat.INTERNATIONAL
                         )
-                        national = phonenumbers.format_number(
-                            parsed, PhoneNumberFormat.NATIONAL
-                        )
+                        national = phonenumbers.format_number(parsed, PhoneNumberFormat.NATIONAL)
 
                         metadata = PhoneMetadata(
                             raw_number=phone_str,
@@ -507,9 +530,7 @@ def format_phone_indonesia(phone: str) -> str:
     if PHONENUMBERS_AVAILABLE:
         try:
             parsed = parse_phone(cleaned, "ID")
-            return phonenumbers.format_number(
-                parsed, PhoneNumberFormat.INTERNATIONAL
-            )
+            return phonenumbers.format_number(parsed, PhoneNumberFormat.INTERNATIONAL)
         except Exception:
             pass
 

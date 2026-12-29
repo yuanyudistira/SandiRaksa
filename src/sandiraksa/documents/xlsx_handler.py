@@ -265,7 +265,9 @@ class XLSXReader:
 
             # Sample first 100 rows for characteristics
             sample_rows = min(100, row_count)
-            for row_idx, row in enumerate(ws.iter_rows(min_row=min_row, max_row=min_row + sample_rows - 1)):
+            for row_idx, row in enumerate(
+                ws.iter_rows(min_row=min_row, max_row=min_row + sample_rows - 1)
+            ):
                 for cell in row:
                     if cell.value is not None:
                         cell_count += 1
@@ -514,8 +516,7 @@ class XLSXWriter:
         if self._workbook is not None:
             self._workbook.save(self._output_path)
             logger.info(
-                f"Saved workbook: {self._output_path} "
-                f"({len(self._modified_cells)} cells modified)"
+                f"Saved workbook: {self._output_path} ({len(self._modified_cells)} cells modified)"
             )
 
     @property

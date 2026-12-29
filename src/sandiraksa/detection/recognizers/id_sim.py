@@ -76,9 +76,7 @@ class SIMRecognizer(BaseUnifiedRecognizer):
     """
 
     # Pattern: 12-14 digits
-    PATTERN: ClassVar[re.Pattern[str]] = re.compile(
-        r"\b(\d{12,14})\b"
-    )
+    PATTERN: ClassVar[re.Pattern[str]] = re.compile(r"\b(\d{12,14})\b")
 
     # Pattern with possible formatting (groups of 4)
     PATTERN_FORMATTED: ClassVar[re.Pattern[str]] = re.compile(
@@ -224,9 +222,7 @@ class SIMRecognizer(BaseUnifiedRecognizer):
             return None
 
         # Get context window
-        context_before, context_after = segment.get_context_window(
-            start, end, window_size=30
-        )
+        context_before, context_after = segment.get_context_window(start, end, window_size=30)
 
         finding = UnifiedFinding(
             segment_id=segment.id,

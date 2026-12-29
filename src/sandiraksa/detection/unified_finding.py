@@ -30,24 +30,24 @@ class ConfidenceBand(str, Enum):
     Internal scores (0.0-1.0) are mapped to these bands.
     """
 
-    HIGH = "high"        # Strong evidence, high confidence
-    MEDIUM = "medium"    # Moderate evidence
-    LOW = "low"          # Weak evidence, may be false positive
+    HIGH = "high"  # Strong evidence, high confidence
+    MEDIUM = "medium"  # Moderate evidence
+    LOW = "low"  # Weak evidence, may be false positive
     CRITICAL = "critical"  # Exact match from deny list
 
 
 class EvidenceType(str, Enum):
     """Types of evidence that support a detection."""
 
-    PATTERN_MATCH = "pattern_match"           # Regex/pattern matched
-    STRUCTURAL_VALID = "structural_valid"     # Structure validated (e.g., NIK format)
-    SEMANTIC_VALID = "semantic_valid"         # Semantic validation passed
-    CONTEXT_POSITIVE = "context_positive"     # Positive context found
-    CONTEXT_NEGATIVE = "context_negative"     # Negative context found
-    NER_DETECTION = "ner_detection"           # NER model detected
-    CUSTOM_TERM = "custom_term"               # Custom term list match
-    PRESIDIO = "presidio"                     # Presidio detected
-    CHECKSUM_VALID = "checksum_valid"         # Checksum validation passed
+    PATTERN_MATCH = "pattern_match"  # Regex/pattern matched
+    STRUCTURAL_VALID = "structural_valid"  # Structure validated (e.g., NIK format)
+    SEMANTIC_VALID = "semantic_valid"  # Semantic validation passed
+    CONTEXT_POSITIVE = "context_positive"  # Positive context found
+    CONTEXT_NEGATIVE = "context_negative"  # Negative context found
+    NER_DETECTION = "ner_detection"  # NER model detected
+    CUSTOM_TERM = "custom_term"  # Custom term list match
+    PRESIDIO = "presidio"  # Presidio detected
+    CHECKSUM_VALID = "checksum_valid"  # Checksum validation passed
 
 
 @dataclass
@@ -128,9 +128,7 @@ class UnifiedFinding(BaseModel):
     end: int = Field(ge=0, description="End position in segment text")
 
     # Confidence
-    raw_score: float = Field(
-        ge=0.0, le=1.0, description="Internal confidence score"
-    )
+    raw_score: float = Field(ge=0.0, le=1.0, description="Internal confidence score")
     confidence_band: ConfidenceBand = Field(
         default=ConfidenceBand.MEDIUM,
         description="User-facing confidence level",

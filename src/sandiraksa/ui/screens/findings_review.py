@@ -44,18 +44,14 @@ class FindingSummaryCard(Card):
         # Title
         title = QLabel(tr("findings.summary"))
         title.setStyleSheet(
-            f"font-size: {FONT_SIZE.LG}px; "
-            f"font-weight: 600; "
-            f"color: {ColorPalette.GRAY_700.value};"
+            f"font-size: {FONT_SIZE.LG}px; font-weight: 600; color: {ColorPalette.GRAY_700.value};"
         )
         self.add_widget(title)
 
         # Total
         self._total_label = QLabel()
         self._total_label.setStyleSheet(
-            f"font-size: {FONT_SIZE.XL}px; "
-            f"font-weight: bold; "
-            f"color: {ColorPalette.PRIMARY.value};"
+            f"font-size: {FONT_SIZE.XL}px; font-weight: bold; color: {ColorPalette.PRIMARY.value};"
         )
         self.add_widget(self._total_label)
 
@@ -170,16 +166,18 @@ class FindingsReviewScreen(QWidget):
         # Findings table
         self._table = QTableWidget()
         self._table.setColumnCount(6)
-        self._table.setHorizontalHeaderLabels([
-            "", tr("findings.entity_type"), tr("findings.original"),
-            tr("findings.replacement"), tr("findings.context"), tr("findings.action"),
-        ])
-        self._table.horizontalHeader().setSectionResizeMode(
-            2, QHeaderView.ResizeMode.Stretch
+        self._table.setHorizontalHeaderLabels(
+            [
+                "",
+                tr("findings.entity_type"),
+                tr("findings.original"),
+                tr("findings.replacement"),
+                tr("findings.context"),
+                tr("findings.action"),
+            ]
         )
-        self._table.horizontalHeader().setSectionResizeMode(
-            4, QHeaderView.ResizeMode.Stretch
-        )
+        self._table.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
+        self._table.horizontalHeader().setSectionResizeMode(4, QHeaderView.ResizeMode.Stretch)
         self._table.setColumnWidth(0, 40)
         self._table.setColumnWidth(1, 120)
         self._table.setColumnWidth(3, 150)
@@ -285,7 +283,8 @@ class FindingsReviewScreen(QWidget):
             checkbox = QTableWidgetItem()
             checkbox.setFlags(Qt.ItemFlag.ItemIsUserCheckable | Qt.ItemFlag.ItemIsEnabled)
             checkbox.setCheckState(
-                Qt.CheckState.Checked if finding_id in self._selected_findings
+                Qt.CheckState.Checked
+                if finding_id in self._selected_findings
                 else Qt.CheckState.Unchecked
             )
             checkbox.setData(Qt.ItemDataRole.UserRole, finding_id)
@@ -316,7 +315,9 @@ class FindingsReviewScreen(QWidget):
 
             # Context
             context = finding.get("context", "")
-            context_item = QTableWidgetItem(context[:100] + "..." if len(context) > 100 else context)
+            context_item = QTableWidgetItem(
+                context[:100] + "..." if len(context) > 100 else context
+            )
             context_item.setFlags(context_item.flags() & ~Qt.ItemFlag.ItemIsEditable)
             context_item.setForeground(QColor(ColorPalette.GRAY_500.value))
             self._table.setItem(row, 4, context_item)
@@ -365,9 +366,7 @@ class FindingsReviewScreen(QWidget):
         """Update UI based on selection."""
         count = len(self._selected_findings)
         self._protect_selected_btn.setEnabled(count > 0)
-        self._protect_selected_btn.setText(
-            f"{tr('findings.protect_selected')} ({count})"
-        )
+        self._protect_selected_btn.setText(f"{tr('findings.protect_selected')} ({count})")
 
         # Update select all checkbox
         self._select_all.blockSignals(True)

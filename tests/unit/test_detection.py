@@ -13,6 +13,7 @@ from sandiraksa.detection import (
     TextSegment,
     get_entity_registry,
 )
+
 # This module tests the LEGACY detection engine (context.py). The package
 # re-exports the unified DetectionConfig/DetectionContext by default, so use
 # the legacy aliases here.
@@ -41,7 +42,7 @@ class TestEntityTypeRegistry:
     def test_get_builtin_type(self):
         """Should get built-in entity types."""
         registry = get_entity_registry()
-        
+
         person = registry.get("PERSON")
         assert person is not None
         assert person.display_name == "Person Name"
@@ -50,41 +51,41 @@ class TestEntityTypeRegistry:
     def test_get_indonesian_types(self):
         """Should get Indonesian-specific types."""
         registry = get_entity_registry()
-        
+
         nik = registry.get("ID_NIK")
         assert nik is not None
         assert nik.category == EntityCategory.GOVERNMENT
-        
+
         id_types = registry.indonesian_types()
         assert len(id_types) >= 7  # NIK, NPWP, KK, PHONE, PASSPORT, SIM, BPJS
 
     def test_enabled_by_default(self):
         """Should return types enabled by default."""
         registry = get_entity_registry()
-        
+
         enabled = registry.enabled_by_default()
         assert len(enabled) > 0
-        
+
         # DATE_TIME should NOT be enabled by default
         assert not any(t.name == "DATE_TIME" for t in enabled)
 
     def test_register_custom_type(self):
         """Should allow registering custom types."""
         registry = get_entity_registry()
-        
+
         custom = EntityType(
             name="TEST_CUSTOM",
             display_name="Test Custom",
             display_name_id="Tes Kustom",
             category=EntityCategory.CUSTOM,
         )
-        
+
         registry.register(custom)
-        
+
         retrieved = registry.get("TEST_CUSTOM")
         assert retrieved is not None
         assert retrieved.display_name == "Test Custom"
-        
+
         # Cleanup
         registry.unregister("TEST_CUSTOM")
 
@@ -96,9 +97,9 @@ class TestRecognizerRegistry:
         """Should register and retrieve recognizers."""
         registry = RecognizerRegistry()
         recognizer = MockRecognizer("test", ["PERSON", "EMAIL_ADDRESS"])
-        
+
         registry.register(recognizer)
-        
+
         retrieved = registry.get("test")
         assert retrieved is not None
         assert retrieved.name == "test"
@@ -108,13 +109,13 @@ class TestRecognizerRegistry:
         registry = RecognizerRegistry()
         recognizer1 = MockRecognizer("rec1", ["PERSON"])
         recognizer2 = MockRecognizer("rec2", ["PERSON", "EMAIL_ADDRESS"])
-        
+
         registry.register(recognizer1)
         registry.register(recognizer2)
-        
+
         person_recs = registry.get_for_entity("PERSON")
         assert len(person_recs) == 2
-        
+
         email_recs = registry.get_for_entity("EMAIL_ADDRESS")
         assert len(email_recs) == 1
 
@@ -123,7 +124,7 @@ class TestRecognizerRegistry:
         registry = RecognizerRegistry()
         registry.register(MockRecognizer("rec1", ["PERSON"]))
         registry.register(MockRecognizer("rec2", ["EMAIL_ADDRESS", "PHONE_NUMBER"]))
-        
+
         supported = registry.supported_entities
         assert "PERSON" in supported
         assert "EMAIL_ADDRESS" in supported
@@ -156,7 +157,7 @@ class TestDetectionResult:
             text="test@example.com",
             score=0.95,
         )
-        
+
         assert r1.overlaps_with(r2)
         assert r2.overlaps_with(r1)
         assert not r1.overlaps_with(r3)
@@ -166,7 +167,7 @@ class TestDetectionResult:
         high = DetectionResult("PERSON", 0, 5, "John", 0.95)
         medium = DetectionResult("PERSON", 0, 5, "John", 0.75)
         low = DetectionResult("PERSON", 0, 5, "John", 0.55)
-        
+
         assert high.confidence_band.value == "high"
         assert medium.confidence_band.value == "medium"
         assert low.confidence_band.value == "low"
@@ -178,7 +179,7 @@ class TestDetectionConfig:
     def test_default_config(self):
         """Should create default config with enabled types."""
         config = DetectionConfig.default()
-        
+
         assert len(config.enabled_entity_types) > 0
         assert "PERSON" in config.enabled_entity_types
         assert "EMAIL_ADDRESS" in config.enabled_entity_types
@@ -201,13 +202,13 @@ class TestDetectionContext:
         )
         context.config.min_confidence = 0.8
         context.config.enabled_entity_types = {"PERSON"}
-        
+
         high_conf = DetectionResult("PERSON", 0, 5, "John", 0.9)
         low_conf = DetectionResult("PERSON", 10, 15, "Jane", 0.6)
-        
+
         context.add_result(high_conf)
         context.add_result(low_conf)
-        
+
         assert len(context.results) == 1
         assert context.results[0].text == "John"
 
@@ -219,13 +220,13 @@ class TestDetectionContext:
             project_id="proj1",
         )
         context.config.enabled_entity_types = {"PERSON"}  # Only PERSON enabled
-        
+
         person = DetectionResult("PERSON", 0, 5, "John", 0.9)
         email = DetectionResult("EMAIL_ADDRESS", 10, 25, "test@test.com", 0.9)
-        
+
         context.add_result(person)
         context.add_result(email)
-        
+
         assert len(context.results) == 1
         assert context.results[0].entity_type == "PERSON"
 
@@ -238,14 +239,14 @@ class TestDetectionContext:
         )
         context.config.enabled_entity_types = {"PERSON"}
         context.config.resolve_overlaps = True
-        
+
         # Add overlapping results with different confidence
         r1 = DetectionResult("PERSON", 0, 10, "John Smith", 0.8)
         r2 = DetectionResult("PERSON", 5, 15, "Smith Jane", 0.95)  # Higher confidence
-        
+
         context.results = [r1, r2]
         context.resolve_overlapping_results()
-        
+
         # Higher confidence should win
         assert len(context.results) == 1
         assert context.results[0].score == 0.95
@@ -257,13 +258,13 @@ class TestDetectionContext:
             file_id="file1",
             project_id="proj1",
         )
-        
+
         assert context.phase == DetectionPhase.INITIALIZING
-        
+
         context.start()
         assert context.phase == DetectionPhase.SCANNING
         assert context.stats.start_time is not None
-        
+
         context.complete()
         assert context.phase == DetectionPhase.COMPLETED
         assert context.stats.end_time is not None
@@ -275,10 +276,10 @@ class TestDetectionEngine:
     def test_engine_initialization(self):
         """Should initialize and shutdown cleanly."""
         engine = DetectionEngine()
-        
+
         engine.initialize()
         assert engine._initialized
-        
+
         engine.shutdown()
         assert not engine._initialized
 
@@ -286,14 +287,14 @@ class TestDetectionEngine:
         """Should analyze text with registered recognizers."""
         engine = DetectionEngine()
         engine.initialize()
-        
+
         # Register mock recognizer
         mock_results = [
             DetectionResult("PERSON", 0, 10, "John Smith", 0.9),
         ]
         recognizer = MockRecognizer("mock", ["PERSON"], mock_results)
         engine.registry.register(recognizer)
-        
+
         # Create context
         context = DetectionContext(
             operation_id="op1",
@@ -301,33 +302,33 @@ class TestDetectionEngine:
             project_id="proj1",
         )
         context.config.enabled_entity_types = {"PERSON"}
-        
+
         # Analyze
         results = engine.analyze_text("John Smith is a person", context)
-        
+
         assert len(results) == 1
         assert results[0].entity_type == "PERSON"
-        
+
         engine.shutdown()
 
     def test_analyze_segment_with_location(self):
         """Should attach location to results."""
         engine = DetectionEngine()
         engine.initialize()
-        
+
         mock_results = [
             DetectionResult("EMAIL_ADDRESS", 0, 16, "test@example.com", 0.95),
         ]
         recognizer = MockRecognizer("mock", ["EMAIL_ADDRESS"], mock_results)
         engine.registry.register(recognizer)
-        
+
         context = DetectionContext(
             operation_id="op1",
             file_id="file1",
             project_id="proj1",
         )
         context.config.enabled_entity_types = {"EMAIL_ADDRESS"}
-        
+
         segment = TextSegment(
             text="test@example.com",
             location=DocumentLocation(
@@ -338,11 +339,11 @@ class TestDetectionEngine:
             ),
             parent_offset=0,
         )
-        
+
         results = engine.analyze_segment(segment, context)
-        
+
         assert len(results) == 1
         assert results[0].document_location is not None
         assert results[0].document_location.component_type == "cell"
-        
+
         engine.shutdown()

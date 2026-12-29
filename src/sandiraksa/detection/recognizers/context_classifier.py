@@ -29,11 +29,34 @@ from sandiraksa.detection.context import DetectionResult
 # Order matters: more specific labels should be checked first.
 _LABEL_TO_ENTITY: list[tuple[tuple[str, ...], str]] = [
     # Birth date (check before generic name/date)
-    (("tanggal lahir", "tgl lahir", "tgl. lahir", "date of birth", "dob",
-      "birth date", "ttl", "lahir"), "DATE_OF_BIRTH"),
+    (
+        (
+            "tanggal lahir",
+            "tgl lahir",
+            "tgl. lahir",
+            "date of birth",
+            "dob",
+            "birth date",
+            "ttl",
+            "lahir",
+        ),
+        "DATE_OF_BIRTH",
+    ),
     # Person name
-    (("nama lengkap", "nama pasien", "nama karyawan", "nama pelanggan",
-      "nama mock", "nama", "full name", "patient name", "name"), "PERSON"),
+    (
+        (
+            "nama lengkap",
+            "nama pasien",
+            "nama karyawan",
+            "nama pelanggan",
+            "nama mock",
+            "nama",
+            "full name",
+            "patient name",
+            "name",
+        ),
+        "PERSON",
+    ),
     # NIK
     (("nik", "no ktp", "nomor ktp", "no. ktp"), "ID_NIK"),
     # NPWP
@@ -45,19 +68,36 @@ _LABEL_TO_ENTITY: list[tuple[tuple[str, ...], str]] = [
     # Email
     (("email", "e-mail", "surel"), "EMAIL_ADDRESS"),
     # Phone
-    (("telepon", "telp", "no telp", "no hp", "nomor hp", "handphone",
-      "phone", "kontak"), "PHONE_NUMBER"),
+    (
+        ("telepon", "telp", "no telp", "no hp", "nomor hp", "handphone", "phone", "kontak"),
+        "PHONE_NUMBER",
+    ),
     # Address
     (("alamat", "address", "domisili"), "LOCATION"),
 ]
 
 
 # Labels that indicate the value is NOT sensitive (skip detection)
-_NON_SENSITIVE_LABELS: frozenset[str] = frozenset({
-    "jenis kelamin", "gender", "penjamin", "emr id", "encounter",
-    "diagnosis", "diagnosa", "icd-10", "icd", "keluhan", "terapi",
-    "tanda vital", "spo2", "td", "suhu", "penanggung",
-})
+_NON_SENSITIVE_LABELS: frozenset[str] = frozenset(
+    {
+        "jenis kelamin",
+        "gender",
+        "penjamin",
+        "emr id",
+        "encounter",
+        "diagnosis",
+        "diagnosa",
+        "icd-10",
+        "icd",
+        "keluhan",
+        "terapi",
+        "tanda vital",
+        "spo2",
+        "td",
+        "suhu",
+        "penanggung",
+    }
+)
 
 
 def _normalize(label: str) -> str:

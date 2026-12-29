@@ -55,6 +55,7 @@ class TestDenyListStore:
         # Simulate a hand-edited file with mixed case / duplicates.
         store = DenyListStore(config_path=tmp_path / "deny.json")
         import json
+
         (tmp_path / "deny.json").write_text(
             json.dumps({"terms": ["Server", "server", "LOG"]}),
             encoding="utf-8",
@@ -104,9 +105,7 @@ class TestPersonFilterIntegration:
         store.save(["server"])
 
         # Point the module store at our temp file and reload.
-        monkeypatch.setattr(
-            dl, "DenyListStore", lambda: DenyListStore(tmp_path / "deny.json")
-        )
+        monkeypatch.setattr(dl, "DenyListStore", lambda: DenyListStore(tmp_path / "deny.json"))
         terms = dl.reload_global_deny_list()
         assert "server" in terms
 

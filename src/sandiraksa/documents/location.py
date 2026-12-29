@@ -121,9 +121,7 @@ class DocumentLocation(BaseModel):
     )
     table_index: int | None = Field(default=None, ge=0, description="Index of table (0-indexed)")
     table_row: int | None = Field(default=None, ge=0, description="Row within table (0-indexed)")
-    table_col: int | None = Field(
-        default=None, ge=0, description="Column within table (0-indexed)"
-    )
+    table_col: int | None = Field(default=None, ge=0, description="Column within table (0-indexed)")
 
     # OOXML-specific references
     shape_id: str | None = Field(default=None, description="PowerPoint shape identifier")
@@ -141,9 +139,7 @@ class DocumentLocation(BaseModel):
 
     # Section/hierarchy
     section_index: int | None = Field(default=None, ge=0, description="Document section index")
-    heading_level: int | None = Field(
-        default=None, ge=1, le=6, description="Heading level (1-6)"
-    )
+    heading_level: int | None = Field(default=None, ge=1, le=6, description="Heading level (1-6)")
 
     model_config = {"frozen": False, "extra": "forbid"}
 

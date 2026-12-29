@@ -55,9 +55,11 @@ from sandiraksa.detection.recognizers.id_passport import (
 # Test Fixtures
 # =============================================================================
 
+
 @pytest.fixture
 def make_segment():
     """Factory for creating test segments."""
+
     def _make(
         text: str,
         file_id: str = "test.txt",
@@ -73,12 +75,14 @@ def make_segment():
         if table_headers:
             segment.table_headers = table_headers
         return segment
+
     return _make
 
 
 @pytest.fixture
 def make_context():
     """Factory for creating detection context."""
+
     def _make(segment: LogicalSegment, entities: list[str] | None = None) -> DetectionContext:
         config = DetectionConfig(entities=entities)
         return DetectionContext(
@@ -86,12 +90,14 @@ def make_context():
             config=config,
             file_type="txt",
         )
+
     return _make
 
 
 # =============================================================================
 # Enhanced NIK Recognizer Tests
 # =============================================================================
+
 
 class TestEnhancedNIKRecognizer:
     """Tests for EnhancedNIKRecognizer."""
@@ -179,6 +185,7 @@ class TestEnhancedNIKRecognizer:
 # Enhanced NPWP Recognizer Tests
 # =============================================================================
 
+
 class TestEnhancedNPWPRecognizer:
     """Tests for EnhancedNPWPRecognizer."""
 
@@ -237,6 +244,7 @@ class TestEnhancedNPWPRecognizer:
 # Enhanced KK Recognizer Tests
 # =============================================================================
 
+
 class TestEnhancedKKRecognizer:
     """Tests for EnhancedKKRecognizer."""
 
@@ -292,6 +300,7 @@ class TestEnhancedKKRecognizer:
 # =============================================================================
 # Enhanced Phone Recognizer Tests
 # =============================================================================
+
 
 class TestEnhancedPhoneRecognizer:
     """Tests for EnhancedPhoneRecognizer."""
@@ -364,6 +373,7 @@ class TestEnhancedPhoneRecognizer:
 # BPJS Recognizer Tests
 # =============================================================================
 
+
 class TestBPJSRecognizer:
     """Tests for BPJSRecognizer."""
 
@@ -419,6 +429,7 @@ class TestBPJSRecognizer:
 # SIM Recognizer Tests
 # =============================================================================
 
+
 class TestSIMRecognizer:
     """Tests for SIMRecognizer."""
 
@@ -469,6 +480,7 @@ class TestSIMRecognizer:
 # =============================================================================
 # Passport Recognizer Tests
 # =============================================================================
+
 
 class TestPassportRecognizer:
     """Tests for PassportRecognizer."""
@@ -554,6 +566,7 @@ class TestPassportRecognizer:
 # =============================================================================
 # Integration Tests
 # =============================================================================
+
 
 class TestRecognizerIntegration:
     """Integration tests for all recognizers working together."""

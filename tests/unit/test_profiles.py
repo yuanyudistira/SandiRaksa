@@ -22,7 +22,7 @@ class TestPrivacyProfile:
     def test_profile_attributes(self):
         """Test profile has all required attributes."""
         profile = STANDARD_PROFILE
-        
+
         assert profile.id == "standard"
         assert profile.name == "Standard PII"
         assert profile.name_id == "PII Standar"
@@ -34,7 +34,7 @@ class TestPrivacyProfile:
     def test_profile_to_dict(self):
         """Test profile serialization."""
         result = STANDARD_PROFILE.to_dict()
-        
+
         assert result["id"] == "standard"
         assert result["name"] == "Standard PII"
         assert "entity_types" in result
@@ -47,7 +47,7 @@ class TestProfileRegistry:
     def test_get_profile_standard(self):
         """Test getting standard profile."""
         profile = get_profile("standard")
-        
+
         assert profile is not None
         assert profile.id == "standard"
         assert profile == STANDARD_PROFILE
@@ -55,7 +55,7 @@ class TestProfileRegistry:
     def test_get_profile_hr(self):
         """Test getting HR profile."""
         profile = get_profile("hr")
-        
+
         assert profile is not None
         assert profile.id == "hr"
         assert "SALARY" in profile.entity_types
@@ -63,7 +63,7 @@ class TestProfileRegistry:
     def test_get_profile_banking(self):
         """Test getting banking profile."""
         profile = get_profile("banking")
-        
+
         assert profile is not None
         assert "CREDIT_CARD" in profile.entity_types
         assert profile.min_confidence == 0.8
@@ -71,34 +71,34 @@ class TestProfileRegistry:
     def test_get_profile_healthcare(self):
         """Test getting healthcare profile."""
         profile = get_profile("healthcare")
-        
+
         assert profile is not None
         assert "MEDICAL_RECORD_NUMBER" in profile.entity_types
 
     def test_get_profile_legal(self):
         """Test getting legal profile."""
         profile = get_profile("legal")
-        
+
         assert profile is not None
         assert "CONTRACT_NUMBER" in profile.entity_types
 
     def test_get_profile_not_found(self):
         """Test getting non-existent profile."""
         profile = get_profile("nonexistent")
-        
+
         assert profile is None
 
     def test_get_all_profiles(self):
         """Test getting all profiles."""
         profiles = get_all_profiles()
-        
+
         assert len(profiles) == 5
         assert all(isinstance(p, PrivacyProfile) for p in profiles)
 
     def test_get_profile_names(self):
         """Test getting profile names."""
         names = get_profile_names()
-        
+
         assert "standard" in names
         assert names["standard"] == "Standard PII"
         assert len(names) == 5
@@ -122,7 +122,7 @@ class TestProfileEntityTypes:
     def test_standard_has_common_types(self):
         """Test standard profile has common PII types."""
         types = STANDARD_PROFILE.entity_types
-        
+
         assert "PERSON" in types
         assert "EMAIL_ADDRESS" in types
         assert "PHONE_NUMBER" in types

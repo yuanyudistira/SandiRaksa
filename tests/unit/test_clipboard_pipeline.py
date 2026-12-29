@@ -101,27 +101,33 @@ class TestNormalize:
         assert normalize_findings([Finding("X", -1, 3, 0.9, "low")]) == []
 
     def test_dedupe_exact_span_keeps_higher_score(self):
-        out = normalize_findings([
-            Finding("ID_NIK", 0, 5, 0.7, "high"),
-            Finding("ID_NIK", 0, 5, 0.9, "high"),
-        ])
+        out = normalize_findings(
+            [
+                Finding("ID_NIK", 0, 5, 0.7, "high"),
+                Finding("ID_NIK", 0, 5, 0.9, "high"),
+            ]
+        )
         assert len(out) == 1
         assert out[0].score == 0.9
 
     def test_overlap_severity_wins(self):
         # PERSON (medium) vs MEDICAL_RECORD (critical) overlapping -> critical.
-        out = normalize_findings([
-            Finding("PERSON", 0, 10, 0.9, "medium"),
-            Finding("MEDICAL_RECORD", 0, 6, 0.75, "critical"),
-        ])
+        out = normalize_findings(
+            [
+                Finding("PERSON", 0, 10, 0.9, "medium"),
+                Finding("MEDICAL_RECORD", 0, 6, 0.75, "critical"),
+            ]
+        )
         assert len(out) == 1
         assert out[0].entity_type == "MEDICAL_RECORD"
 
     def test_non_overlapping_sorted(self):
-        out = normalize_findings([
-            Finding("EMAIL_ADDRESS", 20, 30, 0.8, "medium"),
-            Finding("ID_NIK", 0, 16, 0.9, "high"),
-        ])
+        out = normalize_findings(
+            [
+                Finding("EMAIL_ADDRESS", 20, 30, 0.8, "medium"),
+                Finding("ID_NIK", 0, 16, 0.9, "high"),
+            ]
+        )
         assert [f.start for f in out] == [0, 20]
 
 
@@ -143,10 +149,12 @@ class TestRiskPolicy:
         assert r == ClipboardRiskLevel.CRITICAL
 
     def test_multiple_medium_escalates_to_high(self):
-        r = compute_risk_level([
-            Finding("EMAIL_ADDRESS", 0, 5, 0.8, "medium"),
-            Finding("PERSON", 6, 10, 0.9, "medium"),
-        ])
+        r = compute_risk_level(
+            [
+                Finding("EMAIL_ADDRESS", 0, 5, 0.8, "medium"),
+                Finding("PERSON", 6, 10, 0.9, "medium"),
+            ]
+        )
         assert r == ClipboardRiskLevel.HIGH
 
     def test_single_medium_stays_medium(self):

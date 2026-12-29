@@ -61,10 +61,20 @@ logger = logging.getLogger(__name__)
 
 # Heading styles in Word
 HEADING_STYLES = {
-    'Heading 1', 'Heading 2', 'Heading 3', 'Heading 4',
-    'Heading 5', 'Heading 6', 'Title', 'Subtitle',
-    'Heading1', 'Heading2', 'Heading3', 'Heading4',
-    'TOC Heading', 'TOCHeading',
+    "Heading 1",
+    "Heading 2",
+    "Heading 3",
+    "Heading 4",
+    "Heading 5",
+    "Heading 6",
+    "Title",
+    "Subtitle",
+    "Heading1",
+    "Heading2",
+    "Heading3",
+    "Heading4",
+    "TOC Heading",
+    "TOCHeading",
 }
 
 
@@ -132,12 +142,12 @@ class DocxDocumentAdapter(BaseDocumentAdapter):
 
             # Process each paragraph
             for i, para_data in enumerate(all_paras):
-                para = para_data['paragraph']
-                component = para_data['component']
+                para = para_data["paragraph"]
+                component = para_data["component"]
 
                 # Get previous/next text for context
-                prev_text = all_paras[i - 1]['text'] if i > 0 else None
-                next_text = all_paras[i + 1]['text'] if i < len(all_paras) - 1 else None
+                prev_text = all_paras[i - 1]["text"] if i > 0 else None
+                next_text = all_paras[i + 1]["text"] if i < len(all_paras) - 1 else None
 
                 # Check if this is a heading
                 if self._is_heading(para):
@@ -148,7 +158,7 @@ class DocxDocumentAdapter(BaseDocumentAdapter):
                 logical_text, char_map = self._reconstruct_from_runs(
                     para,
                     para_index,
-                    para_data.get('parent_id'),
+                    para_data.get("parent_id"),
                 )
 
                 if not logical_text.strip():
@@ -165,7 +175,7 @@ class DocxDocumentAdapter(BaseDocumentAdapter):
                     heading=current_heading,
                     previous_text=prev_text,
                     next_text=next_text,
-                    table_data=para_data.get('table_data'),
+                    table_data=para_data.get("table_data"),
                     is_header=self._is_heading(para),
                 )
 
@@ -178,10 +188,7 @@ class DocxDocumentAdapter(BaseDocumentAdapter):
 
             total_chars = sum(len(seg.text) for seg in segments)
 
-            logger.info(
-                f"Extracted {len(segments)} segments from DOCX "
-                f"({total_chars} chars)"
-            )
+            logger.info(f"Extracted {len(segments)} segments from DOCX ({total_chars} chars)")
 
             return ExtractionResult(
                 segments=segments,
@@ -206,9 +213,7 @@ class DocxDocumentAdapter(BaseDocumentAdapter):
                 cause=e,
             ) from e
 
-    def _collect_all_paragraphs(
-        self, doc: "Document"
-    ) -> list[dict[str, Any]]:
+    def _collect_all_paragraphs(self, doc: "Document") -> list[dict[str, Any]]:
         """
         Collect all paragraphs from document with metadata.
 
@@ -224,12 +229,14 @@ class DocxDocumentAdapter(BaseDocumentAdapter):
 
         # Body paragraphs
         for para in doc.paragraphs:
-            paras.append({
-                'paragraph': para,
-                'text': para.text,
-                'component': DocumentComponent.DOCX_PARAGRAPH,
-                'parent_id': 'body',
-            })
+            paras.append(
+                {
+                    "paragraph": para,
+                    "text": para.text,
+                    "component": DocumentComponent.DOCX_PARAGRAPH,
+                    "parent_id": "body",
+                }
+            )
 
         # Tables
         for table_idx, table in enumerate(doc.tables):
@@ -244,40 +251,48 @@ class DocxDocumentAdapter(BaseDocumentAdapter):
                         if cell_idx > 0 and row.cells:
                             row_header = row.cells[0].text.strip()
 
-                        paras.append({
-                            'paragraph': para,
-                            'text': para.text,
-                            'component': DocumentComponent.DOCX_TABLE_CELL,
-                            'parent_id': f'table_{table_idx}',
-                            'table_data': {
-                                'table_index': table_idx,
-                                'row_index': row_idx,
-                                'cell_index': cell_idx,
-                                'table_headers': table_headers,
-                                'row_header': row_header,
-                                'column_header': table_headers[cell_idx] if cell_idx < len(table_headers) else None,
-                            },
-                        })
+                        paras.append(
+                            {
+                                "paragraph": para,
+                                "text": para.text,
+                                "component": DocumentComponent.DOCX_TABLE_CELL,
+                                "parent_id": f"table_{table_idx}",
+                                "table_data": {
+                                    "table_index": table_idx,
+                                    "row_index": row_idx,
+                                    "cell_index": cell_idx,
+                                    "table_headers": table_headers,
+                                    "row_header": row_header,
+                                    "column_header": table_headers[cell_idx]
+                                    if cell_idx < len(table_headers)
+                                    else None,
+                                },
+                            }
+                        )
 
         # Headers and footers
         for section_idx, section in enumerate(doc.sections):
             if section.header:
                 for para in section.header.paragraphs:
-                    paras.append({
-                        'paragraph': para,
-                        'text': para.text,
-                        'component': DocumentComponent.DOCX_HEADER,
-                        'parent_id': f'header_{section_idx}',
-                    })
+                    paras.append(
+                        {
+                            "paragraph": para,
+                            "text": para.text,
+                            "component": DocumentComponent.DOCX_HEADER,
+                            "parent_id": f"header_{section_idx}",
+                        }
+                    )
 
             if section.footer:
                 for para in section.footer.paragraphs:
-                    paras.append({
-                        'paragraph': para,
-                        'text': para.text,
-                        'component': DocumentComponent.DOCX_FOOTER,
-                        'parent_id': f'footer_{section_idx}',
-                    })
+                    paras.append(
+                        {
+                            "paragraph": para,
+                            "text": para.text,
+                            "component": DocumentComponent.DOCX_FOOTER,
+                            "parent_id": f"footer_{section_idx}",
+                        }
+                    )
 
         return paras
 
@@ -424,9 +439,9 @@ class DocxDocumentAdapter(BaseDocumentAdapter):
 
         # Add table info to location if applicable
         if table_data:
-            location.table_index = table_data.get('table_index')
-            location.table_row = table_data.get('row_index')
-            location.table_col = table_data.get('cell_index')
+            location.table_index = table_data.get("table_index")
+            location.table_row = table_data.get("row_index")
+            location.table_col = table_data.get("cell_index")
 
         # Build table headers list
         table_headers: list[str] = []
@@ -434,10 +449,10 @@ class DocxDocumentAdapter(BaseDocumentAdapter):
         column_index: int | None = None
 
         if table_data:
-            table_headers = table_data.get('table_headers', [])
-            if table_data.get('row_header'):
-                row_headers = [table_data['row_header']]
-            column_index = table_data.get('cell_index')
+            table_headers = table_data.get("table_headers", [])
+            if table_data.get("row_header"):
+                row_headers = [table_data["row_header"]]
+            column_index = table_data.get("cell_index")
 
         # Detect key-value patterns in text
         key_label = self._detect_key_label(text)
@@ -473,7 +488,7 @@ class DocxDocumentAdapter(BaseDocumentAdapter):
         import re
 
         # Pattern for "Key: Value" or "Key = Value"
-        match = re.match(r'^(.{1,30}?)\s*[:=]\s*(.+)$', text)
+        match = re.match(r"^(.{1,30}?)\s*[:=]\s*(.+)$", text)
         if match:
             key = match.group(1).strip()
             if len(key) <= 25:
@@ -516,9 +531,7 @@ class DocxDocumentAdapter(BaseDocumentAdapter):
 
         return segments
 
-    def _extract_metadata(
-        self, doc: "Document", file_path: Path
-    ) -> dict[str, Any]:
+    def _extract_metadata(self, doc: "Document", file_path: Path) -> dict[str, Any]:
         """
         Extract document metadata.
 
@@ -598,7 +611,7 @@ class DocxDocumentAdapter(BaseDocumentAdapter):
                     failed += len(rep_list)
                     continue
 
-                para = all_paras[para_idx]['paragraph']
+                para = all_paras[para_idx]["paragraph"]
 
                 # Sort replacements by position (descending) to apply from end
                 rep_list.sort(
@@ -741,7 +754,7 @@ class DocxDocumentAdapter(BaseDocumentAdapter):
         """
         import re
 
-        match = re.search(r'run_(\d+)', component_id)
+        match = re.search(r"run_(\d+)", component_id)
         if match:
             return int(match.group(1))
         return None
@@ -774,10 +787,7 @@ class DocxDocumentAdapter(BaseDocumentAdapter):
             # Can we access tables?
             table_count = len(doc.tables)
 
-            logger.debug(
-                f"Validated DOCX: {para_count} paragraphs, "
-                f"{table_count} tables"
-            )
+            logger.debug(f"Validated DOCX: {para_count} paragraphs, {table_count} tables")
 
             return True, []
 

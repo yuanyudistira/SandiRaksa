@@ -71,8 +71,7 @@ class RestoreViewScreen(QWidget):
         self._input_text = QPlainTextEdit()
         self._input_text.setPlaceholderText(tr("restore.paste_hint"))
         self._input_text.setStyleSheet(
-            f"font-family: 'Consolas', 'Monaco', monospace; "
-            f"font-size: {FONT_SIZE.MD}px;"
+            f"font-family: 'Consolas', 'Monaco', monospace; font-size: {FONT_SIZE.MD}px;"
         )
         self._input_text.textChanged.connect(self._on_input_changed)
         input_layout.addWidget(self._input_text)
@@ -139,6 +138,7 @@ class RestoreViewScreen(QWidget):
 
         # Count tokens (simple regex match for [[TYPE_HEXID]])
         import re
+
         tokens = re.findall(r"\[\[[A-Z_]+_[A-Fa-f0-9]+\]\]", text)
         count = len(tokens)
 
@@ -168,9 +168,7 @@ class RestoreViewScreen(QWidget):
         self._copy_btn.setEnabled(bool(restored_text))
 
         if invalid_count > 0:
-            self._status_label.setText(
-                tr("restore.invalid_tokens", count=invalid_count)
-            )
+            self._status_label.setText(tr("restore.invalid_tokens", count=invalid_count))
             self._status_label.setStyleSheet(f"color: {ColorPalette.WARNING.value};")
         else:
             self._status_label.setText("✓ " + tr("restore.restored"))
