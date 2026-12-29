@@ -1,236 +1,133 @@
-"""
-Ephemeral protected token mapping store.
+"""Encrypted, bounded, mission-local storage."""
 
-Provides in-process encrypted storage for token-to-value mappings
-with AES-256-GCM and HMAC-based deterministic token IDs.
-"""
-
-from __future__ import annotations
-
+import hashlib
+import hmac
+import json
 import secrets
-from dataclasses import dataclass, field
-from typing import TYPE_CHECKING
+from contextlib import contextmanager
+from threading import RLock
 
-from sandiraksa.security.crypto import (
-    CryptoEngine,
-    DecryptionError,
-    compute_hmac,
-)
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
-if TYPE_CHECKING:
-    from uuid import UUID
-
-# Error codes for protected store operations
+DEFAULT_MAX_MAPPINGS = 10000
 ERROR_MAPPING_CAPACITY_EXCEEDED = "mapping_capacity_exceeded"
-ERROR_TOKEN_NOT_FOUND = "token_not_found"
+ERROR_TOKEN_NOT_FOUND = "token_not_found"  # noqa: S105
 ERROR_DECRYPTION_FAILED = "decryption_failed"
 
-# Default maximum mappings per scope
-DEFAULT_MAX_MAPPINGS = 10_000
 
-# Key size for HMAC-based token ID generation (32 bytes = 256 bits)
-SCOPE_KEY_SIZE = 32
-
-
-@dataclass
 class StoredMapping:
-    """Internal storage for an encrypted mapping."""
+    __slots__ = ("encrypted_value", "entity_type", "token_id")
 
-    token_id: str  # 32 hex chars (128-bit entropy)
-    entity_type: str
-    encrypted_value: bytes  # AES-256-GCM encrypted original value
+    def __init__(self, token_id, entity_type, encrypted_value):
+        self.token_id = token_id
+        self.entity_type = entity_type
+        self.encrypted_value = encrypted_value
+
+    def __reduce__(self):
+        raise TypeError("private record")
 
 
-@dataclass
 class EphemeralMappingStore:
-    """
-    In-process encrypted token mapping store.
-
-    Features:
-    - Ephemeral scope key (256 bits, generated per store)
-    - AES-256-GCM encryption with AAD = scope_id|token|entity_type
-    - HMAC-based deterministic token IDs (128-bit entropy)
-    - Bounded capacity to prevent memory exhaustion
-    - Same value + entity_type produces same token within scope
-
-    Security invariants:
-    - Original values never stored in plaintext
-    - Token IDs are deterministic within scope but unpredictable across scopes
-    - AAD binding prevents token reuse across different contexts
-    """
-
-    scope_id: str
-    max_mappings: int = DEFAULT_MAX_MAPPINGS
-    _scope_key: bytes = field(default_factory=lambda: secrets.token_bytes(SCOPE_KEY_SIZE))
-    _mappings: dict[str, StoredMapping] = field(default_factory=dict)
-    _crypto: CryptoEngine | None = field(default=None, repr=False)
-
-    def __post_init__(self) -> None:
-        """Initialize crypto engine with scope key."""
-        if self._crypto is None:
-            object.__setattr__(self, "_crypto", CryptoEngine(self._scope_key))
+    def __init__(self, scope_id, max_mappings=DEFAULT_MAX_MAPPINGS):
+        if type(max_mappings) is not int or not 0 < max_mappings <= DEFAULT_MAX_MAPPINGS:
+            raise ValueError("invalid capacity")
+        self.scope_id = str(scope_id)
+        self.max_mappings = max_mappings
+        self._scope_key = secrets.token_bytes(32)
+        self._crypto = AESGCM(secrets.token_bytes(32))
+        self._mappings = {}
+        self._bytes = 0
+        self._scope = None
+        self._lock = RLock()
 
     @classmethod
-    def create(cls, scope_id: str | UUID, max_mappings: int = DEFAULT_MAX_MAPPINGS) -> EphemeralMappingStore:
-        """
-        Create a new ephemeral mapping store for a scope.
+    def create(cls, scope_id, max_mappings=DEFAULT_MAX_MAPPINGS):
+        return cls(scope_id, max_mappings)
 
-        Args:
-            scope_id: Unique scope identifier (UUID or string).
-            max_mappings: Maximum number of mappings allowed.
+    def bind(self, scope):
+        with scope._lock:
+            if (
+                self.scope_id != str(scope.scope_id)
+                or not scope.is_usable()
+                or self._crypto is None
+            ):
+                raise ValueError("invalid scope_id")
+            if self._scope is None and not scope._stores:
+                self._scope = scope
+                self._lock = scope._lock
+                scope._stores.append(self)
+            if self._scope is not scope:
+                raise ValueError("invalid scope")
 
-        Returns:
-            New EphemeralMappingStore instance.
-        """
-        return cls(
-            scope_id=str(scope_id),
-            max_mappings=max_mappings,
-        )
+    def _usable(self):
+        return self._crypto is not None and (self._scope is None or self._scope.is_usable())
 
-    def _compute_token_id(self, entity_type: str, normalized_value: str) -> str:
-        """
-        Compute deterministic token ID using HMAC.
+    @contextmanager
+    def transaction(self):
+        with self._lock:
+            before = self._mappings.copy()
+            size = self._bytes
+            committed = []
+            try:
+                yield committed
+            finally:
+                if not committed and self._usable():
+                    self._mappings = before
+                    self._bytes = size
 
-        Uses HMAC-SHA256 with scope key over entity_type|normalized_value.
-        Takes first 16 bytes (128 bits) for 32 hex character ID.
+    def _compute_token_id(self, entity_type, original_value):
+        data = json.dumps([entity_type, original_value], ensure_ascii=False).encode()
+        return hmac.new(self._scope_key, data, hashlib.sha256).hexdigest()[:32]
 
-        Args:
-            entity_type: Entity type (e.g., "EMAIL_ADDRESS").
-            normalized_value: Normalized original value.
+    def _build_aad(self, token_id, entity_type):
+        return json.dumps([self.scope_id, token_id, entity_type]).encode()
 
-        Returns:
-            32-character hex token ID.
-        """
-        # Combine entity_type and value with separator
-        data = f"{entity_type}|{normalized_value}".encode("utf-8")
-        hmac_digest = compute_hmac(self._scope_key, data)
-        # Take first 16 bytes (128 bits) = 32 hex chars
-        return hmac_digest[:16].hex()
+    def store_or_get(self, entity_type, original_value):
+        with self._lock:
+            if not self._usable():
+                raise ValueError("inactive store")
+            raw = original_value.encode()
+            if len(raw) > 65536 or len(entity_type.encode()) > 64:
+                raise ValueError(ERROR_MAPPING_CAPACITY_EXCEEDED)
+            key = self._compute_token_id(entity_type, original_value)
+            if key in self._mappings:
+                if self.retrieve(key, entity_type) != original_value:
+                    raise ValueError("collision")
+                return key, False
+            aad = self._build_aad(key, entity_type)
+            size = len(raw) + len(aad) + 28
+            if len(self._mappings) >= self.max_mappings or self._bytes + size > 4194304:
+                raise ValueError(ERROR_MAPPING_CAPACITY_EXCEEDED)
+            nonce = secrets.token_bytes(12)
+            encrypted = nonce + self._crypto.encrypt(nonce, raw, aad)
+            self._mappings[key] = StoredMapping(key, entity_type, encrypted)
+            self._bytes += size
+            return key, True
 
-    def _build_aad(self, token_id: str, entity_type: str) -> bytes:
-        """
-        Build Additional Authenticated Data for encryption.
+    def retrieve(self, token_id, entity_type):
+        with self._lock:
+            if not self._usable() or self.get_entity_type(token_id) != entity_type:
+                return None
+            blob = self._mappings[token_id].encrypted_value
+            return self._crypto.decrypt(
+                blob[:12], blob[12:], self._build_aad(token_id, entity_type)
+            ).decode()
 
-        AAD = scope_id|token_id|entity_type
+    def has_token(self, token_id):
+        return self.get_entity_type(token_id) is not None
 
-        Args:
-            token_id: The token identifier.
-            entity_type: Entity type.
-
-        Returns:
-            AAD bytes for authenticated encryption.
-        """
-        return f"{self.scope_id}|{token_id}|{entity_type}".encode("utf-8")
-
-    def store_or_get(
-        self,
-        entity_type: str,
-        original_value: str,
-    ) -> tuple[str, bool]:
-        """
-        Store a value and return its token ID, or return existing token ID.
-
-        If the same entity_type + original_value was stored before, returns
-        the existing token ID without storing again.
-
-        Args:
-            entity_type: Entity type (e.g., "EMAIL_ADDRESS").
-            original_value: Original sensitive value to protect.
-
-        Returns:
-            Tuple of (token_id, is_new) where is_new is True if newly stored.
-
-        Raises:
-            ValueError: If mapping capacity would be exceeded.
-        """
-        # Normalize value for consistent lookup
-        normalized = original_value.strip()
-        token_id = self._compute_token_id(entity_type, normalized)
-
-        # Check if already stored
-        if token_id in self._mappings:
-            return token_id, False
-
-        # Check capacity
-        if len(self._mappings) >= self.max_mappings:
-            raise ValueError(ERROR_MAPPING_CAPACITY_EXCEEDED)
-
-        # Encrypt and store
-        aad = self._build_aad(token_id, entity_type)
-        encrypted = self._crypto.encrypt_to_bytes(
-            original_value.encode("utf-8"),
-            associated_data=aad,
-        )
-
-        self._mappings[token_id] = StoredMapping(
-            token_id=token_id,
-            entity_type=entity_type,
-            encrypted_value=encrypted,
-        )
-
-        return token_id, True
-
-    def retrieve(self, token_id: str, entity_type: str) -> str | None:
-        """
-        Retrieve and decrypt original value for a token.
-
-        Args:
-            token_id: Token identifier to look up.
-            entity_type: Expected entity type (must match).
-
-        Returns:
-            Decrypted original value, or None if not found.
-
-        Raises:
-            DecryptionError: If decryption fails (tampered data).
-        """
-        mapping = self._mappings.get(token_id)
-        if mapping is None:
-            return None
-
-        # Verify entity type matches
-        if mapping.entity_type != entity_type:
-            return None
-
-        # Decrypt with AAD verification
-        aad = self._build_aad(token_id, entity_type)
-        try:
-            plaintext = self._crypto.decrypt_from_bytes(
-                mapping.encrypted_value,
-                associated_data=aad,
-            )
-            return plaintext.decode("utf-8")
-        except DecryptionError:
-            raise
-
-    def has_token(self, token_id: str) -> bool:
-        """Check if a token exists in the store."""
-        return token_id in self._mappings
-
-    def get_entity_type(self, token_id: str) -> str | None:
-        """Get the entity type for a stored token."""
-        mapping = self._mappings.get(token_id)
-        return mapping.entity_type if mapping else None
+    def get_entity_type(self, token_id):
+        with self._lock:
+            record = self._mappings.get(token_id)
+            return record.entity_type if record and self._usable() else None
 
     @property
-    def count(self) -> int:
-        """Number of mappings stored."""
-        return len(self._mappings)
+    def count(self):
+        with self._lock:
+            return len(self._mappings) if self._usable() else 0
 
-    def clear(self) -> None:
-        """
-        Securely clear all mappings.
-
-        Called on scope close to release memory.
-        """
-        self._mappings.clear()
-
-
-__all__ = [
-    "DEFAULT_MAX_MAPPINGS",
-    "ERROR_DECRYPTION_FAILED",
-    "ERROR_MAPPING_CAPACITY_EXCEEDED",
-    "ERROR_TOKEN_NOT_FOUND",
-    "EphemeralMappingStore",
-    "StoredMapping",
-]
+    def clear(self):
+        with self._lock:
+            self._mappings.clear()
+            self._crypto = self._scope_key = None
+            self._bytes = 0

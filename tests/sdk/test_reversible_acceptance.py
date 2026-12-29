@@ -23,7 +23,6 @@ Tests:
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
-from unittest.mock import patch
 from uuid import uuid4
 
 import pytest
@@ -31,9 +30,6 @@ import pytest
 from sandiraksa.sdk import (
     ERROR_DECRYPTION_FAILED,
     ERROR_MAPPING_CAPACITY_EXCEEDED,
-    ERROR_RECOGNIZER_FAILED,
-    ERROR_RECOGNIZER_MISSING,
-    ERROR_RESIDUAL_FINDINGS,
     ERROR_SCOPE_CLOSED,
     ERROR_SCOPE_EXPIRED,
     ERROR_SCOPE_INVALID,
@@ -274,10 +270,7 @@ class TestAcceptanceI_MalformedToken:
 
         result = restore(tokenized, scope, store)
 
-        # Doesn't match pattern, returned as-is
-        assert isinstance(result, RestorationResult)
-        assert result.restored_text == tokenized
-        assert result.tokens_restored == 0
+        assert isinstance(result, RestorationDenied)
 
 
 class TestAcceptanceJ_ConsistentTokenWithinScope:

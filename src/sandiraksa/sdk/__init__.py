@@ -116,58 +116,58 @@ from sandiraksa.sdk.scope import (
 from sandiraksa.sdk.strict import StrictDetectorValidator
 
 __all__ = [
-    # Core types - Irreversible
-    "TextPrivacyEngine",
-    "TextPrivacyPolicy",
-    "ProtectionResult",
-    "ProtectionStatus",
-    "ProtectionEvidence",
+    "DEFAULT_MAX_MAPPINGS",
+    "ERROR_CANCELLED",
+    "ERROR_CUSTOM_PATTERN_FAILED",
+    "ERROR_DECRYPTION_FAILED",
+    "ERROR_DETECTOR_FAILURE",
+    # Error codes - Original
+    "ERROR_INPUT_OVERSIZED",
+    "ERROR_INTERNAL",
+    "ERROR_INVALID_SPANS",
+    "ERROR_MAPPING_CAPACITY_EXCEEDED",
+    "ERROR_NLP_ARTIFACT_MISSING",
+    "ERROR_OUTPUT_OVERSIZED",
+    "ERROR_RECOGNIZER_FAILED",
+    "ERROR_RECOGNIZER_MISSING",
+    "ERROR_RESIDUAL_FINDINGS",
+    "ERROR_SCOPE_CLOSED",
+    "ERROR_SCOPE_EXPIRED",
+    # Error codes - Reversible/Restoration
+    "ERROR_SCOPE_INVALID",
+    "ERROR_SCOPE_REVOKED",
+    "ERROR_TIMEOUT_EXCEEDED",
+    "ERROR_TOKEN_MALFORMED",
+    "ERROR_TOKEN_NOT_FOUND",
+    # Token pattern
+    "REVERSIBLE_TOKEN_PATTERN",
+    "SUPPORTED_LOCALES",
     "BlockedResult",
-    # Core types - Reversible
-    "ReversibleTextPrivacyEngine",
-    "TokenizedResult",
-    "TokenizationBlocked",
-    "TokenizationEvidence",
+    # Protected store
+    "EphemeralMappingStore",
+    "InvalidScopeTransitionError",
+    # Validation
+    "PolicyValidationError",
     # Scope management
     "PrivacyScope",
     "PrivacyScopeState",
-    "InvalidScopeTransitionError",
-    # Protected store
-    "EphemeralMappingStore",
-    "DEFAULT_MAX_MAPPINGS",
-    # Restoration
-    "restore",
-    "RestorationResult",
+    "ProtectionEvidence",
+    "ProtectionResult",
+    "ProtectionStatus",
     "RestorationDenied",
     "RestorationEvidence",
-    # Token pattern
-    "REVERSIBLE_TOKEN_PATTERN",
-    # Validation
-    "PolicyValidationError",
+    "RestorationResult",
+    # Core types - Reversible
+    "ReversibleTextPrivacyEngine",
     "StrictDetectorValidator",
-    "SUPPORTED_LOCALES",
-    # Error codes - Original
-    "ERROR_INPUT_OVERSIZED",
-    "ERROR_OUTPUT_OVERSIZED",
-    "ERROR_TIMEOUT_EXCEEDED",
-    "ERROR_DETECTOR_FAILURE",
-    "ERROR_RECOGNIZER_MISSING",
-    "ERROR_RECOGNIZER_FAILED",
-    "ERROR_CUSTOM_PATTERN_FAILED",
-    "ERROR_NLP_ARTIFACT_MISSING",
-    "ERROR_INVALID_SPANS",
-    "ERROR_RESIDUAL_FINDINGS",
-    "ERROR_CANCELLED",
-    "ERROR_INTERNAL",
-    # Error codes - Reversible/Restoration
-    "ERROR_SCOPE_INVALID",
-    "ERROR_SCOPE_EXPIRED",
-    "ERROR_SCOPE_CLOSED",
-    "ERROR_SCOPE_REVOKED",
-    "ERROR_MAPPING_CAPACITY_EXCEEDED",
-    "ERROR_TOKEN_NOT_FOUND",
-    "ERROR_TOKEN_MALFORMED",
-    "ERROR_DECRYPTION_FAILED",
+    # Core types - Irreversible
+    "TextPrivacyEngine",
+    "TextPrivacyPolicy",
+    "TokenizationBlocked",
+    "TokenizationEvidence",
+    "TokenizedResult",
     # Helpers
     "recalculate_remaining_time",
+    # Restoration
+    "restore",
 ]

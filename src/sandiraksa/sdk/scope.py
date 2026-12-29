@@ -1,15 +1,18 @@
 """
 Privacy scope lifecycle management.
 
-Provides immutable scope objects that bound tokenization sessions with
+Provides host-owned scope objects that bound tokenization sessions with
 strict state transition validation.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+import math
+import time
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from enum import StrEnum
+from threading import RLock
 from uuid import UUID, uuid4
 
 
@@ -75,9 +78,16 @@ class PrivacyScope:
     created_at: str
     expires_at: str
     status: PrivacyScopeState
+    _lock: object = field(default_factory=RLock, init=False, repr=False, compare=False)
+    _stores: list = field(default_factory=list, init=False, repr=False, compare=False)
+    _deadline: float = field(init=False, repr=False, compare=False)
 
     def __post_init__(self) -> None:
         """Validate scope fields at construction time."""
+        remaining = (datetime.fromisoformat(self.expires_at) - datetime.now(UTC)).total_seconds()
+        if remaining > 86400:
+            raise ValueError("invalid TTL")
+        object.__setattr__(self, "_deadline", time.monotonic() + remaining)
         if not self.principal_id:
             raise ValueError("principal_id cannot be empty")
         if not self.mission_id:
@@ -113,6 +123,8 @@ class PrivacyScope:
         Returns:
             New PrivacyScope in ACTIVE state.
         """
+        if not math.isfinite(ttl_seconds) or not 0 < ttl_seconds <= 86400:
+            raise ValueError("invalid TTL")
         now = datetime.now(UTC)
         expires = datetime.fromtimestamp(now.timestamp() + ttl_seconds, tz=UTC)
 
@@ -134,41 +146,25 @@ class PrivacyScope:
 
     def is_expired_by_time(self) -> bool:
         """Check if the scope has passed its expiration time."""
-        expires = datetime.fromisoformat(self.expires_at)
-        now = datetime.now(UTC)
-        return now > expires
+        return time.monotonic() >= self._deadline or datetime.now(UTC) >= datetime.fromisoformat(
+            self.expires_at
+        )
 
-    def is_usable(self) -> bool:
-        """Check if the scope can be used for tokenization/restoration."""
-        return self.is_active() and not self.is_expired_by_time()
+    def is_usable(self):
+        with self._lock:
+            if self.is_active() and self.is_expired_by_time():
+                self.expire()
+            return self.is_active()
 
     def transition_to(self, new_status: PrivacyScopeState) -> PrivacyScope:
-        """
-        Create a new scope with the given status.
-
-        Args:
-            new_status: Target state to transition to.
-
-        Returns:
-            New PrivacyScope with updated status.
-
-        Raises:
-            InvalidScopeTransitionError: If the transition is not allowed.
-        """
-        if new_status not in _VALID_TRANSITIONS[self.status]:
-            raise InvalidScopeTransitionError(self.status, new_status)
-
-        return PrivacyScope(
-            scope_id=self.scope_id,
-            principal_id=self.principal_id,
-            mission_id=self.mission_id,
-            run_id=self.run_id,
-            policy_id=self.policy_id,
-            policy_version=self.policy_version,
-            created_at=self.created_at,
-            expires_at=self.expires_at,
-            status=new_status,
-        )
+        with self._lock:
+            if new_status not in _VALID_TRANSITIONS[self.status]:
+                raise InvalidScopeTransitionError(self.status, new_status)
+            object.__setattr__(self, "status", new_status)
+            for store in self._stores:
+                store.clear()
+            self._stores.clear()
+            return self
 
     def close(self) -> PrivacyScope:
         """Transition to CLOSED state."""

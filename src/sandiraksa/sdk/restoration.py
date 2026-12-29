@@ -7,28 +7,35 @@ using encrypted mappings from EphemeralMappingStore.
 
 from __future__ import annotations
 
-import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from hashlib import sha256
 from typing import TYPE_CHECKING
 
-from sandiraksa.security.crypto import DecryptionError
-from sandiraksa.sdk.protected_store import EphemeralMappingStore
-from sandiraksa.sdk.reversible import REVERSIBLE_TOKEN_PATTERN
+from cryptography.exceptions import InvalidTag as DecryptionError
+
+from sandiraksa.sdk.reversible import RESERVED, REVERSIBLE_TOKEN_PATTERN
 from sandiraksa.sdk.scope import PrivacyScope, PrivacyScopeState
 
 if TYPE_CHECKING:
-    pass
+    from sandiraksa.sdk.protected_store import EphemeralMappingStore
 
 # Error codes for restoration operations
 ERROR_SCOPE_INVALID = "scope_invalid"
 ERROR_SCOPE_EXPIRED = "scope_expired"
 ERROR_SCOPE_CLOSED = "scope_closed"
 ERROR_SCOPE_REVOKED = "scope_revoked"
-ERROR_TOKEN_NOT_FOUND = "token_not_found"
-ERROR_TOKEN_MALFORMED = "token_malformed"
+ERROR_TOKEN_NOT_FOUND = "token_not_found"  # noqa: S105
+ERROR_TOKEN_MALFORMED = "token_malformed"  # noqa: S105
 ERROR_DECRYPTION_FAILED = "decryption_failed"
+
+
+class _PrivateString(str):
+    def __repr__(self):
+        return "<private>"
+
+    def __reduce_ex__(self, protocol):
+        raise TypeError("private data")
 
 
 @dataclass(frozen=True)
@@ -38,7 +45,7 @@ class RestorationEvidence:
     scope_id: str
     tokens_restored: int
     restored_at: str
-    payload_sha256: str
+    payload_sha256: str = field(repr=False)
 
     @classmethod
     def create(
@@ -52,7 +59,7 @@ class RestorationEvidence:
             scope_id=scope_id,
             tokens_restored=tokens_restored,
             restored_at=datetime.now(UTC).isoformat(),
-            payload_sha256=sha256(restored_text.encode("utf-8")).hexdigest(),
+            payload_sha256=_PrivateString(sha256(restored_text.encode("utf-8")).hexdigest()),
         )
 
 
@@ -64,10 +71,16 @@ class RestorationResult:
     Contains the restored text with tokens replaced by original values.
     """
 
-    restored_text: str
+    restored_text: str = field(repr=False)
     tokens_restored: int
     scope_id: str
     evidence: RestorationEvidence
+
+    def __post_init__(self):
+        object.__setattr__(self, "restored_text", _PrivateString(self.restored_text))
+
+    def diagnostics(self):
+        return {"tokens_restored": self.tokens_restored}
 
 
 @dataclass(frozen=True)
@@ -81,7 +94,7 @@ class RestorationDenied:
 
     reason_code: str
     scope_id: str | None = None
-    token_id: str | None = None  # Only for token-specific errors
+    token_id: str | None = field(default=None, repr=False)  # Only for token-specific errors
 
 
 def restore(
@@ -151,6 +164,15 @@ def restore(
             scope_id=scope_id,
         )
 
+    try:
+        store.bind(scope)
+    except ValueError:
+        return RestorationDenied(ERROR_SCOPE_INVALID, scope_id)
+    if len(tokenized_text.encode()) > 2097152 or RESERVED.search(
+        REVERSIBLE_TOKEN_PATTERN.sub("", tokenized_text)
+    ):
+        return RestorationDenied(ERROR_TOKEN_MALFORMED, scope_id)
+    size = len(tokenized_text.encode())
     # 3. Find all tokens in text
     tokens = list(REVERSIBLE_TOKEN_PATTERN.finditer(tokenized_text))
 
@@ -233,6 +255,9 @@ def restore(
                 token_id=token_id,
             )
 
+        size += len(original_value.encode()) - len(match[0])
+        if size > 2097152:
+            return RestorationDenied("output_oversized", scope_id)
         replacements.append((match.start(), match.end(), original_value))
 
     # 5. Apply replacements in reverse order to preserve positions
@@ -240,6 +265,8 @@ def restore(
     for start, end, value in reversed(replacements):
         restored = restored[:start] + value + restored[end:]
 
+    if not scope.is_usable():
+        return RestorationDenied(ERROR_SCOPE_INVALID, scope_id)
     # 6. Create evidence
     evidence = RestorationEvidence.create(
         scope_id=scope_id,

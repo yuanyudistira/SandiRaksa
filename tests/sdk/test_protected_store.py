@@ -13,8 +13,8 @@ from __future__ import annotations
 from uuid import uuid4
 
 import pytest
+from cryptography.exceptions import InvalidTag as DecryptionError
 
-from sandiraksa.security.crypto import DecryptionError
 from sandiraksa.sdk.protected_store import (
     DEFAULT_MAX_MAPPINGS,
     ERROR_MAPPING_CAPACITY_EXCEEDED,
@@ -144,14 +144,14 @@ class TestDeterministicTokenGeneration:
         assert token_id_1 != token_id_2
 
     def test_whitespace_normalization(self):
-        """Values are normalized (stripped) for token generation."""
+        """Exact whitespace matters for token generation."""
         store = EphemeralMappingStore.create(uuid4())
 
         token_id_1, _ = store.store_or_get("EMAIL_ADDRESS", "test@example.com")
         token_id_2, _ = store.store_or_get("EMAIL_ADDRESS", " test@example.com ")
         token_id_3, _ = store.store_or_get("EMAIL_ADDRESS", "\ttest@example.com\n")
 
-        assert token_id_1 == token_id_2 == token_id_3
+        assert len({token_id_1, token_id_2, token_id_3}) == 3
 
 
 class TestCapacityEnforcement:
@@ -196,9 +196,8 @@ class TestAADTamperDetection:
         token_id, _ = store.store_or_get("EMAIL_ADDRESS", "test@example.com")
 
         # Manually tamper with the mapping to change entity_type
-        mapping = store._mappings[token_id]
+        store._mappings[token_id]
         # Store under same token_id but claim different entity_type
-        original_encrypted = mapping.encrypted_value
 
         # Create a second store with same scope_id but try to decrypt with wrong AAD
         # by changing the entity type parameter

@@ -9,15 +9,12 @@ Tests:
 
 from __future__ import annotations
 
-import re
 from uuid import uuid4
 
 import pytest
 
 from sandiraksa.sdk import (
     ERROR_INPUT_OVERSIZED,
-    ERROR_RECOGNIZER_MISSING,
-    ERROR_SCOPE_EXPIRED,
     EphemeralMappingStore,
     PrivacyScope,
     TextPrivacyPolicy,
@@ -52,22 +49,26 @@ def create_test_engine(
     if store is None:
         store = EphemeralMappingStore.create(scope.scope_id)
 
-    policy = TextPrivacyPolicy.strict(
-        policy_id=scope.policy_id,
-        policy_version=scope.policy_version,
-        required_recognizers=required_recognizers or frozenset({"regex"}),
-    ) if strict else TextPrivacyPolicy(
-        policy_id=scope.policy_id,
-        policy_version=scope.policy_version,
-        enabled_entity_types=frozenset(["EMAIL_ADDRESS", "PHONE_NUMBER", "PERSON"]),
-        locale="id_ID",
-        min_confidence=0.5,
-        max_input_bytes=1_048_576,
-        max_output_bytes=2_097_152,
-        deadline_seconds=30.0,
-        required_recognizers=frozenset(),
-        strict_mode=False,
-        cancellation_token=None,
+    policy = (
+        TextPrivacyPolicy.strict(
+            policy_id=scope.policy_id,
+            policy_version=scope.policy_version,
+            required_recognizers=required_recognizers or frozenset({"regex"}),
+        )
+        if strict
+        else TextPrivacyPolicy(
+            policy_id=scope.policy_id,
+            policy_version=scope.policy_version,
+            enabled_entity_types=frozenset(["EMAIL_ADDRESS", "PHONE_NUMBER", "PERSON"]),
+            locale="id_ID",
+            min_confidence=0.5,
+            max_input_bytes=1_048_576,
+            max_output_bytes=2_097_152,
+            deadline_seconds=30.0,
+            required_recognizers=frozenset(),
+            strict_mode=False,
+            cancellation_token=None,
+        )
     )
 
     engine = ReversibleTextPrivacyEngine(policy, scope, store)
@@ -109,7 +110,7 @@ class TestTokenization:
 
     def test_tokenize_email(self):
         """Email address is tokenized."""
-        engine, scope, store = create_test_engine()
+        engine, _scope, _store = create_test_engine()
 
         result = engine.tokenize("Contact: test@example.com")
 
@@ -121,7 +122,7 @@ class TestTokenization:
 
     def test_tokenize_multiple_entities(self):
         """Multiple entities are tokenized."""
-        engine, scope, store = create_test_engine()
+        engine, _scope, _store = create_test_engine()
 
         result = engine.tokenize("Email: a@test.com and b@test.com")
 
@@ -134,7 +135,7 @@ class TestTokenization:
 
     def test_tokenize_no_pii(self):
         """Text without PII is returned unchanged."""
-        engine, scope, store = create_test_engine()
+        engine, _scope, _store = create_test_engine()
 
         result = engine.tokenize("Hello, this is plain text.")
 
@@ -144,7 +145,7 @@ class TestTokenization:
 
     def test_token_format_is_correct(self):
         """Generated tokens match expected format."""
-        engine, scope, store = create_test_engine()
+        engine, _scope, _store = create_test_engine()
 
         result = engine.tokenize("Email: test@example.com")
 
@@ -165,7 +166,7 @@ class TestSameValueSameToken:
 
     def test_same_value_produces_same_token(self):
         """Same value tokenized twice produces same token."""
-        engine, scope, store = create_test_engine()
+        engine, _scope, _store = create_test_engine()
 
         result1 = engine.tokenize("Email: john@example.com")
         result2 = engine.tokenize("Contact john@example.com for info")
@@ -181,7 +182,7 @@ class TestSameValueSameToken:
 
     def test_different_values_produce_different_tokens(self):
         """Different values produce different tokens."""
-        engine, scope, store = create_test_engine()
+        engine, _scope, _store = create_test_engine()
 
         result1 = engine.tokenize("Email: alice@example.com")
         result2 = engine.tokenize("Email: bob@example.com")
@@ -200,7 +201,7 @@ class TestResidualVerification:
 
     def test_evidence_shows_residual_verified(self):
         """TokenizedResult evidence indicates residual verification."""
-        engine, scope, store = create_test_engine()
+        engine, _scope, _store = create_test_engine()
 
         result = engine.tokenize("Email: test@example.com")
 
@@ -209,7 +210,7 @@ class TestResidualVerification:
 
     def test_no_original_value_in_tokenized_output(self):
         """Original PII values don't appear in tokenized text."""
-        engine, scope, store = create_test_engine()
+        engine, _scope, _store = create_test_engine()
 
         pii_value = "sensitive.email@private.internal"
         result = engine.tokenize(f"Contact: {pii_value}")
@@ -252,6 +253,7 @@ class TestTokenizationBlocked:
         """Expired scope returns TokenizationBlocked."""
         # Create scope that's already expired
         from datetime import UTC, datetime, timedelta
+
         from sandiraksa.sdk import PrivacyScopeState
 
         past = datetime.now(UTC) - timedelta(hours=1)
@@ -281,7 +283,7 @@ class TestTokenizationEvidence:
 
     def test_evidence_contains_required_fields(self):
         """TokenizationEvidence contains all required fields."""
-        engine, scope, store = create_test_engine()
+        engine, scope, _store = create_test_engine()
 
         result = engine.tokenize("Email: test@example.com")
 
@@ -299,13 +301,14 @@ class TestTokenizationEvidence:
 
     def test_evidence_payload_hash_is_valid(self):
         """Evidence payload hash is correct SHA-256."""
-        engine, scope, store = create_test_engine()
+        engine, _scope, _store = create_test_engine()
 
         result = engine.tokenize("test@example.com")
 
         assert isinstance(result, TokenizedResult)
 
         import hashlib
+
         expected_hash = hashlib.sha256(result.tokenized_text.encode("utf-8")).hexdigest()
         assert result.evidence.payload_sha256 == expected_hash
 

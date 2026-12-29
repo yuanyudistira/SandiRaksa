@@ -118,7 +118,7 @@ class TextPrivacyPolicy:
             raise PolicyValidationError("deadline_seconds must be a number")
         if self.deadline_seconds <= 0:
             raise PolicyValidationError("deadline_seconds must be positive")
-        if self.deadline_seconds == float("inf"):
+        if not self.deadline_seconds < float("inf"):
             raise PolicyValidationError("deadline_seconds must be finite")
 
     def is_cancelled(self) -> bool:

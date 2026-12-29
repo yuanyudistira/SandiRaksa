@@ -13,15 +13,12 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
-import pytest
-
 from sandiraksa.sdk import (
     ERROR_DECRYPTION_FAILED,
     ERROR_SCOPE_CLOSED,
     ERROR_SCOPE_EXPIRED,
     ERROR_SCOPE_INVALID,
     ERROR_SCOPE_REVOKED,
-    ERROR_TOKEN_MALFORMED,
     ERROR_TOKEN_NOT_FOUND,
     EphemeralMappingStore,
     PrivacyScope,
@@ -259,9 +256,7 @@ class TestMalformedTokens:
         # This won't match the regex pattern at all, so no tokens found
         result = restore(tokenized, scope, store)
 
-        # Since regex doesn't match, it's returned as plain text
-        assert isinstance(result, RestorationResult)
-        assert result.restored_text == tokenized
+        assert isinstance(result, RestorationDenied)
 
     def test_non_hex_token_id_treated_as_non_token(self):
         """Token with non-hex characters doesn't match pattern."""
@@ -273,9 +268,7 @@ class TestMalformedTokens:
 
         result = restore(tokenized, scope, store)
 
-        # Regex requires lowercase hex [a-f0-9], so 'g' won't match
-        assert isinstance(result, RestorationResult)
-        assert result.restored_text == tokenized
+        assert isinstance(result, RestorationDenied)
 
 
 class TestDecryptionFailure:
@@ -315,7 +308,7 @@ class TestRestorationDeniedPrivacy:
         denied = RestorationDenied(
             reason_code="test_error",
             scope_id="scope_1",
-            token_id="token_1",
+            token_id="token_1",  # noqa: S106
         )
 
         assert hasattr(denied, "reason_code")
