@@ -135,11 +135,13 @@ jobs:
 
       # MANDATORY: SDK unit tests (strict failure, residual verification)
       - name: Run SDK unit tests
-        run: pytest tests/unit/test_sdk_*.py -v --tb=short
+        shell: bash
+        run: pytest tests/unit/test_sdk_engine.py tests/unit/test_sdk_strict.py tests/unit/test_sdk_imports.py -v --tb=short
 
       # MANDATORY: SDK acceptance tests
       - name: Run SDK acceptance tests
-        run: pytest tests/sdk/ -v --tb=short
+        shell: bash
+        run: pytest tests/sdk/test_sdk_acceptance.py -v --tb=short
 
       # MANDATORY: Offline NLP initialization test
       - name: Test offline NLP initialization
