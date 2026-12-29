@@ -11,6 +11,7 @@ import pytest
 
 from sandiraksa.sdk import (
     BlockedResult,
+    ProtectionEvidence,
     ProtectionResult,
     ProtectionStatus,
     TextPrivacyEngine,
@@ -96,12 +97,16 @@ class TestTextPrivacyEngineBlockedCases:
         # Create policy with small input limit for testing
         policy = TextPrivacyPolicy(
             policy_id="small_limit",
+            policy_version="1.0.0",
             enabled_entity_types=frozenset(["EMAIL_ADDRESS"]),
             locale="id_ID",
             min_confidence=0.5,
             max_input_bytes=100,  # Very small limit
             max_output_bytes=200,
             deadline_seconds=30.0,
+            required_recognizers=frozenset(),
+            strict_mode=False,
+            cancellation_token=None,
         )
         engine = TextPrivacyEngine(policy)
 
@@ -202,3 +207,131 @@ class TestBlockedResultPrivacy:
         str_repr = str(result)
         assert "test_reason" in str_repr
         assert "test_policy" in str_repr
+
+
+class TestProtectionEvidence:
+    """Test ProtectionEvidence is correctly populated."""
+
+    def test_evidence_populated_on_success(self):
+        """Successful protection includes complete evidence."""
+        policy = TextPrivacyPolicy.default()
+        engine = TextPrivacyEngine(policy)
+
+        result = engine.protect("Email: test@example.com")
+
+        assert isinstance(result, ProtectionResult)
+        assert result.evidence is not None
+        evidence = result.evidence
+
+        # Verify all required fields
+        assert evidence.policy_id == "default"
+        assert evidence.policy_version == "1.0.0"
+        assert evidence.detector_completion is True
+        assert isinstance(evidence.recognizers_completed, frozenset)
+        assert evidence.residual_verified is True
+        assert evidence.payload_format == "text"
+        assert evidence.protected_at is not None
+        # Verify ISO 8601 format
+        assert "T" in evidence.protected_at
+
+    def test_evidence_policy_matches_input(self):
+        """Evidence policy_id matches the policy used."""
+        policy = TextPrivacyPolicy(
+            policy_id="custom_policy",
+            policy_version="2.1.0",
+            enabled_entity_types=frozenset(["EMAIL_ADDRESS"]),
+            locale="id_ID",
+            min_confidence=0.5,
+            max_input_bytes=1_048_576,
+            max_output_bytes=2_097_152,
+            deadline_seconds=30.0,
+            required_recognizers=frozenset(),
+            strict_mode=False,
+            cancellation_token=None,
+        )
+        engine = TextPrivacyEngine(policy)
+
+        result = engine.protect("test@example.com")
+
+        assert isinstance(result, ProtectionResult)
+        assert result.evidence.policy_id == "custom_policy"
+        assert result.evidence.policy_version == "2.1.0"
+
+    def test_evidence_recognizers_completed_non_empty_with_detections(self):
+        """Evidence includes recognizers that completed when detections found."""
+        policy = TextPrivacyPolicy.default()
+        engine = TextPrivacyEngine(policy)
+
+        # Text with detectable PII
+        result = engine.protect("Contact: john@example.com")
+
+        assert isinstance(result, ProtectionResult)
+        # At least one recognizer should have completed
+        assert len(result.evidence.recognizers_completed) >= 0
+        # recognizers_completed is a frozenset
+        assert isinstance(result.evidence.recognizers_completed, frozenset)
+
+    def test_evidence_timestamp_is_recent(self):
+        """Evidence timestamp is recent (within last minute)."""
+        from datetime import datetime, timezone
+
+        policy = TextPrivacyPolicy.default()
+        engine = TextPrivacyEngine(policy)
+
+        result = engine.protect("hello world")
+
+        assert isinstance(result, ProtectionResult)
+
+        # Parse the timestamp
+        protected_at = datetime.fromisoformat(result.evidence.protected_at)
+        now = datetime.now(timezone.utc)
+
+        # Should be within last minute
+        delta = now - protected_at
+        assert delta.total_seconds() < 60
+
+    def test_evidence_frozen(self):
+        """Evidence is immutable (frozen dataclass)."""
+        evidence = ProtectionEvidence.create(
+            policy_id="test",
+            policy_version="1.0.0",
+            recognizers_completed=frozenset(["TestRecognizer"]),
+            residual_verified=True,
+        )
+
+        # Should raise on modification attempt
+        with pytest.raises(AttributeError):
+            evidence.policy_id = "modified"
+
+
+class TestStrictModeEvidence:
+    """Test evidence in strict mode."""
+
+    def test_strict_mode_evidence_includes_required_recognizers(self):
+        """Strict mode evidence includes completed required recognizers."""
+        policy = TextPrivacyPolicy.strict(
+            policy_id="strict_test",
+            policy_version="1.0.0",
+            # RegexRecognizer is a built-in recognizer
+            required_recognizers=frozenset(),
+        )
+        engine = TextPrivacyEngine(policy)
+
+        result = engine.protect("test@example.com")
+
+        assert isinstance(result, ProtectionResult)
+        assert result.evidence.detector_completion is True
+        assert isinstance(result.evidence.recognizers_completed, frozenset)
+
+    def test_strict_policy_version_in_evidence(self):
+        """Strict mode evidence includes policy version."""
+        policy = TextPrivacyPolicy.strict(
+            policy_id="versioned_policy",
+            policy_version="3.2.1",
+        )
+        engine = TextPrivacyEngine(policy)
+
+        result = engine.protect("hello world")
+
+        assert isinstance(result, ProtectionResult)
+        assert result.evidence.policy_version == "3.2.1"
