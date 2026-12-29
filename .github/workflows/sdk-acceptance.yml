@@ -198,7 +198,7 @@ jobs:
           wheel = pkginfo.Wheel(wheel_files[0])
           print(f'Package: {wheel.name}')
           print(f'Version: {wheel.version}')
-          assert wheel.version == '1.1.0.dev5', f'Version mismatch: {wheel.version}'
+          assert wheel.version == '1.1.0.dev6', f'Version mismatch: {wheel.version}'
           print('OK - Wheel version verified')
           "
 

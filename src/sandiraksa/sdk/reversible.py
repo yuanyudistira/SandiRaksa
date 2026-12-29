@@ -169,6 +169,8 @@ class ReversibleTextPrivacyEngine(TextPrivacyEngine):
                 hits = self._detect_with_tracking(ctx, text, initial)
                 if self._validate_spans(hits, len(text)):
                     return block(ERROR_INVALID_SPANS)
+                # Preserve every validated hit, including overlapping candidates.
+                originals = {text[hit.start : hit.end] for hit in hits}
                 findings = normalize_findings(
                     self._matches_to_findings(
                         sorted(hits, key=lambda m: (m.start, -m.end, m.entity_type))
@@ -204,7 +206,15 @@ class ReversibleTextPrivacyEngine(TextPrivacyEngine):
                 leaks = self._detect_with_tracking(ctx, scan, residual)
                 if self._validate_spans(leaks, len(scan)):
                     return block(ERROR_INVALID_SPANS)
-                if leaks:
+                # Search the unmodified gaps independently of detector recall.
+                # Mask padding must neither hide whitespace nor create false matches.
+                gaps = []
+                cursor = 0
+                for marker in REVERSIBLE_TOKEN_PATTERN.finditer(out):
+                    gaps.append(out[cursor : marker.start()])
+                    cursor = marker.end()
+                gaps.append(out[cursor:])
+                if leaks or any(value in gap for gap in gaps for value in originals):
                     return block(ERROR_RESIDUAL_FINDINGS)
                 if stop := check():
                     return stop

@@ -359,7 +359,7 @@ Calculate remaining time from a deadline.
 **Returns:**
 - Remaining seconds, or 0 if deadline passed.
 
-## Reversible text preview in 1.1.0.dev5
+## Reversible text preview in 1.1.0.dev6
 
 For synthetic local tests only. Import these names from sandiraksa.sdk.
 Create PrivacyScope.create(principal_id=..., mission_id=..., run_id=..., policy_id=..., policy_version=..., ttl_seconds=60)

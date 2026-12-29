@@ -159,3 +159,25 @@ def test_store_limits(pair):
         t.store_or_get("EMAIL", str(i).zfill(65536))
     with pytest.raises(ValueError):
         t.store_or_get("EMAIL", "a" * 65536)
+
+
+def test_missed_repeat_blocks_and_rolls_back(pair, monkeypatch):
+    scope, store = pair
+    e = engine(scope, store)
+    detect = e._detect_with_tracking
+    scans = []
+    value = "repeat@example.com"
+
+    def miss_repeat(ctx, text, completed):
+        hits = detect(ctx, text, completed)
+        scans.append(completed)
+        if len(scans) == 1:
+            return [hit for hit in hits if hit.start == 0]
+        assert value in text and store.count == 1
+        return []
+
+    monkeypatch.setattr(e, "_detect_with_tracking", miss_repeat)
+    result = e.tokenize(f"{value} {value}")
+    assert isinstance(result, TokenizationBlocked)
+    assert result.reason_code == "residual_findings"
+    assert len(scans) == 2 and store.count == 0
