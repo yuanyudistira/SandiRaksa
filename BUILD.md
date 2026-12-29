@@ -1,6 +1,31 @@
 # Build Guide - SandiRaksa
 
-Panduan untuk membuild SandiRaksa menjadi aplikasi standalone executable.
+Panduan untuk membuild SandiRaksa menjadi aplikasi standalone executable dan SDK wheel.
+
+## 📦 SDK Wheel Build
+
+Build a distributable wheel for the Privacy SDK:
+
+```bash
+# Install build tools
+pip install build
+
+# Build wheel
+python -m build --wheel
+
+# Output: dist/sandiraksa-1.1.0.dev3-py3-none-any.whl
+```
+
+**Install from wheel:**
+
+```bash
+pip install dist/sandiraksa-1.1.0.dev3-py3-none-any.whl
+python -m spacy download en_core_web_sm
+```
+
+**Note:** The SDK is currently available via source installation only. PyPI publication is planned for a future stable release.
+
+---
 
 ## 🚀 Quick Release (Recommended)
 

@@ -5,6 +5,58 @@ All notable changes to SandiRaksa will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - Unreleased
+
+### 🎉 Headless Privacy SDK
+
+This release introduces the **SandiRaksa Privacy SDK**, enabling developers to embed
+privacy protection into their own applications without desktop dependencies.
+
+### Added
+
+#### Privacy SDK (`sandiraksa.sdk`)
+- **TextPrivacyEngine** - Headless text privacy protection engine
+- **TextPrivacyPolicy** - Immutable policy configuration with `default()` and `strict()` factory methods
+- **ProtectionResult** - Successful protection with protected text, entity counts, and evidence
+- **BlockedResult** - Fail-closed result with safe error codes (never exposes PII)
+- **ProtectionEvidence** - Cryptographic proof of protection completion with SHA-256 payload binding
+- **Strict mode** - Guarantees all required recognizers complete; any failure blocks output
+- **Residual verification** - Re-scans output to detect any leaked PII
+- **Cancellation tokens** - Support for cancelling long-running operations
+
+#### Documentation
+- Complete SDK developer documentation in `docs/sdk/`
+- Quickstart guide, API reference, security model, troubleshooting
+- Five executable examples in `examples/sdk/`
+
+#### Installation
+- New `sdk-headless` optional dependency group for minimal server deployment
+- SDK works without PySide6, keyring, or document processing libraries
+
+### SDK Highlights
+
+```python
+from sandiraksa.sdk import TextPrivacyEngine, TextPrivacyPolicy, ProtectionResult
+
+policy = TextPrivacyPolicy.default()
+engine = TextPrivacyEngine(policy)
+
+result = engine.protect("Email: test@example.com")
+
+if isinstance(result, ProtectionResult):
+    print(result.protected_text)  # "Email: [EMAIL_ADDRESS_REDACTED]"
+```
+
+### Error Codes
+
+The SDK uses safe error codes that never expose internal details:
+- `input_oversized`, `output_oversized`, `timeout_exceeded`
+- `detector_failure`, `recognizer_missing`, `recognizer_failed`
+- `custom_pattern_failed`, `nlp_artifact_missing`
+- `invalid_spans`, `residual_findings`, `cancelled`, `internal_error`
+
+---
+
 ## [1.0.7] - 2026-09-17
 
 ### Fixed

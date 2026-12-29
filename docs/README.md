@@ -2,6 +2,18 @@
   <img src="sandiraksa-hero-banner.png" alt="SandiRaksa" width="720">
 </p>
 
+# Dokumentasi SandiRaksa
+
+## Navigasi
+
+| Dokumen | Bahasa | Deskripsi |
+|---------|--------|-----------|
+| [Panduan Pengguna Desktop](#panduan-pengguna-sandiraksa) | 🇮🇩 Indonesian | Cara menggunakan aplikasi desktop |
+| [SDK Developer Guide](sdk/README.md) | 🇬🇧 English | Privacy SDK untuk developer |
+| [README Utama](../README.md) | 🇮🇩/🇬🇧 | Overview, instalasi, development |
+
+---
+
 # Panduan Pengguna SandiRaksa
 
 SandiRaksa adalah aplikasi desktop untuk melindungi data sensitif sebelum dibagikan ke layanan AI (ChatGPT, Claude, Gemini, dll). **Semua pemrosesan dilakukan secara lokal** di komputer Anda — tidak ada data yang dikirim ke server manapun.

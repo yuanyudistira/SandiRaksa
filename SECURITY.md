@@ -52,12 +52,28 @@ Never send real personal data.
 ## Scope
 
 This policy covers the SandiRaksa application and its source code in this
-repository. Please note:
+repository, including the headless Privacy SDK. Please note:
 
 - SandiRaksa processes documents **locally**. It does not upload document
   content or send telemetry containing document content.
+- The Privacy SDK is designed fail-closed: on any error, it returns a blocked
+  result rather than potentially leaking PII.
 - Findings that require an attacker to already have full control of the user's
   machine or OS keychain are generally considered out of scope, but we still
   welcome the report.
+
+### SDK-Specific Security Considerations
+
+The Privacy SDK (`sandiraksa.sdk`) has these security properties:
+
+- **No PII in error messages**: `BlockedResult` contains only safe error codes
+- **Residual verification**: Output is rescanned to detect leakage
+- **Fail-closed design**: Errors result in blocked output, not partial protection
+
+Known limitations (documented, not vulnerabilities):
+
+- Detection coverage depends on recognizer patterns; novel formats may not be detected
+- Adversarial inputs designed to evade detection are out of scope
+- Memory inspection attacks require OS-level protections
 
 Thank you for helping keep SandiRaksa and its users safe.

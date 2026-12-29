@@ -6,25 +6,72 @@
 
 **Local Privacy Gateway for AI**
 
+SandiRaksa protects sensitive information before you share it with public AI systems. All processing happens locally on your machine — your data never leaves.
+
+## Two Ways to Use SandiRaksa
+
+| | SandiRaksa Desktop | SandiRaksa Privacy SDK |
+|---|---|---|
+| **For** | Individuals and professionals | Software developers |
+| **Interface** | Standalone Windows application | Python library (headless) |
+| **Documents** | CSV, Excel, Word, PowerPoint, TXT | Text strings |
+| **Reversible** | ✅ Restore original data after AI response | ❌ One-way redaction |
+| **Features** | Token vault, encryption, project management | Fail-closed design, protection evidence |
+| **Install** | Download from [Releases](https://github.com/yuanyudistira/SandiRaksa/releases) | `pip install -e ".[sdk-headless]"` |
+
+## 🔒 Privacy SDK Quickstart
+
+For developers building privacy-aware applications:
+
+```python
+from sandiraksa.sdk import TextPrivacyEngine, TextPrivacyPolicy, ProtectionResult
+
+policy = TextPrivacyPolicy.default()
+engine = TextPrivacyEngine(policy)
+
+result = engine.protect("Contact Budi at budi@example.com or 08123456789")
+
+if isinstance(result, ProtectionResult):
+    print(result.protected_text)
+    # "Contact Budi at [EMAIL_ADDRESS_REDACTED] or [ID_PHONE_REDACTED]"
+```
+
+For high-assurance scenarios, use strict mode:
+
+```python
+from sandiraksa.sdk import TextPrivacyEngine, TextPrivacyPolicy, BlockedResult
+
+policy = TextPrivacyPolicy.strict(
+    policy_id="my_gateway",
+    required_recognizers=frozenset({"nik", "regex"}),
+)
+engine = TextPrivacyEngine(policy)
+
+result = engine.protect("NIK: 3171234505880001")
+
+if isinstance(result, BlockedResult):
+    # Fail-closed: protection failed, do NOT use original text
+    print(f"Blocked: {result.reason_code}")
+```
+
+**SDK Documentation:** [docs/sdk/README.md](docs/sdk/README.md)
+
+## 🖥️ Desktop Application
+
 > Lindungi Data Sebelum Berbagi ke AI
 
-SandiRaksa adalah aplikasi desktop standalone yang melindungi informasi sensitif dalam dokumen sebelum dibagikan ke sistem AI publik.
-
-## ✨ Fitur Utama
+### Fitur Utama
 
 - 🔒 **100% Lokal** — Semua pemrosesan dilakukan di komputer Anda
-- 📋 **Clipboard Privacy Guard** — Proteksi real-time (opsional) untuk teks yang Anda salin: SandiRaksa mendeteksi PII di clipboard secara lokal dan menawarkan versi terlindungi sekali klik. Aktifkan lewat Settings → Clipboard Protection. Nonaktif secara default; teks clipboard tidak pernah disimpan.
+- 📋 **Clipboard Privacy Guard** — Proteksi real-time (opsional) untuk teks yang Anda salin
 - 🔄 **Perlindungan Reversibel** — Kembalikan data asli setelah menerima hasil dari AI
 - 🇮🇩 **Dukungan Indonesia** — Deteksi NIK, NPWP, No. KK, BPJS, dan data Indonesia lainnya
 - 📄 **Multi-Format** — Dukung CSV, Excel, Word, PowerPoint, TXT
 - 🛡️ **Aman** — Enkripsi AES-256-GCM untuk pemetaan reversibel
-- 🎯 **Akurasi Tinggi** — F1 Score ≥95% untuk NIK dan Email, ≥90% untuk NPWP
 - 🧠 **Deteksi Nama Kontekstual** — Mengenali nama orang dari label, pola EMR, dan header kolom
 - 📅 **Tanggal Lahir Cerdas** — Membedakan tanggal lahir dari tanggal kunjungan/janji temu
-- 🧩 **Pola Kustom Global** — Definisikan pola sendiri (mis. format Rekam Medis tiap RS) untuk semua project
-- 📊 **Rekomendasi Kolom Otomatis** — Kolom sensitif di Excel/CSV direkomendasikan dari nama header dan isi kolom
 
-## 📦 Format yang Didukung
+### Format yang Didukung
 
 | Format | Ekstensi | Status |
 |--------|----------|--------|
@@ -34,6 +81,16 @@ SandiRaksa adalah aplikasi desktop standalone yang melindungi informasi sensitif
 | PowerPoint | `.pptx` | ✅ Stable |
 | TXT | `.txt` | ✅ Stable |
 | PDF | `.pdf` | 🔮 Future |
+
+### Instalasi Desktop
+
+Download versi terbaru dari [Release Page](https://github.com/yuanyudistira/SandiRaksa/releases/latest):
+- `SandiRaksa-Setup-<versi>.exe` (installer — membuat shortcut Start Menu/desktop) **atau**
+- `SandiRaksa-<versi>-windows-x64.exe` (portable, jalankan langsung)
+
+> ⚠️ **Windows SmartScreen:** Saat pertama kali run, Windows mungkin menampilkan warning "Windows protected your PC" karena aplikasi belum ditandatangani secara komersial. Klik **"More info"** → **"Run anyway"** untuk melanjutkan. Jangan nonaktifkan SmartScreen secara global — ini adalah fitur keamanan Windows yang penting.
+
+> ℹ️ Saat ini hanya tersedia build untuk **Windows**. Dukungan platform lain dapat menyusul di kemudian hari.
 
 ## 🎯 Entitas yang Dideteksi
 
@@ -46,22 +103,9 @@ SandiRaksa adalah aplikasi desktop standalone yang melindungi informasi sensitif
 | EMAIL | Alamat email | ≥95% F1 |
 | PHONE | Nomor telepon Indonesia | ≥90% F1 |
 | PERSON | Nama orang (NER) | ≥80% F1 |
-| LOCATION | Lokasi/alamat (NER) | ≥70% F1 |
-| ORGANIZATION | Nama organisasi (NER) | ≥70% F1 |
+| DATE_OF_BIRTH | Tanggal lahir | ≥80% F1 |
 | CREDIT_CARD | Nomor kartu kredit | ≥95% F1 |
 | IP_ADDRESS | Alamat IP | ≥95% F1 |
-
-## 🚀 Instalasi
-
-### Windows
-
-Download versi terbaru dari [Release Page](https://github.com/yuanyudistira/SandiRaksa/releases/latest):
-- `SandiRaksa-Setup-<versi>.exe` (installer — membuat shortcut Start Menu/desktop) **atau**
-- `SandiRaksa-<versi>-windows-x64.exe` (portable, jalankan langsung)
-
-> ⚠️ **Windows SmartScreen:** Saat pertama kali run, Windows mungkin menampilkan warning "Windows protected your PC" karena aplikasi belum ditandatangani. Klik **"More info"** → **"Run anyway"** untuk melanjutkan.
-
-> ℹ️ Saat ini hanya tersedia build untuk **Windows**. Dukungan platform lain dapat menyusul di kemudian hari.
 
 ## 🧪 File Contoh untuk Testing
 
@@ -88,14 +132,16 @@ Folder [`example_file/`](example_file/) berisi file mockup untuk mencoba SandiRa
 
 ```bash
 # Clone repository
-git clone https://github.com/example/sandiraksa.git
-cd sandiraksa
+git clone https://github.com/yuanyudistira/SandiRaksa.git
+cd SandiRaksa
 
-# Install dependencies dengan uv
+# Install with uv (recommended)
 uv sync
 
-# Atau dengan pip
-pip install -e ".[dev]"
+# Or with pip - choose your profile:
+pip install -e ".[sdk-headless]"      # Headless SDK only
+pip install -e ".[desktop,documents]" # Full desktop app
+pip install -e ".[dev]"               # Development with tests
 
 # Download spaCy model
 python -m spacy download en_core_web_sm
@@ -104,10 +150,10 @@ python -m spacy download en_core_web_sm
 ### Running
 
 ```bash
-# Run application
+# Run desktop application
 python -m sandiraksa
 
-# Atau setelah install
+# Or after install
 sandiraksa
 ```
 
@@ -117,7 +163,7 @@ sandiraksa
 # Run tests
 pytest
 
-# Run dengan coverage
+# Run with coverage
 pytest --cov=sandiraksa --cov-report=html
 ```
 
@@ -134,28 +180,27 @@ ruff format src tests
 mypy src
 ```
 
-## 🏗️ Build Executable
+## 🏗️ Build
 
-### Windows
+See [BUILD.md](BUILD.md) for complete build instructions including:
+- Desktop executable (PyInstaller, Nuitka)
+- SDK wheel distribution
+- Windows installer
 
-```powershell
-# Menggunakan build script
-.\scripts\build_windows.ps1
+## 📚 Documentation
 
-# Output: dist\SandiRaksa.exe
-```
+| Document | Description |
+|----------|-------------|
+| [docs/README.md](docs/README.md) | Panduan pengguna desktop (Indonesian) |
+| [docs/sdk/](docs/sdk/) | SDK developer documentation (English) |
+| [BUILD.md](BUILD.md) | Build instructions |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Contribution guidelines |
+| [SECURITY.md](SECURITY.md) | Security policy |
+| [CHANGELOG.md](CHANGELOG.md) | Version history |
 
-### macOS
+## 🔗 Related Projects
 
-```bash
-# Menggunakan build script
-chmod +x scripts/build_macos.sh
-./scripts/build_macos.sh
-
-# Output: dist/SandiRaksa.app
-```
-
-Lihat [BUILD.md](BUILD.md) untuk panduan lengkap termasuk Nuitka dan cx_Freeze.
+- [SandiYudha](https://github.com/yuanyudistira/sandiyudha) — PII detection benchmark corpus and accuracy tooling
 
 ## 🏗️ Arsitektur
 
@@ -166,26 +211,22 @@ SandiRaksa/
 │   ├── ui/           # PySide6 GUI
 │   ├── domain/       # Domain models (finding, token, policy)
 │   ├── detection/    # PII detection engine
-│   │   ├── recognizers/  # Indonesian ID recognizers (NIK, NPWP, KK, etc.)
-│   │   ├── ner/          # Named Entity Recognition (ONNX-based)
-│   │   └── confidence/   # Confidence scoring & filtering
-│   ├── documents/    # Document handlers (CSV, XLSX, DOCX, PPTX)
-│   ├── protection/   # Protection pipeline & tokenization
+│   │   ├── recognizers/  # Indonesian ID recognizers
+│   │   ├── ner/          # Named Entity Recognition
+│   │   └── confidence/   # Confidence scoring
+│   ├── sdk/          # Headless Privacy SDK
+│   ├── documents/    # Document handlers
+│   ├── protection/   # Protection pipeline
 │   ├── restore/      # Restore pipeline
 │   ├── storage/      # Database & vault
 │   ├── security/     # Crypto & security
-│   ├── profiles/     # Privacy profiles
-│   ├── config/       # Configuration
-│   └── resources/    # Assets & i18n
-├── tests/
-│   ├── unit/         # Unit tests
-│   ├── integration/  # Integration tests
-│   ├── accuracy/     # Benchmark corpus & metrics
-│   ├── performance/  # Performance benchmarks
-│   ├── compatibility/# Backward compatibility tests
-│   └── security/     # Security tests
-├── scripts/          # Build scripts
-└── docs/             # Documentation
+│   └── config/       # Configuration
+├── tests/            # Test suites
+├── docs/             # Documentation
+│   └── sdk/          # SDK documentation
+├── examples/         # Example code
+│   └── sdk/          # SDK examples
+└── scripts/          # Build scripts
 ```
 
 ## 🔐 Keamanan
