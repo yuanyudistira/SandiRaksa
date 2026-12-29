@@ -89,8 +89,10 @@ jobs:
       - name: Install SDK in headless mode
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[dev]" --no-deps
-          pip install pytest pytest-cov pydantic presidio-analyzer presidio-anonymizer spacy cryptography charset-normalizer defusedxml platformdirs
+          pip install -e ".[dev]"
+        # Note: This installs the package with dev dependencies but without
+        # desktop or document extras. The pyproject.toml should not pull
+        # PySide6 or openpyxl in the base [dev] extra.
 
       # MANDATORY: Download NLP model (offline initialization test)
       - name: Download spaCy model for offline NLP test
