@@ -1,6 +1,6 @@
 [project]
 name = "sandiraksa"
-version = "1.1.0.dev1"
+version = "1.1.0.dev2"
 description = "SandiRaksa — Local Privacy Gateway for AI"
 readme = "README.md"
 license = { text = "MIT" }
@@ -53,6 +53,13 @@ dev = [
 ]
 build = [
     "Nuitka>=2.0.0",
+]
+# Headless SDK profile: minimal dependencies for server/CI use.
+# No PySide6, no document processing libraries.
+# Install with: pip install "sandiraksa[sdk-headless]"
+sdk-headless = [
+    # Core SDK dependencies only - no desktop or document extras
+    # Uses the base dependencies from [project.dependencies]
 ]
 
 [project.scripts]
