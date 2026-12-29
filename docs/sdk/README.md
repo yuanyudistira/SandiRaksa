@@ -4,19 +4,19 @@
 
 The SandiRaksa Privacy SDK enables developers to add local PII (Personally Identifiable Information) detection and redaction to their applications. It shares the same detection engine as the SandiRaksa Desktop application but runs headless—no GUI, no desktop dependencies.
 
-> **Version:** 1.1.0.dev3 (development preview)
+> **Version:** 1.1.0.dev6 (development preview)
 >
 > **License:** MIT
 
 ## Key Features
 
 - **100% Local Processing** — No data leaves your environment
-- **Fail-Closed Design** — Returns `BlockedResult` on any error, never leaks PII
+- **Fail-Closed Design** — Check blocked results before any dispatch
 - **Indonesian ID Support** — NIK, NPWP, No. KK, BPJS, Indonesian phone numbers
 - **International Patterns** — Email, phone, credit card, IP address, URLs
 - **Named Entity Recognition** — Person names with contextual detection
 - **Date of Birth Detection** — Distinguishes birth dates from other dates
-- **Protection Evidence** — Cryptographic proof of protection completion
+- **Protection Evidence** — Completion metadata and payload digest
 - **Strict Mode** — Guarantees all required recognizers complete
 
 ## Documentation
@@ -56,8 +56,8 @@ if isinstance(result, ProtectionResult):
 | PII detection | ✅ | ✅ |
 | Text redaction | ✅ | ✅ |
 | Document processing (Excel, Word, etc.) | ✅ | ❌ |
-| Reversible tokenization | ✅ | ❌ |
-| Token vault & encryption | ✅ | ❌ |
+| Reversible tokenization | Desktop workflow | [Synthetic text preview](REVERSIBLE_PREVIEW.md) |
+| Mapping storage | Desktop vault | Encrypted ephemeral mappings |
 | GUI | ✅ | ❌ |
 | Headless/server deployment | ❌ | ✅ |
 | Fail-closed error handling | ❌ | ✅ |
@@ -65,7 +65,7 @@ if isinstance(result, ProtectionResult):
 
 ## Related Projects
 
-- [SandiYudha](https://github.com/yuanyudistira/sandiyudha) — PII detection benchmark corpus and accuracy tooling
+- [SandiYudha](https://github.com/yuanyudistira/sandiyudha) — Governed synthetic integration
 - [SandiRaksa Desktop](../README.md) — Full-featured desktop application
 
 ## Support

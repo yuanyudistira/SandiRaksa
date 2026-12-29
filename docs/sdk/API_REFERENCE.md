@@ -365,7 +365,7 @@ For synthetic local tests only. Import these names from sandiraksa.sdk.
 Create PrivacyScope.create(principal_id=..., mission_id=..., run_id=..., policy_id=..., policy_version=..., ttl_seconds=60)
 and EphemeralMappingStore.create(scope.scope_id). Construct ReversibleTextPrivacyEngine(policy, scope, store)
 with a matching TextPrivacyPolicy.strict and explicit required_recognizers.
-Engine construction binds the store. tokenize(text) returns TokenizedResult or TokenizationBlocked.
+Store creation binds to the live scope. tokenize(text) returns TokenizedResult or TokenizationBlocked.
 Check evidence against host policy, both recognizer sets, scope and exact UTF-8 digest.
 Only an authorized host may call restore(tokenized_text, scope, store). Handle RestorationDenied
 without returning any text. RestorationResult.diagnostics() exposes only a count.
