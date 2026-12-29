@@ -23,6 +23,7 @@ on:
       - 'tests/unit/test_sdk_*.py'
       - 'tests/sdk/**'
       - 'pyproject.toml'
+      - '.github/workflows/sdk-acceptance.yml'
   pull_request:
     branches: [main, develop]
     paths:
@@ -30,6 +31,7 @@ on:
       - 'tests/unit/test_sdk_*.py'
       - 'tests/sdk/**'
       - 'pyproject.toml'
+      - '.github/workflows/sdk-acceptance.yml'
 
 # Minimal permissions
 permissions:
