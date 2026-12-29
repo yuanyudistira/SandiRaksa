@@ -53,7 +53,7 @@ class CustomPattern:
         if self.match_type not in VALID_MATCH_TYPES:
             self.match_type = "regex"
 
-    def compile(self) -> re.Pattern | None:
+    def compile(self, *, strict: bool = False) -> re.Pattern | None:
         """Compile this pattern to a regex, or None if invalid."""
         try:
             if self.match_type == "regex":
@@ -65,6 +65,8 @@ class CustomPattern:
             # contains
             return re.compile(re.escape(self.pattern), re.IGNORECASE)
         except re.error as e:
+            if strict:
+                raise ValueError("invalid_custom_pattern") from None
             logger.warning(f"Invalid custom pattern '{self.pattern}': {e}")
             return None
 
@@ -187,17 +189,31 @@ class CustomPatternStore:
     def path(self) -> Path:
         return self._path
 
-    def load(self) -> list[CustomPattern]:
-        """Load patterns from disk. Returns empty list if none/invalid."""
-        if not self._path.exists():
-            return []
+    def load(self, *, strict: bool = False) -> list[CustomPattern]:
+        """Load patterns, propagating configuration failures in strict mode."""
         try:
-            with open(self._path, encoding="utf-8") as f:
-                data = json.load(f)
-            items = data.get("patterns", []) if isinstance(data, dict) else data
-            return [CustomPattern.from_dict(d) for d in items]
-        except Exception as e:
-            logger.warning(f"Failed to load custom patterns: {e}")
+            with self._path.open(encoding="utf-8") as source:
+                data = json.load(source)
+            items = data.get("patterns", [] if not strict else None) if isinstance(data, dict) else data
+            if strict and (
+                not isinstance(items, list)
+                or any(
+                    not isinstance(item, dict)
+                    or not isinstance(item.get("label"), str)
+                    or not isinstance(item.get("pattern"), str)
+                    or item.get("match_type", "regex") not in VALID_MATCH_TYPES
+                    or type(item.get("enabled", True)) is not bool
+                    for item in items
+                )
+            ):
+                raise ValueError("invalid_custom_patterns")
+            return [CustomPattern.from_dict(item) for item in items]
+        except FileNotFoundError:
+            return []
+        except Exception as error:
+            if strict:
+                raise ValueError("invalid_custom_patterns") from None
+            logger.warning("Failed to load custom patterns: %s", error)
             return []
 
     def save(self, patterns: list[CustomPattern]) -> None:
@@ -234,6 +250,8 @@ class CustomMatch:
 def find_custom_matches(
     text: str,
     patterns: list[CustomPattern] | None = None,
+    *,
+    strict: bool = False,
 ) -> list[CustomMatch]:
     """
     Find all custom-pattern matches in a text string.
@@ -246,7 +264,7 @@ def find_custom_matches(
         List of CustomMatch (deduplicated by span), sorted by position.
     """
     if patterns is None:
-        patterns = get_global_patterns()
+        patterns = CustomPatternStore().load(strict=True) if strict else get_global_patterns()
 
     if not text or not patterns:
         return []
@@ -257,7 +275,7 @@ def find_custom_matches(
     for p in patterns:
         if not p.enabled:
             continue
-        compiled = p.compile()
+        compiled = p.compile(strict=True) if strict else p.compile()
         if compiled is None:
             continue
         for m in compiled.finditer(text):

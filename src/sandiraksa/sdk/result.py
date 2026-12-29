@@ -7,9 +7,10 @@ or internal exception details.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from enum import Enum
+from hashlib import sha256
 
 
 class ProtectionStatus(Enum):
@@ -40,6 +41,9 @@ class ProtectionEvidence:
     residual_verified: bool
     payload_format: str  # Always "text" for TextPrivacyEngine
     protected_at: str  # ISO 8601 timestamp
+    required_recognizers: frozenset[str]
+    residual_recognizers_completed: frozenset[str]
+    payload_sha256: str = field(repr=False)
 
     @classmethod
     def create(
@@ -48,6 +52,10 @@ class ProtectionEvidence:
         policy_version: str,
         recognizers_completed: frozenset[str],
         residual_verified: bool,
+        *,
+        required_recognizers: frozenset[str],
+        residual_recognizers_completed: frozenset[str],
+        protected_text: str,
     ) -> ProtectionEvidence:
         """Create evidence with current timestamp."""
         return cls(
@@ -58,6 +66,9 @@ class ProtectionEvidence:
             residual_verified=residual_verified,
             payload_format="text",
             protected_at=datetime.now(UTC).isoformat(),
+            required_recognizers=required_recognizers,
+            residual_recognizers_completed=residual_recognizers_completed,
+            payload_sha256=sha256(protected_text.encode("utf-8")).hexdigest(),
         )
 
 

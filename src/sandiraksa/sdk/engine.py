@@ -28,6 +28,7 @@ from sandiraksa.sdk.result import (
     ERROR_INVALID_SPANS,
     ERROR_OUTPUT_OVERSIZED,
     ERROR_RECOGNIZER_FAILED,
+    ERROR_RECOGNIZER_MISSING,
     ERROR_RESIDUAL_FINDINGS,
     ERROR_TIMEOUT_EXCEEDED,
     BlockedResult,
@@ -301,7 +302,6 @@ class TextPrivacyEngine:
                     min_confidence=self._policy.min_confidence,
                 )
 
-                matches: list[DetectionMatch] = []
                 recognizers_completed: set[str] = set()
 
                 try:
@@ -310,6 +310,8 @@ class TextPrivacyEngine:
                         text,
                         recognizers_completed,
                     )
+                except _RecognizerMissingError:
+                    return BlockedResult(reason_code=ERROR_RECOGNIZER_MISSING, policy_id=policy_id)
                 except _CustomPatternError:
                     return BlockedResult(
                         reason_code=ERROR_CUSTOM_PATTERN_FAILED, policy_id=policy_id
@@ -328,17 +330,6 @@ class TextPrivacyEngine:
                 # Check cancellation
                 if self._policy.is_cancelled():
                     return BlockedResult(reason_code=ERROR_CANCELLED, policy_id=policy_id)
-
-                # Strict mode: verify all required recognizers completed
-                if (
-                    self._policy.strict_mode
-                    and self._policy.required_recognizers
-                    and not verify_all_recognizers_completed(
-                        recognizers_completed,
-                        self._policy.required_recognizers,
-                    )
-                ):
-                    return BlockedResult(reason_code=ERROR_RECOGNIZER_FAILED, policy_id=policy_id)
 
                 # 4. Validate spans
                 validation_result = self._validate_spans(matches, len(text))
@@ -367,22 +358,49 @@ class TextPrivacyEngine:
                 # Pass values per-call, don't store in engine state
                 original_values = {m.text for m in matches if m.text}
 
-                leakages = self._rescan_engine.rescan_text(
-                    protected_text,
-                    enabled_entity_types=set(self._policy.enabled_entity_types),
-                    min_confidence=self._policy.min_confidence,
-                    protected_values=original_values,
-                )
-                has_residual = any(
-                    finding.severity == _LeakageSeverity.CRITICAL for finding in leakages
-                )
-
-                # Clear sensitive data from local scope
-                original_values.clear()
+                residual_completed: set[str] = set()
+                if self._policy.strict_mode:
+                    try:
+                        residual_matches = self._detect_with_tracking(
+                            context,
+                            protected_text,
+                            residual_completed,
+                        )
+                    except _RecognizerMissingError:
+                        return BlockedResult(
+                            reason_code=ERROR_RECOGNIZER_MISSING, policy_id=policy_id
+                        )
+                    except _RecognizerError:
+                        return BlockedResult(
+                            reason_code=ERROR_RECOGNIZER_FAILED, policy_id=policy_id
+                        )
+                    except _CustomPatternError:
+                        return BlockedResult(
+                            reason_code=ERROR_CUSTOM_PATTERN_FAILED, policy_id=policy_id
+                        )
+                    if self._validate_spans(residual_matches, len(protected_text)):
+                        return BlockedResult(reason_code=ERROR_INVALID_SPANS, policy_id=policy_id)
+                    folded_output = protected_text.casefold()
+                    has_residual = bool(residual_matches) or any(
+                        value.casefold() in folded_output for value in original_values
+                    )
+                else:
+                    leakages = self._rescan_engine.rescan_text(
+                        protected_text,
+                        enabled_entity_types=set(self._policy.enabled_entity_types),
+                        min_confidence=self._policy.min_confidence,
+                        protected_values=original_values,
+                    )
+                    has_residual = any(
+                        finding.severity == _LeakageSeverity.CRITICAL for finding in leakages
+                    )
 
                 # Check timeout after rescan
                 if timeout_flag.is_set():
                     return BlockedResult(reason_code=ERROR_TIMEOUT_EXCEEDED, policy_id=policy_id)
+
+                if self._policy.is_cancelled():
+                    return BlockedResult(reason_code=ERROR_CANCELLED, policy_id=policy_id)
 
                 if has_residual:
                     return BlockedResult(reason_code=ERROR_RESIDUAL_FINDINGS, policy_id=policy_id)
@@ -398,6 +416,9 @@ class TextPrivacyEngine:
                     policy_version=self._policy.policy_version,
                     recognizers_completed=frozenset(recognizers_completed),
                     residual_verified=True,
+                    required_recognizers=self._policy.required_recognizers,
+                    residual_recognizers_completed=frozenset(residual_completed),
+                    protected_text=protected_text,
                 )
 
                 return ProtectionResult(
@@ -439,7 +460,7 @@ class TextPrivacyEngine:
         """
         from sandiraksa.detection.shared_scan import DetectionMatch
 
-        if not text or not text.strip():
+        if not self._policy.strict_mode and not text.strip():
             return []
 
         # Run recognizers through engine
@@ -448,6 +469,11 @@ class TextPrivacyEngine:
         # Get recognizers for enabled entities
         entities = list(self._policy.enabled_entity_types)
         recognizers = self._detection_engine.registry.get_for_entities(entities)
+
+        if self._policy.strict_mode and not self._policy.required_recognizers.issubset(
+            recognizer.name for recognizer in recognizers
+        ):
+            raise _RecognizerMissingError()
 
         for recognizer in recognizers:
             try:
@@ -480,6 +506,26 @@ class TextPrivacyEngine:
                     # In best-effort mode, log and continue
                     logger.debug("Recognizer failed, continuing in best-effort mode")
                     continue
+
+        if self._policy.strict_mode:
+            if not verify_all_recognizers_completed(
+                recognizers_completed,
+                self._policy.required_recognizers,
+            ):
+                raise _RecognizerError()
+
+            # Desktop filters can suppress matches and recover from errors. Strict
+            # scans keep every detector hit and process custom patterns without a deny-list.
+            try:
+                from sandiraksa.detection.custom_patterns import find_custom_matches
+
+                matches.extend(
+                    DetectionMatch(cm.label, cm.value, cm.start, cm.end, 0.95)
+                    for cm in find_custom_matches(text, strict=True)
+                )
+            except Exception:
+                raise _CustomPatternError() from None
+            return matches
 
         # Apply post-filtering (deny-list, person filter)
         from sandiraksa.detection.context import DetectionResult as DR
@@ -524,12 +570,7 @@ class TextPrivacyEngine:
             # Custom patterns module not available - OK in minimal install
             pass
         except Exception:
-            if self._policy.strict_mode:
-                # In strict mode, custom pattern failure blocks
-                logger.debug("Custom pattern processing failed in strict mode")
-                raise _CustomPatternError() from None
-            else:
-                logger.debug("Custom pattern processing failed, continuing")
+            logger.debug("Custom pattern processing failed, continuing")
 
         return matches
 
@@ -572,6 +613,10 @@ class TextPrivacyEngine:
             )
             for m in matches
         ]
+
+
+class _RecognizerMissingError(Exception):
+    """A required recognizer is unavailable for this scan."""
 
 
 class _RecognizerError(Exception):

@@ -13,7 +13,7 @@ These tests verify:
 from __future__ import annotations
 
 import sys
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 import pytest
 
@@ -113,8 +113,9 @@ class TestHeadlessImports:
 class TestStrictModeFailures:
     """Verify strict mode properly blocks on failures."""
 
-    def test_strict_mode_blocks_on_recognizer_failure(self):
-        """Strict mode blocks when a recognizer throws an exception."""
+    @pytest.mark.parametrize("failure_call", [1, 2], ids=["initial", "residual"])
+    def test_strict_mode_blocks_on_recognizer_failure(self, failure_call):
+        """A required recognizer must finish on both the input and protected output."""
         from sandiraksa.sdk import (
             ERROR_RECOGNIZER_FAILED,
             BlockedResult,
@@ -122,29 +123,31 @@ class TestStrictModeFailures:
             TextPrivacyPolicy,
         )
 
-        policy = TextPrivacyPolicy.strict(
-            policy_id="test_strict",
-            required_recognizers=frozenset(),
+        engine = TextPrivacyEngine(
+            TextPrivacyPolicy.strict(required_recognizers=frozenset({"regex"})),
         )
-        engine = TextPrivacyEngine(policy)
+        recognizer = engine._detection_engine.registry.get("regex")
+        assert recognizer is not None
+        real_analyze = recognizer.analyze
+        inputs = []
 
-        # Mock a recognizer to fail
-        with patch.object(
-            engine._detection_engine.registry,
-            "get_for_entities",
-        ) as mock_get:
-            mock_recognizer = MagicMock()
-            mock_recognizer.name = "FailingRecognizer"
-            mock_recognizer.supported_entities = ["EMAIL_ADDRESS"]
-            mock_recognizer.analyze.side_effect = RuntimeError("Simulated failure")
-            mock_get.return_value = [mock_recognizer]
+        def analyze(text, entities):
+            inputs.append(text)
+            if len(inputs) == failure_call:
+                raise RuntimeError("Synthetic detector failure")
+            return real_analyze(text, entities)
 
-            result = engine.protect("test@example.com")
+        with patch.object(recognizer, "analyze", side_effect=analyze):
+            result = engine.protect("Write to demo@example.test.")
 
+        assert len(inputs) == failure_call
+        assert "demo@example.test" in inputs[0]
+        if failure_call == 2:
+            assert "[EMAIL_REDACTED]" in inputs[1]
+            assert "demo@example.test" not in inputs[1]
         assert isinstance(result, BlockedResult)
         assert result.reason_code == ERROR_RECOGNIZER_FAILED
-        # Verify no raw exception message leaks
-        assert "Simulated failure" not in str(result)
+        assert "Synthetic detector failure" not in str(result)
 
     def test_strict_mode_missing_recognizer_raises_at_init(self):
         """Strict mode raises at init when required recognizer is missing."""

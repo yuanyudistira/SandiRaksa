@@ -299,6 +299,9 @@ class TestProtectionEvidence:
             policy_version="1.0.0",
             recognizers_completed=frozenset(["TestRecognizer"]),
             residual_verified=True,
+            required_recognizers=frozenset({"TestRecognizer"}),
+            residual_recognizers_completed=frozenset({"TestRecognizer"}),
+            protected_text="synthetic",
         )
 
         # Should raise on modification attempt
@@ -323,6 +326,11 @@ class TestStrictModeEvidence:
 
         assert isinstance(result, ProtectionResult)
         assert result.evidence.detector_completion is True
+        assert result.evidence.required_recognizers <= result.evidence.recognizers_completed
+        assert (
+            result.evidence.required_recognizers <= result.evidence.residual_recognizers_completed
+        )
+        assert result.evidence.residual_recognizers_completed
         assert isinstance(result.evidence.recognizers_completed, frozenset)
 
     def test_strict_policy_version_in_evidence(self):
