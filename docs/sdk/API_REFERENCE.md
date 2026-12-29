@@ -358,3 +358,26 @@ Calculate remaining time from a deadline.
 
 **Returns:**
 - Remaining seconds, or 0 if deadline passed.
+
+## Reversible text preview in 1.1.0.dev6
+
+For synthetic local tests only. Import these names from sandiraksa.sdk.
+Create PrivacyScope.create(principal_id=..., mission_id=..., run_id=..., policy_id=..., policy_version=..., ttl_seconds=60)
+and EphemeralMappingStore.create(scope.scope_id). Construct ReversibleTextPrivacyEngine(policy, scope, store)
+with a matching TextPrivacyPolicy.strict and explicit required_recognizers.
+Store creation binds to the live scope. tokenize(text) returns TokenizedResult or TokenizationBlocked.
+Check evidence against host policy, both recognizer sets, scope and exact UTF-8 digest.
+Only an authorized host may call restore(tokenized_text, scope, store). Handle RestorationDenied
+without returning any text. RestorationResult.diagnostics() exposes only a count.
+Never serialize results, keys or records. Python code in the same process can read sensitive fields.
+
+Close the scope in finally. Expiry is checked on access. Closing, expiry and revocation invalidate the
+bound store and release key references without guaranteed memory erasure. TTL is at most 86400 seconds.
+The store allows 10000 records, 64 KiB per value and 4 MiB aggregate authenticated data and ciphertext.
+Tokenization caps input at 1 MiB and output at 2 MiB. Restoration caps both at 2 MiB.
+
+PrivacyScope.create registers a process-local authority. EphemeralMappingStore.create
+binds immediately to that live scope ID, including before engine initialization.
+validate_issued_tokens(text, store) checks reserved syntax and issued token types.
+A clean string can pass this check with no markers. Hosts requiring a specific
+token must also check REVERSIBLE_TOKEN_PATTERN and the approved output contract.
