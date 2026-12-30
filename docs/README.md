@@ -16,7 +16,7 @@
 
 # Panduan Pengguna SandiRaksa
 
-SandiRaksa adalah aplikasi desktop untuk melindungi data sensitif sebelum dibagikan ke layanan AI (ChatGPT, Claude, Gemini, dll). **Semua pemrosesan dilakukan secara lokal** di komputer Anda — tidak ada data yang dikirim ke server manapun.
+SandiRaksa adalah aplikasi desktop untuk melindungi data sensitif sebelum dibagikan ke layanan AI (ChatGPT, Claude, Gemini, dll). Pemindaian dokumen berjalan secara lokal.
 
 > Panduan ini menjelaskan cara menggunakan aplikasi. Untuk instalasi, build, dan pengembangan, lihat [README utama](../README.md).
 
@@ -172,6 +172,8 @@ Setelah menerima output dari AI, Anda dapat memulihkan data asli:
 
 ## Tipe Data yang Terdeteksi
 
+Lihat [daftar pengenal](sdk/SUPPORTED_ENTITIES.md). Periksa hasil secara manual karena data sensitif dapat terlewat.
+
 ### Data Indonesia
 - **ID_NIK** — Nomor Induk Kependudukan (16 digit)
 - **ID_NPWP** — Nomor Pokok Wajib Pajak
@@ -182,12 +184,11 @@ Setelah menerima output dari AI, Anda dapat memulihkan data asli:
 ### Data Pribadi & Internasional
 - **PERSON** — Nama orang (deteksi berbasis konteks)
 - **DATE_OF_BIRTH** — Tanggal lahir (dibedakan dari tanggal kunjungan)
-- **EMAIL** — Alamat email
-- **PHONE** — Nomor telepon umum
-- **ADDRESS** — Alamat
-- **ORGANIZATION** — Nama organisasi
+- **EMAIL_ADDRESS** — Alamat email
+- **PHONE_NUMBER** — Nomor telepon umum
+- **URL** — Alamat web
 - **CREDIT_CARD** — Nomor kartu kredit
-- **BANK_ACCOUNT** — Nomor rekening
+- **IBAN_CODE** — Pola IBAN
 - **IP_ADDRESS** — Alamat IP
 
 ### Tipe Kustom
@@ -210,7 +211,7 @@ Token adalah placeholder yang menggantikan data sensitif. Format: `[[TIPE_HEXID]
 ## Tanya Jawab
 
 **Apakah data saya dikirim ke internet?**
-Tidak. Semua pemrosesan 100% lokal di komputer Anda. Tidak ada telemetri atau upload dokumen.
+Pemindaian berjalan secara lokal. Periksa salinan sebelum mengunggahnya ke layanan lain.
 
 **Bagaimana kalau nama/tanggal lahir tidak terdeteksi?**
 Pastikan format dokumen jelas (mis. ada label "Nama:", header kolom, atau pola EMR). Untuk format khusus organisasi, gunakan **Pola Kustom**.
