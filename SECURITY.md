@@ -5,6 +5,8 @@ data (PII) in documents before they are shared with public AI systems. Because
 of that positioning, we take the security of the software itself seriously and
 welcome coordinated, responsible disclosure of vulnerabilities.
 
+For the headless development preview, see the [SDK security model](docs/sdk/SECURITY_MODEL.md). Report preview issues privately using the same process below.
+
 ## Supported Versions
 
 Security fixes are applied to the latest released version. We recommend always
@@ -56,24 +58,11 @@ repository, including the headless Privacy SDK. Please note:
 
 - SandiRaksa processes documents **locally**. It does not upload document
   content or send telemetry containing document content.
-- The Privacy SDK is designed fail-closed: on any error, it returns a blocked
-  result rather than potentially leaking PII.
+- Strict mode blocks on detected scan failures. Default mode can continue after individual recognizer failures. Hosts must reject errors and verify evidence before forwarding.
 - Findings that require an attacker to already have full control of the user's
   machine or OS keychain are generally considered out of scope, but we still
   welcome the report.
 
 ### SDK-Specific Security Considerations
 
-The Privacy SDK (`sandiraksa.sdk`) has these security properties:
-
-- **No PII in error messages**: `BlockedResult` contains only safe error codes
-- **Residual verification**: Output is rescanned to detect leakage
-- **Fail-closed design**: Errors result in blocked output, not partial protection
-
-Known limitations (documented, not vulnerabilities):
-
-- Detection coverage depends on recognizer patterns; novel formats may not be detected
-- Adversarial inputs designed to evade detection are out of scope
-- Memory inspection attacks require OS-level protections
-
-Thank you for helping keep SandiRaksa and its users safe.
+Report suspected scope isolation failures, unauthorized restoration or sensitive error disclosures privately. Detection depends on enabled rules and context. Residual scanning can repeat initial misses. The host controls logging, authorization and delivery. See [policy differences](docs/sdk/PRIVACY_POLICIES.md) for the exact behavior.

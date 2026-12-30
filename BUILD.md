@@ -13,17 +13,17 @@ pip install build
 # Build wheel
 python -m build --wheel
 
-# Output: dist/sandiraksa-1.1.0.dev3-py3-none-any.whl
+# Output: dist/sandiraksa-1.1.0.dev6-py3-none-any.whl
 ```
 
 **Install from wheel:**
 
 ```bash
-pip install dist/sandiraksa-1.1.0.dev3-py3-none-any.whl
-python -m spacy download en_core_web_sm
+pip install dist/sandiraksa-1.1.0.dev6-py3-none-any.whl
+# Provision the pinned model as described in the SDK installation guide
 ```
 
-**Note:** The SDK is currently available via source installation only. PyPI publication is planned for a future stable release.
+See [SDK installation](docs/sdk/INSTALLATION.md) for model provisioning and accepted wheel provenance. Local builds have their own digest.
 
 ---
 
@@ -273,17 +273,10 @@ xattr -cr /path/to/SandiRaksa.app
 ```
 
 ### macOS: Gatekeeper blocking
-```bash
-# Allow app from unidentified developer
-sudo spctl --master-disable  # Temporary, not recommended
-# Or right-click app > Open > Open anyway
-```
+Periksa sumber dan tanda tangan paket. Jangan nonaktifkan Gatekeeper.
 
 ### Missing spaCy model
-Jika ada error tentang spaCy model:
-```bash
-python -m spacy download en_core_web_sm
-```
+Ikuti [petunjuk pemasangan model](docs/sdk/INSTALLATION.md).
 
 ### Large executable size
 PySide6 dan spaCy membuat executable besar (200-500MB). Ini normal.

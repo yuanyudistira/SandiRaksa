@@ -4,8 +4,7 @@ Thank you for your interest in contributing to SandiRaksa! This document provide
 
 ## Code of Conduct
 
-This project follows a [Code of Conduct](CODE_OF_CONDUCT.md). By participating,
-you are expected to uphold it. In short:
+Contributors are expected to follow these guidelines.
 
 - Be respectful and inclusive
 - Focus on constructive feedback
@@ -162,23 +161,14 @@ When contributing to the headless Privacy SDK (`src/sandiraksa/sdk/`):
 
 ### SDK Design Principles
 
-1. **Fail-closed**: Return `BlockedResult` on any error, never leak PII
+1. **Fail-closed**: Preserve strict blocking and restoration denial paths. See [policy behavior](docs/sdk/PRIVACY_POLICIES.md)
 2. **No PII in errors**: Error messages must use safe codes, never raw exception text
 3. **Immutable types**: Policy and result objects are frozen dataclasses
 4. **No desktop dependencies**: SDK must work without PySide6 or keyring
 
 ### SDK Testing
 
-Run SDK-specific tests:
-
-```bash
-# Unit tests for SDK
-pytest tests/unit/sdk/ -v
-
-# Integration tests with headless profile
-pip install -e ".[sdk-headless]"
-pytest tests/integration/sdk/ -v
-```
+Use the [headless setup and SDK test commands](docs/sdk/INSTALLATION.md) in a separate environment.
 
 ### SDK Code Style
 
